@@ -945,6 +945,17 @@ async def get_classifier_model_uq_int8(request: Request):
         raise HTTPException(status_code=404, detail="INT8 classifier model not found")
     return FileResponse(model_path, media_type="application/octet-stream")
 
+@app.get("/models/cls_swift_int8.onnx")
+async def get_classifier_cls_swift_int8(request: Request):
+    """Serve cls_swift INT8 classifier model (25 Gulf Coast species, 1.6MB, 4x faster)"""
+    if not request.session.get('authenticated'):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
+    model_path = Path(__file__).parent / "models" / "cls_swift_int8.onnx"
+    if not model_path.exists():
+        raise HTTPException(status_code=404, detail="cls_swift INT8 classifier model not found")
+    return FileResponse(model_path, media_type="application/octet-stream")
+
 @app.get("/cv/examples", response_model=ExampleImagesResponse)
 async def get_cv_examples(request: Request):
     """Get list of example images for computer vision"""
