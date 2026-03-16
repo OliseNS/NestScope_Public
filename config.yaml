@@ -27,14 +27,14 @@ database:
 
 cv:
   # Detection model (NestVision uses Swift)
-  # swift_UQ.onnx: Optimized YOLO detection model in FP16 (0.72MB - 92% smaller!)
-  model: models/swift_UQ.onnx
+  # swift_UQ_int8.onnx: INT8 quantized YOLO detection model (3MB - 70% smaller, 4x faster)
+  model: models/swift_UQ_int8.onnx
   default_confidence: 0.25
   image_size: 1024
 
   # Species Classification (64 bird species)
-  # swift_cls_UQ.onnx: High-accuracy species classifier (6.2MB FP32)
-  classifier: models/swift_cls_UQ.onnx
+  # swift_cls_UQ_int8.onnx: INT8 quantized species classifier (1.7MB - 70% smaller, 4x faster)
+  classifier: models/swift_cls_UQ_int8.onnx
   classifier_species: 64  # Individual bird species
   classifier_confidence_threshold: 0.01  # Very low - always show best prediction
 api:
