@@ -3,11 +3,16 @@ NestScope Web Application - Flask Server
 Clean HTML/Tailwind frontend with artifact support
 """
 
-from flask import Flask, render_template, request, Response, jsonify, send_from_directory
+from flask import Flask, render_template, request, Response, jsonify, send_from_directory, session, redirect, url_for
 import json
 import sys
 import os
 from io import BytesIO
+from functools import wraps
+from dotenv import load_dotenv
+
+# Load environment variables
+load_dotenv()
 
 # Import webapp's API client
 from api_client import (
@@ -20,13 +25,50 @@ from api_client import (
 
 app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = 100 * 1024 * 1024  # 100MB max upload
-app.config['SECRET_KEY'] = 'nestscope-dev-key'  # Change in production
+app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'nestscope-dev-key-change-in-production')
+
+# Password protection
+SITE_PASSWORD = os.getenv('PASSWORD', 'nestscope2026')
+
+def require_password(f):
+    """Decorator to require password authentication"""
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if not session.get('authenticated'):
+            return render_template('password.html')
+        return f(*args, **kwargs)
+    return decorated_function
+
+# ============================================================================
+# AUTHENTICATION
+# ============================================================================
+
+@app.route('/api/auth', methods=['POST'])
+def authenticate():
+    """Verify password and set session"""
+    data = request.get_json()
+    password = data.get('password', '')
+
+    if password == SITE_PASSWORD:
+        session['authenticated'] = True
+        return jsonify({"success": True})
+    else:
+        return jsonify({"success": False, "error": "Incorrect password"}), 401
+
+
+@app.route('/api/logout', methods=['POST'])
+def logout():
+    """Clear authentication session"""
+    session.pop('authenticated', None)
+    return jsonify({"success": True})
+
 
 # ============================================================================
 # ROUTES - Pages
 # ============================================================================
 
 @app.route('/')
+@require_password
 def index():
     """Landing page with feature cards and stats"""
     try:
@@ -49,6 +91,7 @@ def index():
 
 
 @app.route('/chat')
+@require_password
 def chat():
     """NestChat interface with artifact support"""
     try:
@@ -61,6 +104,7 @@ def chat():
 
 
 @app.route('/vision')
+@require_password
 def vision():
     """NestVision interface for bird detection"""
     try:
@@ -95,6 +139,10 @@ def chat_stream():
     SSE streaming endpoint for NestChat.
     Streams AI responses with support for artifacts and conversation context.
     """
+    # Check authentication for API access
+    if not session.get('authenticated'):
+        return jsonify({"error": "Unauthorized"}), 401
+
     data = request.get_json()
     question = data.get('question', '')
     conversation_history = data.get('conversation_history', [])
@@ -135,6 +183,9 @@ def chat_stream():
 @app.route('/api/vision/examples')
 def vision_examples():
     """Get list of example images"""
+    if not session.get('authenticated'):
+        return jsonify({"error": "Unauthorized"}), 401
+
     try:
         examples = get_example_images()
         return jsonify({"examples": examples})
@@ -145,6 +196,9 @@ def vision_examples():
 @app.route('/api/vision/example/<path:filename>')
 def vision_example_image(filename):
     """Fetch a specific example image"""
+    if not session.get('authenticated'):
+        return jsonify({"error": "Unauthorized"}), 401
+
     try:
         image_bytes = fetch_example_image(filename)
         if image_bytes:
