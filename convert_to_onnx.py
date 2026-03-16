@@ -1,10 +1,11 @@
 """
-Convert swift_UQ.pt DETECTION model to ONNX INT8 format
+Convert swift_UQ.pt DETECTION model to ONNX FP16 format
 """
 import torch
 from pathlib import Path
 import onnx
-from onnxruntime.quantization import quantize_dynamic, QuantType
+from onnx import numpy_helper
+import numpy as np
 
 def load_detection_model(model_path):
     """Load YOLO detection model"""
@@ -25,13 +26,20 @@ def load_detection_model(model_path):
                 print(f"Model type: {type(model)}")
                 print(f"Model name: {model.__class__.__name__}")
 
-                # Float model for ONNX export
+                # Ensure model is in FP32 first
+                print("Converting to FP32 for fusing...")
                 if hasattr(model, 'float'):
                     model = model.float()
 
+                # Fuse in FP32
                 if hasattr(model, 'fuse'):
                     print("Fusing model layers...")
                     model.fuse()
+
+                # Then convert to half precision (FP16)
+                print("Converting model to FP16...")
+                if hasattr(model, 'half'):
+                    model = model.half()
 
                 return model
             else:
@@ -40,8 +48,8 @@ def load_detection_model(model_path):
         else:
             # Already a model object
             print(f"Model type: {type(checkpoint)}")
-            if hasattr(checkpoint, 'float'):
-                checkpoint = checkpoint.float()
+            if hasattr(checkpoint, 'half'):
+                checkpoint = checkpoint.half()
             if hasattr(checkpoint, 'fuse'):
                 checkpoint.fuse()
             return checkpoint
@@ -52,17 +60,17 @@ def load_detection_model(model_path):
         traceback.print_exc()
         return None
 
-def convert_detection_to_onnx(model, output_path, input_size=(1, 3, 1024, 1024)):
-    """Convert YOLO detection model to ONNX"""
+def convert_detection_to_onnx_fp16(model, output_path, input_size=(1, 3, 1024, 1024)):
+    """Convert YOLO detection model to ONNX FP16"""
 
     try:
         # Set to evaluation mode
         model.eval()
 
-        # Create dummy input (detection models typically use 1024x1024)
-        dummy_input = torch.randn(input_size)
+        # Create dummy input in half precision
+        dummy_input = torch.randn(input_size, dtype=torch.float16)
 
-        print(f"\nExporting detection model to ONNX: {output_path}")
+        print(f"\nExporting detection model to ONNX FP16: {output_path}")
         print(f"Input shape: {input_size}")
 
         # Export to ONNX
@@ -71,7 +79,7 @@ def convert_detection_to_onnx(model, output_path, input_size=(1, 3, 1024, 1024))
             dummy_input,
             output_path,
             export_params=True,
-            opset_version=13,
+            opset_version=17,
             do_constant_folding=True,
             input_names=['images'],
             output_names=['output'],
@@ -93,6 +101,11 @@ def convert_detection_to_onnx(model, output_path, input_size=(1, 3, 1024, 1024))
         print(f"  Inputs: {[i.name for i in onnx_model.graph.input]}")
         print(f"  Outputs: {[o.name for o in onnx_model.graph.output]}")
 
+        # Check file size
+        import os
+        size_mb = os.path.getsize(output_path) / (1024 * 1024)
+        print(f"  Model size: {size_mb:.2f} MB")
+
         return True
 
     except Exception as e:
@@ -101,46 +114,12 @@ def convert_detection_to_onnx(model, output_path, input_size=(1, 3, 1024, 1024))
         traceback.print_exc()
         return False
 
-def quantize_to_int8(input_path, output_path):
-    """Apply INT8 dynamic quantization to ONNX model"""
-    print(f"\n=== INT8 Quantization ===")
-    print(f"Input: {input_path}")
-    print(f"Output: {output_path}")
-
-    try:
-        # Apply dynamic quantization (weights only)
-        quantize_dynamic(
-            model_input=str(input_path),
-            model_output=str(output_path),
-            weight_type=QuantType.QInt8
-        )
-
-        # Compare file sizes
-        import os
-        original_size = os.path.getsize(input_path) / (1024 * 1024)
-        quantized_size = os.path.getsize(output_path) / (1024 * 1024)
-        compression = (1 - quantized_size / original_size) * 100
-
-        print(f"✓ Quantization complete!")
-        print(f"  Original size: {original_size:.2f} MB")
-        print(f"  Quantized size: {quantized_size:.2f} MB")
-        print(f"  Compression: {compression:.1f}%")
-
-        return True
-
-    except Exception as e:
-        print(f"Error during quantization: {e}")
-        import traceback
-        traceback.print_exc()
-        return False
-
 if __name__ == "__main__":
     # Paths for DETECTION model
     model_path = Path(__file__).parent / "models" / "swift_UQ.pt"
-    temp_onnx = Path(__file__).parent / "models" / "swift_detection_fp32.onnx"
-    output_path = Path(__file__).parent / "models" / "swift_detection_int8.onnx"
+    output_path = Path(__file__).parent / "models" / "swift_UQ.onnx"
 
-    print("=== YOLO Detection Model: PyTorch to ONNX INT8 ===\n")
+    print("=== YOLO Detection Model: PyTorch to ONNX FP16 ===\n")
 
     if not model_path.exists():
         print(f"Error: Model file not found: {model_path}")
@@ -152,21 +131,14 @@ if __name__ == "__main__":
         print("❌ Failed to load detection model")
         exit(1)
 
-    # Step 2: Convert to ONNX (FP32)
-    success = convert_detection_to_onnx(model, temp_onnx, input_size=(1, 3, 1024, 1024))
+    # Step 2: Convert to ONNX FP16
+    success = convert_detection_to_onnx_fp16(model, output_path, input_size=(1, 3, 1024, 1024))
     if not success:
         print("❌ Conversion to ONNX failed")
         exit(1)
 
-    # Step 3: Quantize to INT8
-    success = quantize_to_int8(temp_onnx, output_path)
-    if not success:
-        print("❌ Quantization failed")
-        exit(1)
-
-    print("\n✓ All steps complete!")
-    print(f"\nGenerated files:")
-    print(f"  FP32: {temp_onnx}")
-    print(f"  INT8: {output_path}")
-    print(f"\nThis is a DETECTION model, not a classifier.")
-    print(f"Update swift.onnx with: {output_path.name}")
+    print("\n✓ Conversion complete!")
+    print(f"\nGenerated file:")
+    print(f"  FP16: {output_path}")
+    print(f"\nThis is a DETECTION model in FP16 format.")
+    print(f"Update config to use: swift_UQ.onnx")
