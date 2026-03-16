@@ -1013,16 +1013,147 @@
     }
 
     .welcome-section {
-        margin: 2rem auto;
+        margin: 2rem auto 1.5rem;
     }
 
     .welcome-title {
         font-size: 1.5rem;
+        line-height: 1.2;
+    }
+
+    .welcome-subtitle {
+        font-size: 0.875rem;
+        margin-bottom: 2rem;
+    }
+
+    .example-prompts {
+        gap: 0.625rem;
+    }
+
+    .example-prompt {
+        padding: 0.875rem 1rem;
+        font-size: 0.875rem;
     }
 
     .message,
     .chat-input-wrapper,
     .chat-actions {
         max-width: 100%;
+    }
+
+    .message {
+        margin-bottom: 2rem;
+    }
+
+    .message-content {
+        font-size: 0.9375rem;
+    }
+
+    .message.user .message-content {
+        padding: 0.875rem 1rem;
+    }
+
+    /* Better table handling on mobile */
+    .data-table-container {
+        margin: 1rem 0;
+    }
+
+    .data-table-scroll {
+        max-height: 300px;
+    }
+
+    .data-table {
+        font-size: 0.8125rem;
+    }
+
+    .data-table th,
+    .data-table td {
+        padding: 0.625rem 0.75rem;
+    }
+
+    /* Charts on mobile */
+    .chart-container {
+        padding: 1rem;
+    }
+
+    .chart-container canvas {
+        max-height: 300px;
+    }
+
+    /* Maps on mobile */
+    .map-container {
+        height: 300px;
+    }
+
+    /* Input area improvements */
+    .chat-input-area {
+        padding: 1rem;
+    }
+
+    .chat-input-wrapper {
+        gap: 0.625rem;
+    }
+
+    .chat-input {
+        font-size: 1rem; /* Prevent zoom on iOS */
+        padding: 0.75rem;
+    }
+
+    .send-btn {
+        width: 44px;
+        height: 44px;
+    }
+
+    .chat-actions {
+        margin-top: 0.625rem;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .action-btn {
+        font-size: 0.75rem;
+        padding: 0.5rem 0.625rem;
+    }
+
+    .model-info {
+        width: 100%;
+        text-align: center;
+        margin-top: 0.5rem;
+    }
+
+    /* Code blocks on mobile */
+    .message-content pre {
+        padding: 1rem;
+        font-size: 0.8125rem;
+        overflow-x: auto;
+    }
+
+    /* Reasoning section on mobile */
+    .reasoning-section {
+        margin: 1rem 0;
+    }
+
+    .reasoning-steps {
+        padding: 0.875rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .welcome-title {
+        font-size: 1.25rem;
+    }
+
+    .example-prompt {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+
+    .chart-container canvas {
+        max-height: 250px;
+    }
+
+    .map-container {
+        height: 250px;
     }
 }

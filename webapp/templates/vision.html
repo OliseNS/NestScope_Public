@@ -1,364 +1,277 @@
 {% extends "base.html" %}
 
-{% block title %}NestVision - AI Bird Detection{% endblock %}
+{% block title %}NestVision - Bird Detection{% endblock %}
 
 {% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+
 <style>
-    @keyframes spin {
-        to { transform: rotate(360deg); }
-    }
     @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(10px); }
+        from { opacity: 0; transform: translateY(20px); }
         to { opacity: 1; transform: translateY(0); }
     }
 
-    .container {
-        max-width: 1400px;
-        margin: 0 auto;
-        padding: 2rem;
+    @keyframes spin {
+        to { transform: rotate(360deg); }
     }
 
-    .header-section {
+    @keyframes slideUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    * {
+        font-family: 'Source Sans 3', sans-serif;
+    }
+
+    .vision-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 2rem 1.5rem 4rem;
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    /* ============ HEADER ============ */
+    .vision-header {
         text-align: center;
         margin-bottom: 3rem;
-        padding-bottom: 2rem;
-        border-bottom: 1px solid var(--surface-border);
     }
 
-    .header-title {
-        font-size: 2rem;
+    .vision-title {
+        font-family: 'Crimson Pro', serif;
+        font-size: clamp(2rem, 5vw, 3rem);
         font-weight: 700;
         color: var(--text-primary);
         margin-bottom: 0.75rem;
+        letter-spacing: -0.02em;
     }
 
-    .header-subtitle {
-        font-size: 1rem;
+    .vision-subtitle {
+        font-size: clamp(1rem, 2.5vw, 1.125rem);
         color: var(--text-secondary);
+        max-width: 600px;
+        margin: 0 auto 1.5rem;
+        line-height: 1.6;
+    }
+
+    .vision-badges {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-top: 1.5rem;
+    }
+
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        background: var(--surface-base);
+        border: 1px solid var(--surface-border);
+        border-radius: 20px;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+    }
+
+    .badge svg {
+        width: 16px;
+        height: 16px;
+        color: #7BABAE;
+    }
+
+    /* ============ UPLOAD SECTION ============ */
+    .upload-section {
+        background: linear-gradient(135deg, rgba(123, 171, 174, 0.08) 0%, rgba(119, 147, 115, 0.06) 100%);
+        border: 2px dashed var(--surface-border);
+        border-radius: 16px;
+        padding: 2.5rem 2rem;
+        text-align: center;
+        margin-bottom: 3rem;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .upload-section:hover {
+        border-color: #7BABAE;
+        background: linear-gradient(135deg, rgba(123, 171, 174, 0.12) 0%, rgba(119, 147, 115, 0.08) 100%);
+        transform: translateY(-2px);
+    }
+
+    .upload-section.drag-over {
+        border-color: #7BABAE;
+        background: linear-gradient(135deg, rgba(123, 171, 174, 0.15) 0%, rgba(119, 147, 115, 0.1) 100%);
+        transform: scale(1.01);
+    }
+
+    .upload-icon {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 1.5rem;
+        color: #7BABAE;
+    }
+
+    .upload-title {
+        font-family: 'Crimson Pro', serif;
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--text-primary);
         margin-bottom: 0.5rem;
     }
 
-    .header-meta {
-        font-size: 0.875rem;
-        color: var(--text-tertiary);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 1.5rem;
-        flex-wrap: wrap;
-    }
-
-    .meta-item {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-    }
-
-    .workflow-container {
-        display: grid;
-        grid-template-columns: 300px 1fr;
-        gap: 2rem;
-        align-items: start;
-    }
-
-    @media (max-width: 968px) {
-        .workflow-container {
-            grid-template-columns: 1fr;
-        }
-        .sidebar {
-            order: 2;
-        }
-    }
-
-    .sidebar {
-        position: sticky;
-        top: 2rem;
-    }
-
-    .step-indicator {
-        background: var(--surface-base);
-        border: 1px solid var(--surface-border);
-        border-radius: 12px;
-        padding: 1.5rem;
-    }
-
-    .step-indicator-title {
-        font-size: 0.875rem;
-        font-weight: 600;
+    .upload-text {
+        font-size: 1rem;
         color: var(--text-secondary);
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        margin-bottom: 1rem;
+        margin-bottom: 1.5rem;
     }
 
-    .step-item {
+    .upload-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.625rem;
+        padding: 0.875rem 2rem;
+        background: linear-gradient(135deg, #7BABAE 0%, #779373 100%);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 12px rgba(123, 171, 174, 0.3);
+    }
+
+    .upload-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(123, 171, 174, 0.4);
+    }
+
+    .upload-btn svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    #file-input {
+        display: none;
+    }
+
+    /* ============ EXAMPLES SECTION ============ */
+    .examples-section {
+        margin-bottom: 3rem;
+    }
+
+    .section-header {
         display: flex;
         align-items: center;
         gap: 0.75rem;
-        padding: 0.75rem;
-        border-radius: 6px;
-        margin-bottom: 0.5rem;
-        transition: all 0.2s;
+        margin-bottom: 1.5rem;
     }
 
-    .step-item.active {
-        background: rgba(123, 171, 174, 0.1);
-    }
-
-    .step-icon {
+    .section-icon {
         width: 32px;
         height: 32px;
-        border-radius: 50%;
-        background: var(--bg-tertiary);
-        border: 2px solid var(--surface-border);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 600;
-        color: var(--text-tertiary);
-        font-size: 0.875rem;
-    }
-
-    .step-item.active .step-icon {
-        background: #7BABAE;
-        border-color: #7BABAE;
-        color: white;
-    }
-
-    .step-item.completed .step-icon {
-        background: #7BABAE;
-        border-color: #7BABAE;
-        color: white;
-    }
-
-    .step-label {
-        font-size: 0.875rem;
-        color: var(--text-secondary);
-        font-weight: 500;
-    }
-
-    .step-item.active .step-label {
-        color: var(--text-primary);
-        font-weight: 600;
-    }
-
-    .main-content {
-        animation: fadeIn 0.4s ease-out;
-    }
-
-    .card {
-        background: var(--surface-base);
-        border: 1px solid var(--surface-border);
-        border-radius: 12px;
-        padding: 2rem;
-        margin-bottom: 2rem;
-    }
-
-    .card-title {
-        font-size: 1.125rem;
-        font-weight: 600;
-        color: var(--text-primary);
-        margin-bottom: 1rem;
-    }
-
-    .card-description {
-        font-size: 0.875rem;
-        color: var(--text-secondary);
-        margin-bottom: 1.5rem;
-    }
-
-    .backend-options {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 1rem;
-    }
-
-    .backend-option {
-        padding: 1.5rem;
-        border: 2px solid var(--surface-border);
-        border-radius: 8px;
-        cursor: pointer;
-        transition: all 0.2s;
-        text-align: center;
-    }
-
-    .backend-option:hover {
-        border-color: #7BABAE;
-        background: var(--surface-hover);
-    }
-
-    .backend-option.selected {
-        border-color: #7BABAE;
-        background: rgba(123, 171, 174, 0.1);
-    }
-
-    .backend-icon {
-        width: 48px;
-        height: 48px;
-        margin: 0 auto 1rem;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .backend-name {
-        font-weight: 600;
-        color: var(--text-primary);
-        margin-bottom: 0.5rem;
-    }
-
-    .backend-desc {
-        font-size: 0.875rem;
-        color: var(--text-tertiary);
-    }
-
-    .status-message {
-        padding: 1rem;
-        background: var(--bg-tertiary);
-        border-radius: 8px;
-        margin-top: 1rem;
-        display: none;
-    }
-
-    .status-content {
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-    }
-
-    .status-spinner {
-        width: 20px;
-        height: 20px;
-        border: 2px solid var(--surface-border);
-        border-top-color: #7BABAE;
-        border-radius: 50%;
-        animation: spin 1s linear infinite;
-    }
-
-    .status-text {
-        flex: 1;
-        font-size: 0.875rem;
-        color: var(--text-secondary);
-    }
-
-    .tab-buttons {
-        display: flex;
-        gap: 0;
-        margin-bottom: 1.5rem;
-        border-bottom: 2px solid var(--surface-border);
-    }
-
-    .tab-button {
-        padding: 0.75rem 1.5rem;
-        border: none;
-        background: transparent;
-        color: var(--text-secondary);
-        font-weight: 500;
-        cursor: pointer;
-        border-bottom: 3px solid transparent;
-        transition: all 0.2s;
-        font-size: 0.875rem;
-    }
-
-    .tab-button:hover {
-        color: var(--text-primary);
-    }
-
-    .tab-button.active {
         color: #7BABAE;
-        border-bottom-color: #7BABAE;
     }
 
-    .tab-content {
-        display: none;
+    .section-title {
+        font-family: 'Crimson Pro', serif;
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 0;
     }
 
-    .tab-content.active {
-        display: block;
-    }
-
-    .example-grid {
+    .examples-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-        gap: 1rem;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 1.25rem;
     }
 
-    .example-item {
-        aspect-ratio: 1;
-        border-radius: 8px;
+    .example-card {
+        position: relative;
+        aspect-ratio: 4/3;
+        border-radius: 12px;
         overflow: hidden;
         cursor: pointer;
-        border: 2px solid var(--surface-border);
-        transition: all 0.2s;
-        position: relative;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
     }
 
-    .example-item:hover {
-        border-color: #7BABAE;
-        transform: translateY(-4px);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    .example-card:hover {
+        transform: translateY(-4px) scale(1.02);
+        box-shadow: 0 8px 24px rgba(123, 171, 174, 0.25);
     }
 
-    .example-item img {
+    .example-card img {
         width: 100%;
         height: 100%;
         object-fit: cover;
+        transition: transform 0.3s ease;
     }
 
-    .example-label {
+    .example-card:hover img {
+        transform: scale(1.1);
+    }
+
+    .example-overlay {
         position: absolute;
         bottom: 0;
         left: 0;
         right: 0;
         background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+        padding: 1rem;
+        transform: translateY(100%);
+        transition: transform 0.3s ease;
+    }
+
+    .example-card:hover .example-overlay {
+        transform: translateY(0);
+    }
+
+    .example-label {
         color: white;
-        padding: 0.5rem;
-        font-size: 0.75rem;
-        font-weight: 500;
-    }
-
-    .drop-zone {
-        border: 2px dashed var(--surface-border);
-        border-radius: 8px;
-        padding: 3rem;
-        text-align: center;
-        cursor: pointer;
-        transition: all 0.2s;
-    }
-
-    .drop-zone:hover {
-        border-color: #7BABAE;
-        background: var(--surface-hover);
-    }
-
-    .drop-zone-icon {
-        width: 64px;
-        height: 64px;
-        margin: 0 auto 1rem;
-        color: #7BABAE;
-    }
-
-    .drop-zone-text {
-        color: var(--text-primary);
-        font-size: 1rem;
-        margin-bottom: 0.5rem;
-        font-weight: 500;
-    }
-
-    .drop-zone-subtext {
-        color: var(--text-tertiary);
         font-size: 0.875rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
     }
 
-    .processing-view {
+    /* ============ PROCESSING ============ */
+    .processing-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+        z-index: 2000;
+        align-items: center;
+        justify-content: center;
+        animation: fadeIn 0.3s ease-out;
+    }
+
+    .processing-overlay.active {
+        display: flex;
+    }
+
+    .processing-card {
+        background: var(--surface-base);
+        border-radius: 16px;
+        padding: 3rem 2.5rem;
+        max-width: 400px;
         text-align: center;
-        padding: 4rem 2rem;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        animation: slideUp 0.4s ease-out;
     }
 
     .processing-spinner {
         width: 64px;
         height: 64px;
-        border: 4px solid var(--surface-border);
+        border: 4px solid rgba(123, 171, 174, 0.2);
         border-top-color: #7BABAE;
         border-radius: 50%;
         animation: spin 1s linear infinite;
@@ -366,111 +279,161 @@
     }
 
     .processing-title {
-        font-size: 1.25rem;
+        font-family: 'Crimson Pro', serif;
+        font-size: 1.5rem;
         font-weight: 600;
         color: var(--text-primary);
         margin-bottom: 0.5rem;
     }
 
-    .processing-subtitle {
-        font-size: 0.875rem;
+    .processing-text {
+        font-size: 1rem;
         color: var(--text-secondary);
     }
 
-    .results-view {
-        animation: fadeIn 0.4s ease-out;
+    /* ============ RESULTS ============ */
+    .results-section {
+        display: none;
+        animation: slideUp 0.5s ease-out;
     }
 
-    .result-message {
-        padding: 1.5rem;
-        background: linear-gradient(135deg, rgba(123, 171, 174, 0.1) 0%, rgba(83, 124, 138, 0.05) 100%);
-        border: 1px solid rgba(123, 171, 174, 0.3);
-        border-radius: 8px;
-        margin-bottom: 2rem;
+    .results-section.active {
+        display: block;
+    }
+
+    .results-header {
         text-align: center;
+        margin-bottom: 2.5rem;
     }
 
-    .result-message-text {
-        font-size: 1.25rem;
+    .results-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.625rem;
+        padding: 0.75rem 1.5rem;
+        background: linear-gradient(135deg, rgba(74, 157, 95, 0.1) 0%, rgba(123, 171, 174, 0.1) 100%);
+        border: 2px solid #4a9d5f;
+        border-radius: 30px;
+        font-size: 1.125rem;
         font-weight: 600;
-        color: var(--text-primary);
+        color: #4a9d5f;
+        margin-bottom: 1rem;
     }
 
-    .stats-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-        gap: 1rem;
-        margin-bottom: 2rem;
+    .results-badge svg {
+        width: 24px;
+        height: 24px;
     }
 
-    .stat-card {
-        background: var(--bg-tertiary);
-        padding: 1.5rem;
-        border-radius: 8px;
-        border: 1px solid var(--surface-border);
-        text-align: center;
-    }
-
-    .stat-icon {
-        width: 40px;
-        height: 40px;
-        margin: 0 auto 0.75rem;
-        color: #7BABAE;
-    }
-
-    .stat-value {
+    .results-title {
+        font-family: 'Crimson Pro', serif;
         font-size: 2rem;
         font-weight: 700;
         color: var(--text-primary);
-        margin-bottom: 0.25rem;
+        margin-bottom: 0.5rem;
     }
 
-    .stat-label {
-        font-size: 0.875rem;
-        color: var(--text-tertiary);
+    .results-subtitle {
+        font-size: 1rem;
+        color: var(--text-secondary);
     }
 
-    .image-viewer {
-        margin-bottom: 2rem;
-        border-radius: 8px;
-        overflow: hidden;
-        background: var(--bg-tertiary);
+    .results-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .result-card {
+        background: var(--surface-base);
         border: 1px solid var(--surface-border);
+        border-radius: 12px;
+        padding: 1.5rem;
+        text-align: center;
+        transition: all 0.2s ease;
     }
 
-    .image-viewer img {
+    .result-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .result-icon {
+        width: 48px;
+        height: 48px;
+        margin: 0 auto 1rem;
+        color: #7BABAE;
+    }
+
+    .result-value {
+        font-family: 'Crimson Pro', serif;
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #7BABAE;
+        margin-bottom: 0.5rem;
+    }
+
+    .result-label {
+        font-size: 0.9375rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+    }
+
+    .result-image-container {
+        background: var(--surface-base);
+        border: 1px solid var(--surface-border);
+        border-radius: 12px;
+        overflow: hidden;
+        margin-bottom: 2.5rem;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    .result-image-container img {
         width: 100%;
         height: auto;
         display: block;
     }
 
     .species-breakdown {
-        margin-bottom: 2rem;
+        background: var(--surface-base);
+        border: 1px solid var(--surface-border);
+        border-radius: 12px;
+        padding: 2rem;
+        margin-bottom: 2.5rem;
     }
 
-    .species-title {
-        font-size: 1rem;
-        font-weight: 600;
+    .species-breakdown h3 {
+        font-family: 'Crimson Pro', serif;
+        font-size: 1.5rem;
+        font-weight: 700;
         color: var(--text-primary);
-        margin-bottom: 1rem;
+        margin-bottom: 1.5rem;
     }
 
     .species-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-        gap: 1rem;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 1.25rem;
     }
 
     .species-card {
-        background: var(--bg-tertiary);
-        padding: 1.25rem;
-        border-radius: 8px;
+        background: var(--bg-secondary);
         border: 1px solid var(--surface-border);
+        border-radius: 10px;
+        padding: 1.25rem;
         text-align: center;
+        transition: all 0.2s ease;
+    }
+
+    .species-card:hover {
+        background: var(--surface-hover);
+        transform: translateY(-2px);
     }
 
     .species-count {
-        font-size: 1.75rem;
+        font-family: 'Crimson Pro', serif;
+        font-size: 2rem;
         font-weight: 700;
         color: #7BABAE;
         margin-bottom: 0.5rem;
@@ -480,751 +443,584 @@
         font-size: 0.875rem;
         color: var(--text-secondary);
         text-transform: capitalize;
+        font-weight: 500;
+    }
+
+    .json-section {
+        background: var(--bg-secondary);
+        border: 1px solid var(--surface-border);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .json-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid var(--surface-border);
+    }
+
+    .json-title {
+        font-family: 'Source Sans 3', monospace;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .copy-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        background: var(--surface-base);
+        border: 1px solid var(--surface-border);
+        border-radius: 8px;
+        font-size: 0.8125rem;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .copy-btn:hover {
+        background: #7BABAE;
+        color: white;
+        border-color: #7BABAE;
+    }
+
+    .copy-btn svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    .json-content {
+        font-family: 'Source Code Pro', monospace;
+        font-size: 0.8125rem;
+        line-height: 1.6;
+        color: var(--text-primary);
+        white-space: pre-wrap;
+        word-break: break-all;
+        max-height: 400px;
+        overflow: auto;
+        background: var(--surface-base);
+        padding: 1rem;
+        border-radius: 8px;
     }
 
     .action-buttons {
         display: flex;
+        justify-content: center;
         gap: 1rem;
         flex-wrap: wrap;
     }
 
-    .btn {
-        flex: 1;
-        min-width: 200px;
-        padding: 1rem 1.5rem;
-        border-radius: 8px;
-        font-weight: 500;
-        cursor: pointer;
-        transition: all 0.2s;
-        border: none;
-        font-size: 0.875rem;
-        display: flex;
+    .action-btn {
+        display: inline-flex;
         align-items: center;
-        justify-content: center;
-        gap: 0.5rem;
+        gap: 0.625rem;
+        padding: 1rem 2rem;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
     }
 
-    .btn:hover {
-        transform: translateY(-2px);
-    }
-
-    .btn-primary {
-        background: #7BABAE;
+    .action-btn-primary {
+        background: linear-gradient(135deg, #7BABAE 0%, #779373 100%);
         color: white;
+        border: none;
+        box-shadow: 0 4px 12px rgba(123, 171, 174, 0.3);
     }
 
-    .btn-secondary {
-        background: var(--bg-tertiary);
-        border: 1px solid var(--surface-border);
+    .action-btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(123, 171, 174, 0.4);
+    }
+
+    .action-btn-secondary {
+        background: var(--surface-base);
+        border: 2px solid var(--surface-border);
         color: var(--text-primary);
     }
 
-    .cta-section {
-        margin-top: 4rem;
-        background: linear-gradient(135deg, #7BABAE 0%, #537C8A 100%);
-        color: white;
-        padding: 3rem;
-        border-radius: 12px;
-        text-align: center;
-    }
-
-    .cta-title {
-        font-size: 1.75rem;
-        font-weight: 700;
-        margin-bottom: 1rem;
-    }
-
-    .cta-description {
-        font-size: 1rem;
-        opacity: 0.95;
-        margin-bottom: 2rem;
-        max-width: 600px;
-        margin-left: auto;
-        margin-right: auto;
-    }
-
-    .cta-buttons {
-        display: flex;
-        justify-content: center;
-        gap: 1rem;
-        flex-wrap: wrap;
-    }
-
-    .cta-button {
-        background: white;
-        color: #537C8A;
-        border: none;
-        padding: 0.875rem 2rem;
-        border-radius: 8px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.2s;
-        text-decoration: none;
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-        font-size: 0.875rem;
-    }
-
-    .cta-button:hover {
+    .action-btn-secondary:hover {
+        border-color: #7BABAE;
+        color: #7BABAE;
         transform: translateY(-2px);
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
     }
 
-    .cta-footer {
-        margin-top: 2rem;
-        font-size: 0.875rem;
-        opacity: 0.85;
-    }
-
-    .icon {
+    .action-btn svg {
         width: 20px;
         height: 20px;
     }
 
-    .settings-section {
-        margin-top: 1.5rem;
-        padding-top: 1.5rem;
+    /* ============ FOOTER ============ */
+    .vision-footer {
+        text-align: center;
+        margin-top: 4rem;
+        padding-top: 2rem;
         border-top: 1px solid var(--surface-border);
     }
 
-    .settings-toggle {
-        cursor: pointer;
-        padding: 0.75rem;
-        background: var(--bg-tertiary);
-        border-radius: 6px;
-        font-weight: 500;
-        color: var(--text-primary);
+    .footer-text {
         font-size: 0.875rem;
-        user-select: none;
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-    }
-
-    .settings-toggle:hover {
-        background: var(--surface-hover);
-    }
-
-    .settings-content {
-        padding: 1.5rem 0;
-        display: none;
-    }
-
-    .setting-item {
-        margin-bottom: 1rem;
-    }
-
-    .setting-label {
-        display: block;
-        color: var(--text-secondary);
-        font-size: 0.875rem;
-        margin-bottom: 0.5rem;
-        font-weight: 500;
-    }
-
-    .setting-value {
-        color: #7BABAE;
-        font-weight: 600;
-    }
-
-    .slider {
-        width: 100%;
-        accent-color: #7BABAE;
-        height: 6px;
-        cursor: pointer;
-    }
-
-    .setting-help {
-        font-size: 0.8125rem;
         color: var(--text-tertiary);
-        margin-top: 0.5rem;
+    }
+
+    .footer-link {
+        color: #7BABAE;
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.2s ease;
+    }
+
+    .footer-link:hover {
+        color: #779373;
+    }
+
+    /* ============ RESPONSIVE ============ */
+    @media (max-width: 768px) {
+        .vision-container {
+            padding: 1.5rem 1rem 3rem;
+        }
+
+        .vision-header {
+            margin-bottom: 2rem;
+        }
+
+        .upload-section {
+            padding: 2rem 1.5rem;
+        }
+
+        .upload-icon {
+            width: 48px;
+            height: 48px;
+        }
+
+        .upload-title {
+            font-size: 1.25rem;
+        }
+
+        .upload-text {
+            font-size: 0.9375rem;
+        }
+
+        .examples-grid {
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .example-card {
+            aspect-ratio: 1;
+        }
+
+        .results-grid {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .species-grid {
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .action-btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .vision-badges {
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .examples-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .processing-card {
+            margin: 0 1rem;
+            padding: 2rem 1.5rem;
+        }
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="container">
+<div class="vision-container">
     <!-- Header -->
-    <div class="header-section">
-        <h1 class="header-title">NestVision: AI Bird Detection</h1>
-        <p class="header-subtitle">Advanced computer vision for avian colony monitoring</p>
-        <div class="header-meta">
-            <div class="meta-item">
-                <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <div class="vision-header">
+        <h1 class="vision-title">NestVision</h1>
+        <p class="vision-subtitle">Detect and identify birds in your images using advanced AI</p>
+        <div class="vision-badges">
+            <span class="badge">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
                 </svg>
-                <span>100% Client-Side Processing</span>
-            </div>
-            <div class="meta-item">
-                <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                Private & Secure
+            </span>
+            <span class="badge">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
                 </svg>
-                <span>Powered by ONNX Runtime</span>
+                Fast Detection
+            </span>
+            <span class="badge">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+                </svg>
+                JSON Export
+            </span>
+        </div>
+    </div>
+
+    <!-- Upload Section -->
+    <div class="upload-section" id="upload-section">
+        <svg class="upload-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+        </svg>
+        <h2 class="upload-title">Upload Your Image</h2>
+        <p class="upload-text">Drag & drop or click to select a bird image</p>
+        <button class="upload-btn" onclick="document.getElementById('file-input').click()">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+            </svg>
+            Choose Image
+        </button>
+        <input type="file" id="file-input" accept="image/*">
+    </div>
+
+    <!-- Examples Section -->
+    <div class="examples-section">
+        <div class="section-header">
+            <svg class="section-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+            </svg>
+            <h2 class="section-title">Try Example Images</h2>
+        </div>
+        <div class="examples-grid" id="examples-grid">
+            <!-- Example images will be loaded here -->
+        </div>
+    </div>
+
+    <!-- Processing Overlay -->
+    <div class="processing-overlay" id="processing-overlay">
+        <div class="processing-card">
+            <div class="processing-spinner"></div>
+            <h3 class="processing-title">Analyzing Image</h3>
+            <p class="processing-text">Detecting birds and classifying species...</p>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    <div class="results-section" id="results-section">
+        <div class="results-header">
+            <div class="results-badge">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                Detection Complete
             </div>
-            <div class="meta-item">
-                <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <h2 class="results-title" id="results-title">Found 0 Birds</h2>
+            <p class="results-subtitle" id="results-subtitle">Processing time: 0.0s</p>
+        </div>
+
+        <div class="results-grid">
+            <div class="result-card">
+                <svg class="result-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/>
+                </svg>
+                <div class="result-value" id="bird-count">0</div>
+                <div class="result-label">Birds Detected</div>
+            </div>
+            <div class="result-card">
+                <svg class="result-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+                <div class="result-value" id="inference-time">0.0s</div>
+                <div class="result-label">Processing Time</div>
+            </div>
+            <div class="result-card">
+                <svg class="result-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
                 </svg>
-                <span>No Data Uploaded to Server</span>
+                <div class="result-value" id="confidence">50%</div>
+                <div class="result-label">Avg Confidence</div>
             </div>
+        </div>
+
+        <div class="result-image-container">
+            <img id="result-image" alt="Detection result">
+        </div>
+
+        <div class="species-breakdown" id="species-breakdown" style="display: none;">
+            <h3>Species Detected</h3>
+            <div class="species-grid" id="species-grid"></div>
+        </div>
+
+        <div class="json-section">
+            <div class="json-header">
+                <div class="json-title">JSON Output</div>
+                <button class="copy-btn" id="copy-json-btn">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                    </svg>
+                    Copy
+                </button>
+            </div>
+            <div class="json-content" id="json-content"></div>
+        </div>
+
+        <div class="action-buttons">
+            <button class="action-btn action-btn-secondary" id="download-btn">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                </svg>
+                Download Image
+            </button>
+            <button class="action-btn action-btn-primary" id="new-detection-btn">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                </svg>
+                Detect Another
+            </button>
         </div>
     </div>
 
-    <!-- Main Workflow -->
-    <div class="workflow-container">
-        <!-- Sidebar - Step Indicator -->
-        <div class="sidebar">
-            <div class="step-indicator">
-                <div class="step-indicator-title">Processing Steps</div>
-                <div class="step-item active" id="step-indicator-1">
-                    <div class="step-icon">1</div>
-                    <div class="step-label">Select Backend</div>
-                </div>
-                <div class="step-item" id="step-indicator-2">
-                    <div class="step-icon">2</div>
-                    <div class="step-label">Choose Image</div>
-                </div>
-                <div class="step-item" id="step-indicator-3">
-                    <div class="step-icon">3</div>
-                    <div class="step-label">Processing</div>
-                </div>
-                <div class="step-item" id="step-indicator-4">
-                    <div class="step-icon">4</div>
-                    <div class="step-label">Results</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Main Content Area -->
-        <div class="main-content">
-            <!-- Step 1: Backend Selection -->
-            <div id="step1-content" class="card">
-                <h2 class="card-title">Step 1: Select Execution Backend</h2>
-                <p class="card-description">
-                    Choose how the AI models will run on your device. WebGL leverages your GPU for faster inference,
-                    while WASM provides broader compatibility using your CPU.
-                </p>
-
-                <div class="backend-options">
-                    <div class="backend-option" data-backend="webgl" onclick="selectBackend('webgl')">
-                        <div class="backend-icon">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="48" height="48">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                            </svg>
-                        </div>
-                        <div class="backend-name">WebGL</div>
-                        <div class="backend-desc">GPU-accelerated • Recommended</div>
-                    </div>
-
-                    <div class="backend-option" data-backend="wasm" onclick="selectBackend('wasm')">
-                        <div class="backend-icon">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="48" height="48">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/>
-                            </svg>
-                        </div>
-                        <div class="backend-name">WASM</div>
-                        <div class="backend-desc">CPU-based • Better compatibility</div>
-                    </div>
-                </div>
-
-                <div id="backend-status" class="status-message">
-                    <div class="status-content">
-                        <div class="status-spinner"></div>
-                        <div class="status-text" id="backend-status-text">Initializing ONNX Runtime...</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Step 2: Image Selection -->
-            <div id="step2-content" class="card" style="display: none;">
-                <h2 class="card-title">Step 2: Select Image</h2>
-                <p class="card-description">
-                    Choose from our curated example images or upload your own bird colony photograph.
-                </p>
-
-                <div class="tab-buttons">
-                    <button class="tab-button active" data-tab="examples" onclick="switchTab('examples')">
-                        Example Images
-                    </button>
-                    <button class="tab-button" data-tab="upload" onclick="switchTab('upload')">
-                        Upload Image
-                    </button>
-                </div>
-
-                <div id="examples-tab" class="tab-content active">
-                    <div id="examples-grid" class="example-grid">
-                        <div style="grid-column: 1/-1; text-align: center; padding: 2rem; color: var(--text-secondary);">
-                            Loading example images...
-                        </div>
-                    </div>
-                </div>
-
-                <div id="upload-tab" class="tab-content">
-                    <div id="drop-zone" class="drop-zone">
-                        <input type="file" id="file-input" accept="image/*" style="display: none;">
-                        <div class="drop-zone-icon">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="64" height="64">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
-                            </svg>
-                        </div>
-                        <div class="drop-zone-text">Click to upload or drag and drop</div>
-                        <div class="drop-zone-subtext">JPG, PNG, or WEBP (max 100MB)</div>
-                    </div>
-                </div>
-
-                <div class="settings-section">
-                    <details>
-                        <summary class="settings-toggle">
-                            <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                            </svg>
-                            Advanced Settings
-                        </summary>
-                        <div class="settings-content">
-                            <div class="setting-item">
-                                <label class="setting-label">
-                                    Detection Confidence: <span class="setting-value" id="conf-value">25%</span>
-                                </label>
-                                <input type="range" id="conf-threshold" min="10" max="90" value="25" step="5" class="slider">
-                                <div class="setting-help">
-                                    Lower values detect more birds but may include false positives. Default 25% works well for most images.
-                                </div>
-                            </div>
-                        </div>
-                    </details>
-                </div>
-            </div>
-
-            <!-- Step 3: Processing -->
-            <div id="step3-content" class="card" style="display: none;">
-                <div class="processing-view">
-                    <div class="processing-spinner"></div>
-                    <div class="processing-title" id="processing-title">Running AI Detection</div>
-                    <div class="processing-subtitle" id="processing-subtitle">
-                        This may take 5-15 seconds depending on image size and your device
-                    </div>
-                </div>
-            </div>
-
-            <!-- Step 4: Results -->
-            <div id="step4-content" class="card" style="display: none;">
-                <h2 class="card-title">Detection Results</h2>
-
-                <div class="result-message" id="result-message">
-                    <div class="result-message-text"></div>
-                </div>
-
-                <div class="stats-grid" id="stats-grid"></div>
-
-                <div class="image-viewer">
-                    <img id="result-image" style="display: none;">
-                </div>
-
-                <div class="species-breakdown" id="species-breakdown" style="display: none;">
-                    <h3 class="species-title">Species Groups Detected</h3>
-                    <div class="species-grid" id="species-grid"></div>
-                </div>
-
-                <div class="action-buttons">
-                    <button class="btn btn-secondary" id="download-btn">
-                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                        </svg>
-                        Download Annotated Image
-                    </button>
-                    <button class="btn btn-primary" id="detect-another-btn">
-                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                        </svg>
-                        Detect Another Image
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- CTA Section -->
-    <div class="cta-section">
-        <h2 class="cta-title">Contribute to Bird Conservation Research</h2>
-        <p class="cta-description">
-            Our models are trained on thousands of Gulf Coast bird colony images collected by The Water Institute.
-            Your contributions help improve detection accuracy for conservation efforts.
+    <!-- Footer -->
+    <div class="vision-footer">
+        <p class="footer-text">
+            Built by <a href="https://github.com/The-Water-Institute/BirdDetection" target="_blank" class="footer-link">Team SONA</a> for conservation
         </p>
-        <div class="cta-buttons">
-            <a href="https://github.com/The-Water-Institute/BirdDetection" target="_blank" class="cta-button">
-                <svg class="icon" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-                </svg>
-                View Training Dataset
-            </a>
-            <a href="https://github.com/The-Water-Institute/BirdDetection/issues" target="_blank" class="cta-button">
-                <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
-                </svg>
-                Contribute Data
-            </a>
-            <a href="/chat" class="cta-button">
-                <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
-                </svg>
-                Try NestChat
-            </a>
-        </div>
-        <div class="cta-footer">
-            Built by The Water Institute • Open Source • For Science
-        </div>
     </div>
 </div>
 
-<!-- ONNX Runtime Web -->
+<!-- ONNX Runtime -->
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.16.0/dist/ort.min.js"></script>
 <script src="/static/js/onnx-inference.js"></script>
 
 <script>
-    // ========================================================================
-    // State Management
-    // ========================================================================
     let detector = null;
     let currentResult = null;
-    let selectedBackend = null;
-    let currentStep = 1;
+    const CONFIDENCE_THRESHOLD = 0.5;
 
-    // ========================================================================
-    // UI Helper Functions
-    // ========================================================================
-    function updateStepIndicator(step) {
-        currentStep = step;
-
-        // Update all step indicators
-        for (let i = 1; i <= 4; i++) {
-            const indicator = document.getElementById(`step-indicator-${i}`);
-            indicator.classList.remove('active', 'completed');
-
-            if (i < step) {
-                indicator.classList.add('completed');
-            } else if (i === step) {
-                indicator.classList.add('active');
-            }
-        }
-    }
-
-    function showStep(step) {
-        // Hide all steps
-        for (let i = 1; i <= 4; i++) {
-            document.getElementById(`step${i}-content`).style.display = 'none';
-        }
-
-        // Show current step
-        document.getElementById(`step${step}-content`).style.display = 'block';
-
-        // Update indicator
-        updateStepIndicator(step);
-
-        // Scroll to top of main content
-        document.querySelector('.main-content').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    // ========================================================================
-    // Step 1: Backend Selection
-    // ========================================================================
-    async function selectBackend(backend) {
-        selectedBackend = backend;
-
-        // Update UI
-        document.querySelectorAll('.backend-option').forEach(opt => {
-            opt.classList.remove('selected');
-        });
-        document.querySelector(`[data-backend="${backend}"]`).classList.add('selected');
-
-        // Show loading status
-        const statusDiv = document.getElementById('backend-status');
-        const statusText = document.getElementById('backend-status-text');
-        statusDiv.style.display = 'block';
-
+    // Initialize detector on page load
+    async function initDetector() {
         try {
-            statusText.textContent = `Initializing ONNX Runtime with ${backend.toUpperCase()}...`;
-
-            // Initialize detector
             detector = new BirdDetector();
-
-            statusText.textContent = `Loading detection and classification models (~16MB)...`;
-            await detector.loadModels(backend);
-
-            statusText.textContent = 'Models loaded successfully';
-            document.querySelector('#backend-status .status-spinner').style.display = 'none';
-
-            // Show Step 2 after a brief delay
-            setTimeout(() => {
-                showStep(2);
-                loadExampleImages();
-            }, 800);
-
+            await detector.loadModels('wasm');
+            console.log('Detector initialized');
         } catch (error) {
-            console.error('Failed to load models:', error);
-            statusText.innerHTML = `<span style="color: #ef4444;">Failed to load models: ${error.message}</span>`;
-            document.querySelector('#backend-status .status-spinner').style.display = 'none';
+            console.error('Failed to initialize detector:', error);
+            showToast('Failed to load AI models', 'error');
         }
     }
 
-    // ========================================================================
-    // Step 2: Image Selection
-    // ========================================================================
-    function switchTab(tab) {
-        // Update tab buttons
-        document.querySelectorAll('.tab-button').forEach(btn => {
-            btn.classList.remove('active');
-        });
-        document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
-
-        // Update tab content
-        document.querySelectorAll('.tab-content').forEach(content => {
-            content.classList.remove('active');
-        });
-        document.getElementById(`${tab}-tab`).classList.add('active');
-    }
-
-    async function loadExampleImages() {
-        const grid = document.getElementById('examples-grid');
-
-        // Hardcoded example images
+    // Load example images
+    function loadExamples() {
+        const examplesGrid = document.getElementById('examples-grid');
         const examples = [
-            'example_1.jpg',
-            'example_2.jpg',
-            'example_3.jpg',
-            'example_4.jpg',
-            'example_5.jpg',
-            'example_6.jpg',
-            'example_7.jpg',
-            'example_8.jpg',
-            'example_9.jpg',
-            'example_10.jpg',
-            'example_11.jpg',
-            'example_12.jpg'
+            '120_tile_27.jpg',
+            '32_tile_11.jpg',
+            '3961_tile_0.jpg',
+            '107_tile_5.jpg',
+            '3770_tile_8.jpg',
+            '114_tile_31.jpg'
         ];
 
-        grid.innerHTML = examples.map((img, idx) => `
-            <div class="example-item" onclick="selectExampleImage('${img}')">
-                <img src="/cv_tools/images/examples/${img}" alt="Example bird colony ${idx + 1}">
-                <div class="example-label">Example ${idx + 1}</div>
+        examplesGrid.innerHTML = examples.map(filename => `
+            <div class="example-card" onclick="selectExample('${filename}')">
+                <img src="/examples/${filename}" alt="Example bird image">
+                <div class="example-overlay">
+                    <div class="example-label">Click to Analyze</div>
+                </div>
             </div>
         `).join('');
     }
 
-    async function selectExampleImage(filename) {
-        try {
-            const response = await fetch(`/cv_tools/images/examples/${filename}`);
-            const blob = await response.blob();
-
-            // Create image element
-            const img = new Image();
-            const url = URL.createObjectURL(blob);
-
-            await new Promise((resolve, reject) => {
-                img.onload = resolve;
-                img.onerror = reject;
-                img.src = url;
-            });
-
-            processImage(img);
-            URL.revokeObjectURL(url);
-        } catch (error) {
-            alert('Failed to load example image: ' + error.message);
-        }
+    // Select example image
+    async function selectExample(filename) {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => processImage(img);
+        img.onerror = () => showToast('Failed to load example image', 'error');
+        img.src = `/examples/${filename}`;
     }
 
-    // File upload handlers
-    const dropZone = document.getElementById('drop-zone');
-    const fileInput = document.getElementById('file-input');
-
-    dropZone.addEventListener('click', () => fileInput.click());
-
-    dropZone.addEventListener('dragover', (e) => {
-        e.preventDefault();
-        dropZone.style.borderColor = '#7BABAE';
-        dropZone.style.background = 'var(--surface-hover)';
-    });
-
-    dropZone.addEventListener('dragleave', () => {
-        dropZone.style.borderColor = 'var(--surface-border)';
-        dropZone.style.background = 'transparent';
-    });
-
-    dropZone.addEventListener('drop', (e) => {
-        e.preventDefault();
-        dropZone.style.borderColor = 'var(--surface-border)';
-        dropZone.style.background = 'transparent';
-
-        const files = e.dataTransfer.files;
-        if (files.length > 0) {
-            const file = files[0];
-            const img = new Image();
-            const url = URL.createObjectURL(file);
-
-            img.onload = () => {
-                processImage(img);
-                URL.revokeObjectURL(url);
+    // File input handling
+    document.getElementById('file-input').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                const img = new Image();
+                img.onload = () => processImage(img);
+                img.src = event.target.result;
             };
-            img.src = url;
+            reader.readAsDataURL(file);
         }
     });
 
-    fileInput.addEventListener('change', (e) => {
-        if (e.target.files.length > 0) {
-            const file = e.target.files[0];
-            const img = new Image();
-            const url = URL.createObjectURL(file);
+    // Drag and drop
+    const uploadSection = document.getElementById('upload-section');
 
-            img.onload = () => {
-                processImage(img);
-                URL.revokeObjectURL(url);
+    uploadSection.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadSection.classList.add('drag-over');
+    });
+
+    uploadSection.addEventListener('dragleave', () => {
+        uploadSection.classList.remove('drag-over');
+    });
+
+    uploadSection.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadSection.classList.remove('drag-over');
+
+        const file = e.dataTransfer.files[0];
+        if (file && file.type.startsWith('image/')) {
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                const img = new Image();
+                img.onload = () => processImage(img);
+                img.src = event.target.result;
             };
-            img.src = url;
+            reader.readAsDataURL(file);
         }
     });
 
-    // Confidence threshold slider
-    const confThreshold = document.getElementById('conf-threshold');
-    const confValue = document.getElementById('conf-value');
-
-    confThreshold.addEventListener('input', (e) => {
-        confValue.textContent = e.target.value + '%';
-    });
-
-    // Settings toggle
-    document.querySelector('.settings-section details').addEventListener('toggle', (e) => {
-        const content = e.target.querySelector('.settings-content');
-        if (e.target.open) {
-            content.style.display = 'block';
-        } else {
-            content.style.display = 'none';
+    uploadSection.addEventListener('click', (e) => {
+        if (e.target.tagName !== 'BUTTON' && e.target.tagName !== 'INPUT') {
+            document.getElementById('file-input').click();
         }
     });
 
-    // ========================================================================
-    // Step 3: Processing
-    // ========================================================================
+    // Process image
     async function processImage(img) {
         if (!detector || !detector.isReady) {
-            alert('Models are still loading. Please wait...');
+            showToast('AI models are still loading, please wait...', 'warning');
             return;
         }
 
-        // Show processing step
-        showStep(3);
-
-        const processingTitle = document.getElementById('processing-title');
-        const processingSubtitle = document.getElementById('processing-subtitle');
+        // Show processing overlay
+        document.getElementById('processing-overlay').classList.add('active');
+        document.getElementById('results-section').classList.remove('active');
 
         try {
-            processingTitle.textContent = 'Running AI Detection';
-            processingSubtitle.textContent = `Processing with ${selectedBackend.toUpperCase()} backend...`;
-
             // Run inference
-            const confValue = parseInt(confThreshold.value) / 100;
-            currentResult = await detector.infer(img, confValue);
+            currentResult = await detector.infer(img, CONFIDENCE_THRESHOLD);
 
-            // Display results
+            // Hide processing, show results
+            document.getElementById('processing-overlay').classList.remove('active');
             displayResults(currentResult);
-
         } catch (error) {
             console.error('Processing error:', error);
-            alert('Error processing image: ' + error.message);
-            showStep(2);
+            document.getElementById('processing-overlay').classList.remove('active');
+            showToast('Error processing image: ' + error.message, 'error');
         }
     }
 
-    // ========================================================================
-    // Step 4: Display Results
-    // ========================================================================
+    // Display results
     function displayResults(result) {
-        showStep(4);
+        // Show results section
+        document.getElementById('results-section').classList.add('active');
 
-        // Result message
-        const messageContainer = document.querySelector('#result-message .result-message-text');
+        // Scroll to results
+        document.getElementById('results-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        // Update title
+        const title = document.getElementById('results-title');
         if (result.bird_count === 0) {
-            messageContainer.textContent = 'No birds detected in this image';
+            title.textContent = 'No Birds Detected';
         } else if (result.bird_count === 1) {
-            messageContainer.textContent = 'Successfully detected 1 bird';
+            title.textContent = 'Found 1 Bird';
         } else {
-            messageContainer.textContent = `Successfully detected ${result.bird_count} birds`;
+            title.textContent = `Found ${result.bird_count} Birds`;
         }
 
-        // Stats grid
-        const statsGrid = document.getElementById('stats-grid');
-        statsGrid.innerHTML = `
-            <div class="stat-card">
-                <div class="stat-icon">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/>
-                    </svg>
-                </div>
-                <div class="stat-value">${result.bird_count}</div>
-                <div class="stat-label">Birds Detected</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-icon">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                    </svg>
-                </div>
-                <div class="stat-value">${result.inference_time.toFixed(1)}s</div>
-                <div class="stat-label">Processing Time (${selectedBackend.toUpperCase()})</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-icon">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
-                    </svg>
-                </div>
-                <div class="stat-value">${confThreshold.value}%</div>
-                <div class="stat-label">Confidence Threshold</div>
-            </div>
-        `;
+        // Update subtitle
+        document.getElementById('results-subtitle').textContent = `Processing time: ${result.inference_time.toFixed(2)}s`;
+
+        // Update stats
+        document.getElementById('bird-count').textContent = result.bird_count;
+        document.getElementById('inference-time').textContent = result.inference_time.toFixed(1) + 's';
+
+        // Calculate average confidence
+        const avgConf = result.detections && result.detections.length > 0
+            ? (result.detections.reduce((sum, d) => sum + d.confidence, 0) / result.detections.length * 100).toFixed(0)
+            : 50;
+        document.getElementById('confidence').textContent = avgConf + '%';
 
         // Show annotated image
-        const resultImage = document.getElementById('result-image');
-        resultImage.src = 'data:image/jpeg;base64,' + result.annotated_image_base64;
-        resultImage.style.display = 'block';
+        document.getElementById('result-image').src = 'data:image/jpeg;base64,' + result.annotated_image_base64;
 
-        // Show species breakdown if available
+        // Show species breakdown
         const speciesBreakdown = document.getElementById('species-breakdown');
         const speciesGrid = document.getElementById('species-grid');
 
         if (result.species_summary && Object.keys(result.species_summary).length > 0) {
             speciesBreakdown.style.display = 'block';
-
-            speciesGrid.innerHTML = Object.entries(result.species_summary).map(([species, count]) => {
-                const displayName = species.replace(/_/g, ' ');
-                return `
-                    <div class="species-card">
-                        <div class="species-count">${count}</div>
-                        <div class="species-name">${displayName}</div>
-                    </div>
-                `;
-            }).join('');
+            speciesGrid.innerHTML = Object.entries(result.species_summary).map(([species, count]) => `
+                <div class="species-card">
+                    <div class="species-count">${count}</div>
+                    <div class="species-name">${species.replace(/_/g, ' ')}</div>
+                </div>
+            `).join('');
         } else {
             speciesBreakdown.style.display = 'none';
         }
+
+        // Display JSON
+        const jsonData = {
+            bird_count: result.bird_count,
+            inference_time: result.inference_time,
+            confidence_threshold: CONFIDENCE_THRESHOLD,
+            species_summary: result.species_summary || {},
+            detections: result.detections || []
+        };
+        document.getElementById('json-content').textContent = JSON.stringify(jsonData, null, 2);
     }
 
-    // ========================================================================
-    // Button Handlers
-    // ========================================================================
+    // Copy JSON
+    document.getElementById('copy-json-btn').addEventListener('click', () => {
+        const jsonContent = document.getElementById('json-content').textContent;
+        navigator.clipboard.writeText(jsonContent).then(() => {
+            const btn = document.getElementById('copy-json-btn');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Copied!';
+            setTimeout(() => {
+                btn.innerHTML = originalHTML;
+            }, 2000);
+        });
+    });
+
+    // Download image
     document.getElementById('download-btn').addEventListener('click', () => {
         if (!currentResult) return;
-
         const link = document.createElement('a');
         link.href = 'data:image/jpeg;base64,' + currentResult.annotated_image_base64;
-        link.download = `nestvision_${selectedBackend}_${Date.now()}.jpg`;
+        link.download = `nestvision_${Date.now()}.jpg`;
         link.click();
     });
 
-    document.getElementById('detect-another-btn').addEventListener('click', () => {
-        showStep(2);
-        fileInput.value = '';
-        currentResult = null;
+    // New detection
+    document.getElementById('new-detection-btn').addEventListener('click', () => {
+        document.getElementById('results-section').classList.remove('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     });
+
+    // Initialize on page load
+    initDetector();
+    loadExamples();
 </script>
 {% endblock %}
