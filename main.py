@@ -818,6 +818,14 @@ async def get_classifier_model_int8():
         raise HTTPException(status_code=404, detail="INT8 classifier model not found")
     return FileResponse(model_path, media_type="application/octet-stream")
 
+@app.get("/models/swift_cls_UQ.onnx")
+async def get_classifier_model_uq():
+    """Serve UQ classifier model (64 species) for client-side inference"""
+    model_path = Path(__file__).parent / "models" / "swift_cls_UQ.onnx"
+    if not model_path.exists():
+        raise HTTPException(status_code=404, detail="UQ classifier model not found")
+    return FileResponse(model_path, media_type="application/octet-stream")
+
 @app.get("/cv/examples", response_model=ExampleImagesResponse)
 async def get_cv_examples():
     """Get list of example images for computer vision"""

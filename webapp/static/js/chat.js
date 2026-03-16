@@ -172,14 +172,10 @@ class NestChat {
         const intervalId = setInterval(updateTimer, 1000);
         messageDiv.setAttribute('data-timer-id', intervalId);
 
-        // Stop timer when message is complete
-        const observer = new MutationObserver(() => {
-            if (!messageDiv.querySelector('.thinking-indicator')) {
-                clearInterval(intervalId);
-                observer.disconnect();
-            }
-        });
-        observer.observe(messageDiv, { childList: true, subtree: true });
+        // Store timer control method on messageDiv
+        messageDiv.stopTimer = () => {
+            clearInterval(intervalId);
+        };
     }
 
     async streamResponse(question, messageDiv) {
@@ -291,6 +287,10 @@ class NestChat {
                                             this.renderMap(messageDiv, results);
                                         }
                                     } else if (event.type === 'done') {
+                                        // Stop timer when completely done
+                                        if (messageDiv.stopTimer) {
+                                            messageDiv.stopTimer();
+                                        }
                                         // Re-enable input
                                         this.setInputState(true);
                                         this.currentEventSource = null;
