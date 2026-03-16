@@ -14,28 +14,28 @@ class BirdDetector {
         this.isLoading = false;
         this.isReady = false;
 
-        // Species groups mapping
-        this.speciesGroups = [
-            'COLOR_WADER',
-            'DARK',
-            'GULL',
-            'PELICAN',
-            'SHOREBIRD',
-            'TERN',
-            'WHITE_WADER'
+        // 64 bird species from classifier model
+        this.speciesNames = [
+            'Adelie Penguin', 'African Darter', 'African Openbill', 'African Spoonbill',
+            'Antarctic Shag', 'Australasian Swamphen', 'Australian Pelican', 'Australian Pied Cormorant',
+            'Australian White Ibis', 'Australian Wood Duck', 'Bar-tailed Godwit', 'Bird',
+            'Black-browed Albatross', 'Black-headed Gull', 'Black-necked Swan', 'Black Swan',
+            'Chilean Flamingo', 'Chinstrap Penguin', 'Common Tern', 'Dalmatian Pelican',
+            'Eurasian Coot', 'Eurasian Whimbrel', 'European Herring Gull', 'Franklin\'s Gull',
+            'Gentoo Penguin', 'Great Cormorant', 'Great Egret', 'Great Knot',
+            'Great White Pelican', 'Grey Heron', 'Grey Teal', 'Gull-billed Tern',
+            'Hardhead', 'Intermediate Egret', 'Lesser Black-backed Gull', 'Little Black Cormorant',
+            'Little Corella', 'Little Grebe', 'Magpie Goose', 'Magpie-lark',
+            'Masked Lapwing', 'Mediterranean Gull', 'Pacific Black Duck', 'Pied Oystercatcher',
+            'Pied Stilt', 'Pink-eared Duck', 'Pygmy Cormorant', 'Rainbow Bee-eater',
+            'Reed Cormorant', 'Royal Spoonbill', 'Silver Gull', 'Southern Giant Petrel',
+            'Southern Rockhopper Penguin', 'Straw-necked Ibis', 'Welcome Swallow', 'Western Cattle Egret',
+            'Western Grebe', 'Whiskered Tern', 'White-faced Heron', 'White-necked Heron',
+            'White Stork', 'Yellow-billed Stork'
         ];
 
-        // Colors for bounding boxes
-        this.groupColors = {
-            'BIRD': [0, 255, 0],          // Bright green (default, highly visible)
-            'PELICAN': [217, 119, 87],    // Claude orange
-            'TERN': [59, 130, 246],       // Blue
-            'GULL': [255, 165, 0],        // Orange (changed from gray for visibility)
-            'SHOREBIRD': [234, 179, 8],   // Yellow
-            'DARK': [255, 255, 0],        // Yellow (changed from dark gray for visibility)
-            'COLOR_WADER': [236, 72, 153], // Pink
-            'WHITE_WADER': [138, 43, 226]  // Purple (changed from light gray for visibility)
-        };
+        // Bright colors for bounding boxes (highly visible)
+        this.boxColor = [0, 255, 0];  // Bright green
     }
 
     /**
@@ -68,9 +68,9 @@ class BirdDetector {
             this.detectionOutputName = this.detectionSession.outputNames[0];
             console.log(`✓ Detection model loaded (input: ${this.detectionInputName}, output: ${this.detectionOutputName})`);
 
-            // Load classifier model
-            console.log('Loading classifier model...');
-            this.classifierSession = await ort.InferenceSession.create('/models/classifier_swift.onnx', sessionOptions);
+            // Load classifier model (64 species)
+            console.log('Loading classifier model (64 species)...');
+            this.classifierSession = await ort.InferenceSession.create('/models/swift_cls_UQ.onnx', sessionOptions);
             this.classifierInputName = this.classifierSession.inputNames[0];
             this.classifierOutputName = this.classifierSession.outputNames[0];
             console.log(`✓ Classifier model loaded`);
@@ -347,10 +347,9 @@ class BirdDetector {
 
             console.log(`Best class: ${maxIdx}, score: ${maxScore.toFixed(4)}`);
 
-            // Store class index (model outputs 25 classes, not 7 groups)
+            // Store class index and species name (64 species classifier)
             detection.class_id = maxIdx;
-            detection.species = `Class ${maxIdx}`;
-            detection.species_group = 'BIRD';  // Generic group for now
+            detection.species = this.speciesNames[maxIdx] || `Unknown (Class ${maxIdx})`;
             detection.species_confidence = maxScore;
         }
 
@@ -364,19 +363,18 @@ class BirdDetector {
     drawDetections(canvas, detections) {
         const ctx = canvas.getContext('2d');
         ctx.font = 'bold 16px sans-serif';
+        const color = this.boxColor;
 
         for (const detection of detections) {
             const [x1, y1, x2, y2] = detection.bbox;
-            const species = detection.species || 'BIRD';
-            const speciesGroup = detection.species_group || 'BIRD';
-            const color = this.groupColors[speciesGroup] || [0, 255, 0];
+            const species = detection.species || 'Bird';
 
             // Draw white outline for visibility
             ctx.lineWidth = 6;
             ctx.strokeStyle = 'white';
             ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
 
-            // Draw colored bounding box
+            // Draw bright green bounding box
             ctx.lineWidth = 4;
             ctx.strokeStyle = `rgb(${color[0]}, ${color[1]}, ${color[2]})`;
             ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
@@ -389,7 +387,7 @@ class BirdDetector {
             ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
             ctx.fillRect(x1 - 2, y1 - 24, textWidth + 14, 26);
 
-            // Colored label background
+            // Green label background
             ctx.fillStyle = `rgba(${color[0]}, ${color[1]}, ${color[2]}, 0.9)`;
             ctx.fillRect(x1, y1 - 22, textWidth + 10, 22);
 
