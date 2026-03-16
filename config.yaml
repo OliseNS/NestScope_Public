@@ -27,14 +27,14 @@ database:
 
 cv:
   # Detection model (NestVision uses Swift)
-  # Swift: Fast, accurate model optimized for speed (9.7MB)
-  model: models/swift.onnx
+  # swift_UQ.onnx: Optimized YOLO detection model from swift_UQ.pt (736KB - 92% smaller!)
+  model: models/swift_UQ.onnx
   default_confidence: 0.25
   image_size: 1024
 
   # Species Classification (7 groups: Pelican, Tern, Gull, Shorebird, Cormorant, Heron, Wader)
-  # Swift classifier is used for all classification tasks
-  classifier: models/classifier_swift.onnx
+  # classifier_swift_int8.onnx: INT8 quantized classifier (1.6MB - 73% smaller!)
+  classifier: models/classifier_swift_int8.onnx
   classifier_species: 7  # Species groups
   classifier_confidence_threshold: 0.01  # Very low - always show best prediction
 api:
