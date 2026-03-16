@@ -25,15 +25,16 @@ class BirdDetector {
             'WHITE_WADER'
         ];
 
-        // Colors for bounding boxes (matching backend)
+        // Colors for bounding boxes
         this.groupColors = {
+            'BIRD': [0, 255, 0],          // Bright green (default, highly visible)
             'PELICAN': [217, 119, 87],    // Claude orange
             'TERN': [59, 130, 246],       // Blue
-            'GULL': [156, 163, 175],      // Gray
+            'GULL': [255, 165, 0],        // Orange (changed from gray for visibility)
             'SHOREBIRD': [234, 179, 8],   // Yellow
-            'DARK': [75, 85, 99],         // Dark gray
+            'DARK': [255, 255, 0],        // Yellow (changed from dark gray for visibility)
             'COLOR_WADER': [236, 72, 153], // Pink
-            'WHITE_WADER': [229, 231, 235] // Light gray
+            'WHITE_WADER': [138, 43, 226]  // Purple (changed from light gray for visibility)
         };
     }
 
@@ -346,10 +347,10 @@ class BirdDetector {
 
             console.log(`Best class: ${maxIdx}, score: ${maxScore.toFixed(4)}`);
 
-            // Store class index and species name
+            // Store class index (model outputs 25 classes, not 7 groups)
             detection.class_id = maxIdx;
-            detection.species = this.speciesGroups[maxIdx] || 'UNKNOWN';
-            detection.species_group = this.speciesGroups[maxIdx];
+            detection.species = `Class ${maxIdx}`;
+            detection.species_group = 'BIRD';  // Generic group for now
             detection.species_confidence = maxScore;
         }
 
@@ -362,28 +363,42 @@ class BirdDetector {
      */
     drawDetections(canvas, detections) {
         const ctx = canvas.getContext('2d');
-        ctx.lineWidth = 3;
-        ctx.font = '14px sans-serif';
+        ctx.font = 'bold 16px sans-serif';
 
         for (const detection of detections) {
             const [x1, y1, x2, y2] = detection.bbox;
-            const species = detection.species || 'UNKNOWN';
-            const speciesGroup = detection.species_group || 'PELICAN';
-            const color = this.groupColors[speciesGroup] || [217, 119, 87];
+            const species = detection.species || 'BIRD';
+            const speciesGroup = detection.species_group || 'BIRD';
+            const color = this.groupColors[speciesGroup] || [0, 255, 0];
 
-            // Draw bounding box
+            // Draw white outline for visibility
+            ctx.lineWidth = 6;
+            ctx.strokeStyle = 'white';
+            ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+
+            // Draw colored bounding box
+            ctx.lineWidth = 4;
             ctx.strokeStyle = `rgb(${color[0]}, ${color[1]}, ${color[2]})`;
             ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
 
-            // Draw label background
-            const label = species;  // Show raw "Class X" label
+            // Draw label background with shadow for visibility
+            const label = species;
             const textWidth = ctx.measureText(label).width;
-            ctx.fillStyle = `rgba(${color[0]}, ${color[1]}, ${color[2]}, 0.8)`;
-            ctx.fillRect(x1, y1 - 20, textWidth + 8, 20);
 
-            // Draw label text
+            // White shadow for label
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+            ctx.fillRect(x1 - 2, y1 - 24, textWidth + 14, 26);
+
+            // Colored label background
+            ctx.fillStyle = `rgba(${color[0]}, ${color[1]}, ${color[2]}, 0.9)`;
+            ctx.fillRect(x1, y1 - 22, textWidth + 10, 22);
+
+            // Draw label text with shadow for readability
+            ctx.strokeStyle = 'black';
+            ctx.lineWidth = 3;
+            ctx.strokeText(label, x1 + 5, y1 - 6);
             ctx.fillStyle = 'white';
-            ctx.fillText(label, x1 + 4, y1 - 6);
+            ctx.fillText(label, x1 + 5, y1 - 6);
         }
     }
 
