@@ -619,10 +619,21 @@
         align-items: center;
         justify-content: center;
         animation: fadeIn 0.3s ease-out;
+        pointer-events: all;  /* Overlay captures all clicks */
     }
 
     .processing-overlay.active {
         display: flex;
+    }
+
+    /* Disable page interactions during processing */
+    body.processing {
+        pointer-events: none;
+        overflow: hidden;
+    }
+
+    body.processing .processing-overlay {
+        pointer-events: all;  /* Only overlay can receive events */
     }
 
     .processing-card {
@@ -1705,6 +1716,7 @@
         if (!processingOverlay.classList.contains('active')) {
             console.log('Processing overlay not yet active, showing it now...');
             processingOverlay.classList.add('active');
+            document.body.classList.add('processing');  // Disable page interactions
             // Force reflow
             processingOverlay.offsetHeight;
             // Wait for render
@@ -1734,11 +1746,13 @@
             // Hide processing, show results
             console.log('Hiding processing overlay, showing results...');
             document.getElementById('processing-overlay').classList.remove('active');
+            document.body.classList.remove('processing');  // Re-enable page interactions
             displayResults(currentResult);
         } catch (error) {
             console.error('Processing error:', error);
             console.log('Hiding processing overlay due to error...');
             document.getElementById('processing-overlay').classList.remove('active');
+            document.body.classList.remove('processing');  // Re-enable page interactions
 
             // Show detailed error message
             const errorMsg = error.message || 'Unknown error occurred';
@@ -1905,6 +1919,9 @@
             console.log('Showing processing overlay BEFORE inference...');
             const processingOverlay = document.getElementById('processing-overlay');
             processingOverlay.classList.add('active');
+
+            // Disable all page interactions during processing
+            document.body.classList.add('processing');
 
             // Force a layout/paint cycle so loader is visible
             processingOverlay.offsetHeight; // Trigger reflow
