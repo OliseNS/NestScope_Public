@@ -15,14 +15,27 @@ class BirdDetector {
         this.isLoading = false;
         this.isReady = false;
 
-        // 25 Gulf Coast bird species from cls_swift classifier model
-        // Updated to use cls_swift_int8.onnx (25 species, optimized for Gulf Coast monitoring)
+        // 64 general bird species from swift_cls_UQ classifier model
+        // Updated to use swift_cls_UQ_int8.onnx (64 species, INT8 quantized: 1.66MB, 4x faster)
+        // ⚠️ CRITICAL: Order MUST match model training (alphabetically sorted class names)
+        // Extracted directly from swift_cls_UQ.pt model
         this.speciesNames = [
-            'Brown Pelican', 'Laughing Gull', 'Royal Tern', 'Sandwich Tern', 'Black Skimmer',
-            'Reddish Egret', 'Snowy Egret', 'Great Egret', 'Tricolored Heron', 'Little Blue Heron',
-            'Great Blue Heron', 'White Ibis', 'Roseate Spoonbill', 'Double-crested Cormorant', 'Anhinga',
-            'Wood Stork', 'American Oystercatcher', 'Willet', 'Ruddy Turnstone', 'Sanderling',
-            'Black-bellied Plover', 'Semipalmated Plover', 'Wilson\'s Plover', 'Piping Plover', 'Bird'
+            'Adelie Penguin', 'African Darter', 'African Openbill', 'African Spoonbill',
+            'American White Pelican', 'Antarctic Shag', 'Australasian Swamphen', 'Australian Pelican',
+            'Australian Pied Cormorant', 'Australian White Ibis', 'Australian Wood Duck', 'Bar-tailed Godwit',
+            'Bird', 'Black-browed Albatross', 'Black-headed Gull', 'Black-necked Swan',
+            'Black Swan', 'Chilean Flamingo', 'Chinstrap Penguin', 'Common Tern',
+            'Dalmatian Pelican', 'Eurasian Coot', 'Eurasian Whimbrel', 'European Herring Gull',
+            'Franklin\'s Gull', 'Gentoo Penguin', 'Great Cormorant', 'Great Egret',
+            'Great Knot', 'Great White Pelican', 'Grey Heron', 'Grey Teal',
+            'Gull-billed Tern', 'Hardhead', 'Intermediate Egret', 'Lesser Black-backed Gull',
+            'Little Black Cormorant', 'Little Corella', 'Little Grebe', 'Magpie Goose',
+            'Magpie Lark', 'Mallard', 'Masked Lapwing', 'Mediterranean Gull',
+            'Pacific Black Duck', 'Pied Oystercatcher', 'Pied Stilt', 'Pink-eared Duck',
+            'Pygmy Cormorant', 'Rainbow Bee-eater', 'Reed Cormorant', 'Royal Spoonbill',
+            'Silver Gull', 'Southern Giant Petrel', 'Southern Rockhopper Penguin', 'Straw-necked Ibis',
+            'Welcome Swallow', 'Western Cattle Egret', 'Western Grebe', 'Whiskered Tern',
+            'White-faced Heron', 'White-necked Heron', 'White Stork', 'Yellow-billed Stork'
         ];
 
         // Bright colors for bounding boxes (highly visible)
@@ -62,9 +75,9 @@ class BirdDetector {
             this.detectionOutputName = this.detectionSession.outputNames[0];
             console.log(`✓ Detection model loaded (input: ${this.detectionInputName}, output: ${this.detectionOutputName})`);
 
-            // Load classifier model (25 Gulf Coast species, INT8 quantized)
-            const classifierModelPath = '/models/cls_swift_int8.onnx';
-            console.log(`Loading classifier model (INT8, 25 Gulf Coast species) from: ${classifierModelPath}`);
+            // Load classifier model (64 general bird species, INT8 quantized)
+            const classifierModelPath = '/models/swift_cls_UQ_int8.onnx';
+            console.log(`Loading classifier model (INT8, 64 species) from: ${classifierModelPath}`);
             this.classifierSession = await ort.InferenceSession.create(classifierModelPath, sessionOptions);
             this.classifierInputName = this.classifierSession.inputNames[0];
             this.classifierOutputName = this.classifierSession.outputNames[0];
