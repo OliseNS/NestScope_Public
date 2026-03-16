@@ -44,7 +44,7 @@ class NestChat {
         this.clearBtn.addEventListener('click', () => this.clearChat());
 
         // Download chat
-        this.downloadBtn.addEventListener('click', () => this.downloadChat());
+        this.downloadBtn.addEventListener('click', () => this.showDownloadModal());
 
         // Example prompts
         document.querySelectorAll('.example-prompt').forEach(btn => {
@@ -128,7 +128,11 @@ class NestChat {
     addAssistantMessage() {
         const messageDiv = document.createElement('div');
         messageDiv.className = 'message assistant';
+        messageDiv.setAttribute('data-start-time', Date.now());
         messageDiv.innerHTML = `
+            <div class="message-timer" style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.5rem; opacity: 0.7;">
+                <span class="timer-text">0s</span>
+            </div>
             <div class="thinking-indicator">
                 <span>Thinking</span>
                 <div class="thinking-dots">
@@ -141,7 +145,40 @@ class NestChat {
         `;
         this.chatMessages.appendChild(messageDiv);
         this.scrollToBottom();
+
+        // Start timer
+        this.startMessageTimer(messageDiv);
+
         return messageDiv;
+    }
+
+    startMessageTimer(messageDiv) {
+        const startTime = parseInt(messageDiv.getAttribute('data-start-time'));
+        const timerElement = messageDiv.querySelector('.timer-text');
+
+        const updateTimer = () => {
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const minutes = Math.floor(elapsed / 60);
+            const seconds = elapsed % 60;
+
+            if (minutes > 0) {
+                timerElement.textContent = `${minutes}m ${seconds}s`;
+            } else {
+                timerElement.textContent = `${seconds}s`;
+            }
+        };
+
+        const intervalId = setInterval(updateTimer, 1000);
+        messageDiv.setAttribute('data-timer-id', intervalId);
+
+        // Stop timer when message is complete
+        const observer = new MutationObserver(() => {
+            if (!messageDiv.querySelector('.thinking-indicator')) {
+                clearInterval(intervalId);
+                observer.disconnect();
+            }
+        });
+        observer.observe(messageDiv, { childList: true, subtree: true });
     }
 
     async streamResponse(question, messageDiv) {
@@ -390,18 +427,25 @@ class NestChat {
     hideArtifactsDuringStreaming(text) {
         /**
          * Replace artifact blocks with loading animations during streaming.
-         * This prevents users from seeing raw HTML code.
+         * Show code preview so users can see progress instead of black box.
          * Supports both ```artifact and ```html blocks for better compatibility.
          */
         // Match both ```artifact and ```html blocks
         const artifactRegex = /```(?:artifact|html)\n([\s\S]*?)(?:```|$)/gi;
 
         let artifactCount = 0;
-        const textWithPlaceholders = text.replace(artifactRegex, (match) => {
+        const textWithPlaceholders = text.replace(artifactRegex, (match, code) => {
             artifactCount++;
+            // Show truncated code preview (first 500 chars)
+            const preview = this.escapeHtml(code.substring(0, 500));
+            const isTruncated = code.length > 500;
+
             return `\n\n<div class="artifact-loading" data-artifact-index="${artifactCount}">
                 <div class="artifact-loading-content"></div>
-                <div class="artifact-loading-text">Preparing visualization...</div>
+                <div class="artifact-loading-text">Building visualization...</div>
+                <div class="artifact-code-preview">
+                    <pre style="margin: 0.5rem 0; padding: 0.75rem; background: rgba(0,0,0,0.03); border-radius: 6px; font-size: 0.75rem; line-height: 1.4; overflow-x: auto; max-height: 200px; overflow-y: auto; color: var(--text-secondary);">${preview}${isTruncated ? '\n...' : ''}</pre>
+                </div>
             </div>\n\n`;
         });
 
@@ -936,347 +980,304 @@ class NestChat {
         showToast('Chat cleared', 'success');
     }
 
-    downloadChat() {
+    showDownloadModal() {
         const messages = Array.from(this.chatMessages.querySelectorAll('.message'));
         if (messages.length === 0) {
             showToast('No messages to download', 'info');
             return;
         }
 
-        // Count figures and tables for proper numbering
-        let figureNum = 1;
-        let tableNum = 1;
+        // Count Q&A pairs
+        const qaPairs = [];
+        for (let i = 0; i < messages.length; i++) {
+            if (messages[i].classList.contains('user')) {
+                const question = messages[i].querySelector('.message-content').textContent.trim();
+                let answer = '';
+                if (i + 1 < messages.length && messages[i + 1].classList.contains('assistant')) {
+                    answer = messages[i + 1].querySelector('.message-content').textContent.trim().substring(0, 100);
+                    qaPairs.push({ index: i, question, answer });
+                    i++; // Skip the assistant message
+                }
+            }
+        }
+
+        // Create modal
+        const modal = document.createElement('div');
+        modal.className = 'download-modal';
+        modal.style.cssText = 'position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 10000;';
+
+        let qaPairsList = '';
+        qaPairs.forEach((pair, idx) => {
+            qaPairsList += `
+                <label style="display: flex; align-items: flex-start; padding: 0.75rem; margin: 0.5rem 0; background: var(--surface-base); border: 1px solid var(--surface-border); border-radius: 8px; cursor: pointer;">
+                    <input type="checkbox" class="qa-checkbox" data-index="${pair.index}" checked style="margin-right: 0.75rem; margin-top: 0.25rem;">
+                    <div style="flex: 1;">
+                        <div style="font-weight: 600; color: var(--text-primary); margin-bottom: 0.25rem;">Q${idx + 1}: ${this.escapeHtml(pair.question.substring(0, 80))}${pair.question.length > 80 ? '...' : ''}</div>
+                        <div style="font-size: 0.85rem; color: var(--text-secondary);">${this.escapeHtml(pair.answer)}${pair.answer.length >= 100 ? '...' : ''}</div>
+                    </div>
+                </label>
+            `;
+        });
+
+        modal.innerHTML = `
+            <div style="background: var(--bg-primary); border-radius: 12px; padding: 2rem; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto; box-shadow: 0 8px 32px rgba(0,0,0,0.3);">
+                <h2 style="margin: 0 0 1rem 0; color: var(--text-primary); font-size: 1.25rem;">Download Conversation</h2>
+                <p style="margin-bottom: 1.5rem; color: var(--text-secondary); font-size: 0.9rem;">Select which conversations to include in the download:</p>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <button id="select-all-btn" style="padding: 0.5rem 1rem; border: 1px solid var(--surface-border); background: var(--surface-base); color: var(--text-primary); border-radius: 6px; cursor: pointer; margin-right: 0.5rem; font-size: 0.9rem;">Select All</button>
+                    <button id="deselect-all-btn" style="padding: 0.5rem 1rem; border: 1px solid var(--surface-border); background: var(--surface-base); color: var(--text-primary); border-radius: 6px; cursor: pointer; font-size: 0.9rem;">Deselect All</button>
+                </div>
+
+                <div style="max-height: 300px; overflow-y: auto; margin-bottom: 1.5rem;">
+                    ${qaPairsList}
+                </div>
+
+                <div style="display: flex; gap: 0.75rem; justify-content: flex-end;">
+                    <button id="cancel-download-btn" style="padding: 0.75rem 1.5rem; border: 1px solid var(--surface-border); background: var(--surface-base); color: var(--text-secondary); border-radius: 8px; cursor: pointer; font-weight: 500;">Cancel</button>
+                    <button id="confirm-download-btn" style="padding: 0.75rem 1.5rem; border: none; background: var(--brand-primary); color: white; border-radius: 8px; cursor: pointer; font-weight: 600;">Download Selected</button>
+                </div>
+            </div>
+        `;
+
+        document.body.appendChild(modal);
+
+        // Event listeners
+        modal.querySelector('#select-all-btn').addEventListener('click', () => {
+            modal.querySelectorAll('.qa-checkbox').forEach(cb => cb.checked = true);
+        });
+
+        modal.querySelector('#deselect-all-btn').addEventListener('click', () => {
+            modal.querySelectorAll('.qa-checkbox').forEach(cb => cb.checked = false);
+        });
+
+        modal.querySelector('#cancel-download-btn').addEventListener('click', () => {
+            modal.remove();
+        });
+
+        modal.querySelector('#confirm-download-btn').addEventListener('click', () => {
+            const selectedIndices = Array.from(modal.querySelectorAll('.qa-checkbox:checked')).map(cb => parseInt(cb.getAttribute('data-index')));
+            modal.remove();
+            if (selectedIndices.length === 0) {
+                showToast('No conversations selected', 'info');
+                return;
+            }
+            this.downloadChat(selectedIndices);
+        });
+
+        // Close on background click
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.remove();
+            }
+        });
+    }
+
+    downloadChat(selectedIndices = null) {
+        const messages = Array.from(this.chatMessages.querySelectorAll('.message'));
+        if (messages.length === 0) {
+            showToast('No messages to download', 'info');
+            return;
+        }
 
         const today = new Date();
         const dateString = today.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-        const yearString = today.getFullYear();
+        const timeString = today.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
 
+        // Build HTML that looks like the actual chat interface
         let html = `<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NestChat Research Analysis - ${new Date().toLocaleDateString()}</title>
+    <title>NestChat Conversation - ${dateString}</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1"></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
-        /* ============================================
-           RESEARCH ARTICLE STYLING
-           Professional publication-quality formatting
-           ============================================ */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        @page {
-            size: letter;
-            margin: 1in;
+        :root {
+            --bg-primary: #fdfbf7;
+            --bg-secondary: #f4f0e8;
+            --text-primary: #2a2520;
+            --text-secondary: #5c5247;
+            --text-tertiary: #8b857a;
+            --brand-primary: #537C8A;
+            --accent-coastal: #7BABAE;
+            --surface-base: #ffffff;
+            --surface-border: rgba(101, 87, 68, 0.15);
         }
 
         body {
-            font-family: 'Georgia', 'Palatino', 'Times New Roman', serif;
-            background: #ffffff;
-            color: #1a1a1a;
-            line-height: 1.8;
-            font-size: 12pt;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
             padding: 0;
             margin: 0;
         }
 
-        .document {
-            max-width: 8.5in;
-            margin: 0 auto;
-            background: white;
-            padding: 1in;
-            min-height: 100vh;
+        .header {
+            background: linear-gradient(135deg, #537C8A 0%, #7BABAE 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
         }
 
-        /* ===== TITLE PAGE ===== */
-        .title-page {
-            text-align: center;
-            padding: 2in 0 1in 0;
-            margin-bottom: 1in;
-            border-bottom: 3px double #333;
-            page-break-after: always;
-        }
-
-        .title-page h1 {
-            font-size: 20pt;
-            font-weight: bold;
-            margin-bottom: 0.5in;
-            color: #1a1a1a;
-            line-height: 1.3;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .title-page .subtitle {
-            font-size: 14pt;
-            font-style: italic;
-            color: #555;
-            margin-bottom: 0.75in;
-        }
-
-        .title-page .authors {
-            font-size: 11pt;
-            margin-bottom: 0.25in;
+        .header h1 {
+            font-size: 1.5rem;
             font-weight: 600;
+            margin-bottom: 0.25rem;
         }
 
-        .title-page .affiliation {
-            font-size: 10pt;
-            color: #666;
-            margin-bottom: 0.5in;
-            font-style: italic;
+        .header .subtitle {
+            font-size: 0.875rem;
+            opacity: 0.9;
         }
 
-        .title-page .date {
-            font-size: 11pt;
-            color: #333;
-            margin-top: 0.5in;
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
         }
 
-        /* ===== ABSTRACT ===== */
-        .abstract {
-            margin: 1.5em 0 2em 0;
-            padding: 1.5em;
-            background: #f9f9f9;
-            border-left: 4px solid #7BABAE;
+        .message {
+            margin-bottom: 2rem;
+            animation: fadeIn 0.3s ease;
         }
 
-        .abstract-title {
-            font-size: 12pt;
-            font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 0.75em;
-            color: #1a1a1a;
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
-        .abstract-content {
-            font-size: 10.5pt;
-            text-align: justify;
-            line-height: 1.6;
+        .message.user .message-content {
+            background: var(--surface-base);
+            border: 1.5px solid rgba(123, 171, 174, 0.3);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            display: inline-block;
+            max-width: 85%;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            word-wrap: break-word;
         }
 
-        /* ===== SECTIONS ===== */
-        .section {
-            margin: 2em 0;
+        .message.assistant {
+            margin-left: 0;
         }
 
-        .section-number {
-            font-weight: bold;
-            color: #7BABAE;
-        }
-
-        h2 {
-            font-size: 14pt;
-            font-weight: bold;
-            margin: 1.5em 0 0.75em 0;
-            color: #1a1a1a;
-            border-bottom: 2px solid #e0e0e0;
-            padding-bottom: 0.25em;
-        }
-
-        h3 {
-            font-size: 12pt;
-            font-weight: bold;
-            margin: 1.25em 0 0.5em 0;
-            color: #333;
-        }
-
-        /* ===== QUESTION/ANSWER PAIRS ===== */
-        .qa-pair {
-            margin: 2em 0;
-            page-break-inside: avoid;
-        }
-
-        .question {
-            font-weight: bold;
-            font-size: 11pt;
-            color: #1a1a1a;
-            margin-bottom: 0.75em;
-            padding: 0.75em 1em;
-            background: #f5f5f5;
-            border-left: 4px solid #7BABAE;
-            font-style: italic;
-        }
-
-        .question::before {
-            content: "QUERY: ";
-            font-weight: bold;
-            color: #7BABAE;
-            font-style: normal;
-            letter-spacing: 0.5px;
-        }
-
-        .answer {
-            margin-left: 1em;
-            text-align: justify;
-            font-size: 11pt;
+        .message.assistant .message-content {
+            color: var(--text-primary);
+            font-size: 0.95rem;
             line-height: 1.7;
         }
 
-        .answer p {
-            margin-bottom: 1em;
+        .message.assistant .message-content p {
+            margin-bottom: 1rem;
         }
 
-        .answer ul, .answer ol {
-            margin: 1em 0 1em 2em;
+        .message.assistant .message-content ul,
+        .message.assistant .message-content ol {
+            margin: 1rem 0 1rem 1.5rem;
         }
 
-        .answer li {
-            margin-bottom: 0.5em;
+        .message.assistant .message-content li {
+            margin-bottom: 0.5rem;
         }
 
-        .answer code {
-            font-family: 'Courier New', monospace;
-            background: #f5f5f5;
-            padding: 2px 6px;
-            border-radius: 3px;
-            font-size: 10pt;
+        .message.assistant .message-content code {
+            background: rgba(0,0,0,0.05);
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-family: 'Monaco', 'Menlo', 'Courier New', monospace;
+            font-size: 0.875rem;
         }
 
-        .answer strong {
+        .message.assistant .message-content strong {
             font-weight: 600;
-            color: #1a1a1a;
-        }
-
-        /* ===== FIGURES & TABLES ===== */
-        .figure-container,
-        .table-container {
-            margin: 2em 0;
-            page-break-inside: avoid;
-            text-align: center;
-        }
-
-        .figure-caption,
-        .table-caption {
-            font-size: 10pt;
-            margin-top: 0.75em;
-            text-align: center;
-            color: #333;
-        }
-
-        .figure-caption strong,
-        .table-caption strong {
-            font-weight: bold;
-            color: #1a1a1a;
         }
 
         .data-table {
             width: 100%;
-            margin: 1em auto;
             border-collapse: collapse;
-            font-size: 9pt;
-            max-width: 100%;
-            background: white;
+            margin: 1.5rem 0;
+            font-size: 0.875rem;
+            background: var(--surface-base);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
         }
 
         .data-table th {
-            background: #f8f8f8;
-            padding: 10px 12px;
+            background: var(--bg-secondary);
+            padding: 0.75rem 1rem;
             text-align: left;
             font-weight: 600;
-            border-top: 2px solid #333;
-            border-bottom: 1px solid #333;
-            color: #1a1a1a;
+            color: var(--text-primary);
+            border-bottom: 2px solid var(--surface-border);
         }
 
         .data-table td {
-            padding: 8px 12px;
-            border-bottom: 1px solid #ddd;
-            color: #333;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--surface-border);
+            color: var(--text-secondary);
         }
 
         .data-table tbody tr:hover {
-            background: #f9f9f9;
+            background: rgba(123, 171, 174, 0.05);
         }
 
-        .artifact-iframe {
-            width: 100%;
-            border: 1px solid #ddd;
-            margin: 1em 0;
-            background: white;
+        .artifact-container {
+            margin: 1.5rem 0;
+            border: 1px solid var(--surface-border);
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--surface-base);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
         }
 
-        /* ===== FOOTER ===== */
-        .document-footer {
-            margin-top: 3in;
-            padding-top: 1em;
-            border-top: 2px solid #333;
+        .footer {
             text-align: center;
-            font-size: 9pt;
-            color: #666;
+            padding: 3rem 2rem 2rem;
+            color: var(--text-tertiary);
+            font-size: 0.875rem;
+            border-top: 1px solid var(--surface-border);
+            margin-top: 3rem;
         }
 
-        .document-footer .logo {
-            font-weight: bold;
-            font-size: 11pt;
-            color: #7BABAE;
-            margin-bottom: 0.5em;
+        .footer .logo {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--brand-primary);
+            margin-bottom: 0.5rem;
         }
 
-        /* ===== PRINT STYLES ===== */
         @media print {
-            body {
-                font-size: 11pt;
-            }
-
-            .document {
-                padding: 0;
-                max-width: 100%;
-            }
-
-            .qa-pair,
-            .figure-container,
-            .table-container {
-                page-break-inside: avoid;
-            }
-
-            h2 {
-                page-break-after: avoid;
-            }
+            .header { background: var(--brand-primary); }
+            .message { page-break-inside: avoid; }
         }
     </style>
 </head>
 <body>
-    <div class="document">
+    <div class="header">
+        <h1>NestChat Conversation</h1>
+        <div class="subtitle">Exported on ${dateString} at ${timeString}</div>
+    </div>
 
-        <!-- TITLE PAGE -->
-        <div class="title-page">
-            <h1>NestChat Research Analysis</h1>
-            <div class="subtitle">AI-Powered Avian Intelligence Report</div>
-            <div class="authors">Generated by NestScope Intelligence System</div>
-            <div class="affiliation">Gulf Coast Avian Monitoring Platform<br>Data Period: 2010-2021</div>
-            <div class="date">${dateString}</div>
-        </div>
+    <div class="container">`;
 
-        <!-- ABSTRACT -->
-        <div class="abstract">
-            <div class="abstract-title">Abstract</div>
-            <div class="abstract-content">
-                This report presents an AI-assisted analysis of Gulf Coast avian data spanning 2010-2021,
-                covering 592 colonial waterbird nesting sites across five states (Texas, Louisiana, Mississippi,
-                Alabama, and Florida). The analysis was conducted using NestChat, an intelligent query system
-                powered by natural language processing and automated SQL generation. This document contains
-                ${messages.length / 2} query-response pairs, including data visualizations and statistical summaries
-                generated through conversational interaction with the NestScope database.
-            </div>
-        </div>
-
-        <!-- MAIN CONTENT -->
-        <h2><span class="section-number">1.</span> Analysis & Results</h2>
-        `;
-
-        // Generate Q&A pairs
-        let questionNum = 1;
+        // Filter and generate messages
+        let messageCount = 0;
         for (let i = 0; i < messages.length; i++) {
             const msg = messages[i];
+
+            // Skip if not in selected indices
+            if (selectedIndices && !selectedIndices.includes(i)) {
+                continue;
+            }
+
             const isUser = msg.classList.contains('user');
 
             if (isUser) {
@@ -1284,69 +1285,70 @@ class NestChat {
                 const question = contentDiv ? contentDiv.textContent.trim() : '';
 
                 html += `
-        <div class="qa-pair">
-            <div class="question">${this.escapeHtml(question)}</div>`;
+        <div class="message user">
+            <div class="message-content">${this.escapeHtml(question)}</div>
+        </div>`;
 
                 // Get the next message (assistant response)
                 if (i + 1 < messages.length) {
-                    i++; // Move to assistant message
-                    const assistantMsg = messages[i];
-                    const answerDiv = assistantMsg.querySelector('.message-content');
-                    const answer = answerDiv ? answerDiv.innerHTML : '';
+                    const nextIndex = i + 1;
+                    if (!selectedIndices || selectedIndices.includes(nextIndex)) {
+                        i++; // Move to assistant message
+                        const assistantMsg = messages[i];
+                        const answerDiv = assistantMsg.querySelector('.message-content');
+                        const answer = answerDiv ? answerDiv.innerHTML : '';
 
-                    html += `
-            <div class="answer">
+                        html += `
+        <div class="message assistant">
+            <div class="message-content">
                 ${answer}
             </div>`;
 
-                    // Include data tables with captions
-                    const tables = assistantMsg.querySelectorAll('.data-table');
-                    tables.forEach((table) => {
-                        html += `
-            <div class="table-container">
-                ${table.outerHTML}
-                <div class="table-caption">
-                    <strong>Table ${tableNum}.</strong> Query results showing data extracted from the NestScope database.
-                </div>
-            </div>`;
-                        tableNum++;
-                    });
+                        // Include data tables
+                        const tables = assistantMsg.querySelectorAll('.data-table');
+                        tables.forEach((table) => {
+                            html += table.outerHTML;
+                        });
 
-                    // Include artifacts (charts) with captions
-                    const artifacts = assistantMsg.querySelectorAll('.artifact-iframe');
-                    artifacts.forEach((iframe) => {
-                        const artifactHTML = iframe.srcdoc;
-                        html += `
-            <div class="figure-container">
-                <div style="max-width: 100%; margin: 0 auto;">
-                    ${artifactHTML}
-                </div>
-                <div class="figure-caption">
-                    <strong>Figure ${figureNum}.</strong> Data visualization generated from query results.
-                </div>
-            </div>`;
-                        figureNum++;
-                    });
-                }
+                        // Include artifacts
+                        const artifacts = assistantMsg.querySelectorAll('.artifact-iframe');
+                        artifacts.forEach((iframe) => {
+                            // Get artifact HTML from srcdoc or src
+                            let artifactHTML = iframe.srcdoc;
+                            if (!artifactHTML && iframe.src && iframe.src.startsWith('blob:')) {
+                                // If using blob URL, try to get from content document
+                                try {
+                                    const doc = iframe.contentDocument || iframe.contentWindow.document;
+                                    artifactHTML = doc.documentElement.outerHTML;
+                                } catch (e) {
+                                    artifactHTML = '<p>Artifact could not be exported</p>';
+                                }
+                            }
 
-                html += `
+                            html += `
+            <div class="artifact-container">
+                ${artifactHTML}
+            </div>`;
+                        });
+
+                        html += `
         </div>`;
-                questionNum++;
+
+                        messageCount++;
+                    }
+                }
             }
         }
 
-        // FOOTER
         html += `
-        <div class="document-footer">
-            <div class="logo">NestScope</div>
-            <div>AI-Powered Gulf Coast Avian Intelligence Platform</div>
-            <div>Report Generated: ${dateString}</div>
-            <div style="margin-top: 1em; font-size: 8pt; color: #999;">
-                This report was automatically generated by NestChat using Claude AI and the NestScope database.<br>
-                For more information, visit the NestScope project documentation.
-            </div>
-        </div>
+    </div>
 
+    <div class="footer">
+        <div class="logo">NestScope</div>
+        <div>AI-Powered Gulf Coast Avian Monitoring</div>
+        <div style="margin-top: 1rem;">
+            ${messageCount} conversation${messageCount !== 1 ? 's' : ''} • Generated by NestChat
+        </div>
     </div>
 </body>
 </html>`;
@@ -1355,11 +1357,12 @@ class NestChat {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `nestchat-research-${new Date().toISOString().split('T')[0]}.html`;
+        a.download = `nestchat-conversation-${new Date().toISOString().split('T')[0]}.html`;
         a.click();
         URL.revokeObjectURL(url);
 
-        showToast('Research report downloaded! Open in browser or print to PDF.', 'success');
+        const count = selectedIndices ? selectedIndices.length / 2 : messageCount;
+        showToast(`Downloaded ${count} conversation${count !== 1 ? 's' : ''}! Open in browser to view or share.`, 'success');
     }
 
     setInputState(enabled) {
