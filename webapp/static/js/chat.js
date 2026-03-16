@@ -400,10 +400,8 @@ class NestChat {
         const textWithPlaceholders = text.replace(artifactRegex, (match) => {
             artifactCount++;
             return `\n\n<div class="artifact-loading" data-artifact-index="${artifactCount}">
-                <div class="artifact-loading-content">
-                    <div class="artifact-loading-spinner"></div>
-                    <div class="artifact-loading-text">Creating visualization...</div>
-                </div>
+                <div class="artifact-loading-content"></div>
+                <div class="artifact-loading-text">Preparing visualization...</div>
             </div>\n\n`;
         });
 
@@ -488,7 +486,21 @@ class NestChat {
 
         // Inject theme-aware styles into artifact HTML
         const themedHTML = this.injectThemeStyles(artifact.html);
-        iframe.srcdoc = themedHTML;
+
+        // Use Blob URL for large artifacts to avoid srcdoc size limits (typically ~2MB)
+        // This prevents truncation issues with complex visualizations
+        if (themedHTML.length > 100000) { // 100KB threshold
+            const blob = new Blob([themedHTML], { type: 'text/html' });
+            const blobURL = URL.createObjectURL(blob);
+            iframe.src = blobURL;
+
+            // Clean up blob URL after iframe loads
+            iframe.addEventListener('load', () => {
+                URL.revokeObjectURL(blobURL);
+            }, { once: true });
+        } else {
+            iframe.srcdoc = themedHTML;
+        }
 
         artifactContainer.appendChild(header);
         artifactContainer.appendChild(iframe);
