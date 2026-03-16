@@ -72,7 +72,11 @@ class BirdDetector {
             this.classifierSession = await ort.InferenceSession.create('/models/classifier_swift.onnx', sessionOptions);
             this.classifierInputName = this.classifierSession.inputNames[0];
             this.classifierOutputName = this.classifierSession.outputNames[0];
-            console.log(`✓ Classifier model loaded (input: ${this.classifierInputName}, output: ${this.classifierOutputName})`);
+            console.log(`✓ Classifier model loaded`);
+            console.log(`  Input: ${this.classifierInputName}`);
+            console.log(`  Output: ${this.classifierOutputName}`);
+            console.log(`  All inputs: ${this.classifierSession.inputNames.join(', ')}`);
+            console.log(`  All outputs: ${this.classifierSession.outputNames.join(', ')}`);
 
             this.isReady = true;
             this.isLoading = false;
@@ -327,6 +331,9 @@ class BirdDetector {
             const outputTensor = results[this.classifierOutputName];
             const scores = outputTensor.data;
 
+            console.log(`Classification output shape: [${outputTensor.dims.join(', ')}]`);
+            console.log(`Scores (first 10): ${Array.from(scores.slice(0, 10)).map(s => s.toFixed(4)).join(', ')}`);
+
             // Get best class
             let maxScore = -Infinity;
             let maxIdx = 0;
@@ -337,7 +344,12 @@ class BirdDetector {
                 }
             }
 
-            detection.species = this.speciesGroups[maxIdx];
+            console.log(`Best class: ${maxIdx}, score: ${maxScore.toFixed(4)}`);
+
+            // Store raw class index and mapped species name
+            detection.class_id = maxIdx;
+            detection.species = `Class ${maxIdx}`;  // Show raw class number
+            detection.species_group = this.speciesGroups[maxIdx];  // Keep original mapping
             detection.species_confidence = maxScore;
         }
 
@@ -356,14 +368,15 @@ class BirdDetector {
         for (const detection of detections) {
             const [x1, y1, x2, y2] = detection.bbox;
             const species = detection.species || 'UNKNOWN';
-            const color = this.groupColors[species] || [217, 119, 87];
+            const speciesGroup = detection.species_group || 'PELICAN';
+            const color = this.groupColors[speciesGroup] || [217, 119, 87];
 
             // Draw bounding box
             ctx.strokeStyle = `rgb(${color[0]}, ${color[1]}, ${color[2]})`;
             ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
 
             // Draw label background
-            const label = species.replace('_', ' ');
+            const label = species;  // Show raw "Class X" label
             const textWidth = ctx.measureText(label).width;
             ctx.fillStyle = `rgba(${color[0]}, ${color[1]}, ${color[2]}, 0.8)`;
             ctx.fillRect(x1, y1 - 20, textWidth + 8, 20);
