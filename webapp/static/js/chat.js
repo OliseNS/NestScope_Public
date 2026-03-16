@@ -1108,15 +1108,15 @@ class NestChat {
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         :root {
-            --bg-primary: #fdfbf7;
-            --bg-secondary: #f4f0e8;
-            --text-primary: #2a2520;
-            --text-secondary: #5c5247;
-            --text-tertiary: #8b857a;
-            --brand-primary: #537C8A;
-            --accent-coastal: #7BABAE;
-            --surface-base: #ffffff;
-            --surface-border: rgba(101, 87, 68, 0.15);
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #252525;
+            --text-primary: #e8e8e8;
+            --text-secondary: #b3b3b3;
+            --text-tertiary: #808080;
+            --brand-primary: #7BABAE;
+            --accent-coastal: #537C8A;
+            --surface-base: #2a2a2a;
+            --surface-border: rgba(255, 255, 255, 0.1);
         }
 
         body {
@@ -1131,8 +1131,8 @@ class NestChat {
         .header {
             background: linear-gradient(135deg, #537C8A 0%, #7BABAE 100%);
             color: white;
-            padding: 1.5rem 2rem;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            padding: 2rem;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.3);
         }
 
         .header h1 {
@@ -1164,7 +1164,7 @@ class NestChat {
 
         .message.user .message-content {
             background: var(--surface-base);
-            border: 1.5px solid rgba(123, 171, 174, 0.3);
+            border: 1.5px solid rgba(123, 171, 174, 0.4);
             border-radius: 12px;
             padding: 1rem 1.25rem;
             display: inline-block;
@@ -1172,6 +1172,7 @@ class NestChat {
             font-size: 0.95rem;
             color: var(--text-primary);
             word-wrap: break-word;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
         }
 
         .message.assistant {
@@ -1198,15 +1199,62 @@ class NestChat {
         }
 
         .message.assistant .message-content code {
-            background: rgba(0,0,0,0.05);
+            background: rgba(255,255,255,0.08);
             padding: 0.2rem 0.4rem;
             border-radius: 4px;
             font-family: 'Monaco', 'Menlo', 'Courier New', monospace;
             font-size: 0.875rem;
+            color: var(--text-primary);
+        }
+
+        .message.assistant .message-content pre {
+            background: var(--surface-base);
+            border: 1px solid var(--surface-border);
+            border-radius: 8px;
+            padding: 1rem;
+            overflow-x: auto;
+            margin: 1rem 0;
+        }
+
+        .message.assistant .message-content pre code {
+            background: none;
+            padding: 0;
         }
 
         .message.assistant .message-content strong {
             font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .message.assistant .message-content h1,
+        .message.assistant .message-content h2,
+        .message.assistant .message-content h3,
+        .message.assistant .message-content h4 {
+            color: var(--text-primary);
+            margin: 1.5rem 0 1rem 0;
+            font-weight: 600;
+        }
+
+        .message.assistant .message-content h1 { font-size: 1.5rem; }
+        .message.assistant .message-content h2 { font-size: 1.25rem; }
+        .message.assistant .message-content h3 { font-size: 1.1rem; }
+        .message.assistant .message-content h4 { font-size: 1rem; }
+
+        .message.assistant .message-content blockquote {
+            border-left: 3px solid var(--brand-primary);
+            padding-left: 1rem;
+            margin: 1rem 0;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        .message.assistant .message-content a {
+            color: var(--brand-primary);
+            text-decoration: none;
+        }
+
+        .message.assistant .message-content a:hover {
+            text-decoration: underline;
         }
 
         .data-table {
@@ -1236,7 +1284,11 @@ class NestChat {
         }
 
         .data-table tbody tr:hover {
-            background: rgba(123, 171, 174, 0.05);
+            background: rgba(123, 171, 174, 0.15);
+        }
+
+        .data-table tbody tr:last-child td {
+            border-bottom: none;
         }
 
         .artifact-container {
@@ -1246,6 +1298,46 @@ class NestChat {
             overflow: hidden;
             background: var(--surface-base);
             box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .map-container {
+            margin: 1.5rem 0;
+            border: 1px solid var(--surface-border);
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--surface-base);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            height: 500px;
+            position: relative;
+        }
+
+        .data-table-container {
+            margin: 1.5rem 0;
+            border: 1px solid var(--surface-border);
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--surface-base);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .data-table-header {
+            background: var(--bg-secondary);
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--surface-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .data-table-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+        }
+
+        .data-table-scroll {
+            max-height: 500px;
+            overflow: auto;
         }
 
         .footer {
@@ -1315,9 +1407,9 @@ class NestChat {
             </div>`;
 
                         // Include data tables
-                        const tables = assistantMsg.querySelectorAll('.data-table');
-                        tables.forEach((table) => {
-                            html += table.outerHTML;
+                        const tableContainers = assistantMsg.querySelectorAll('.data-table-container');
+                        tableContainers.forEach((container) => {
+                            html += container.outerHTML;
                         });
 
                         // Include artifacts
@@ -1338,6 +1430,23 @@ class NestChat {
                             html += `
             <div class="artifact-container">
                 ${artifactHTML}
+            </div>`;
+                        });
+
+                        // Include maps
+                        const maps = assistantMsg.querySelectorAll('.map-container');
+                        maps.forEach((mapContainer) => {
+                            const mapId = mapContainer.id;
+                            html += `
+            <div class="map-container" id="${mapId}-export">
+                <div style="padding: 2rem; text-align: center; color: var(--text-secondary);">
+                    <svg width="48" height="48" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="opacity: 0.5; margin: 0 auto 1rem;">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    <div>Interactive map included in conversation</div>
+                    <div style="font-size: 0.85rem; margin-top: 0.5rem; opacity: 0.7;">Maps cannot be fully exported to static HTML</div>
+                </div>
             </div>`;
                         });
 
