@@ -32,10 +32,10 @@ cv:
   default_confidence: 0.25
   image_size: 1024
 
-  # Species Classification (7 groups: Pelican, Tern, Gull, Shorebird, Cormorant, Heron, Wader)
-  # classifier_swift.onnx: Species classifier (6.0MB FP32)
-  classifier: models/classifier_swift.onnx
-  classifier_species: 7  # Species groups
+  # Species Classification (64 bird species)
+  # swift_cls_UQ.onnx: High-accuracy species classifier (6.2MB FP32)
+  classifier: models/swift_cls_UQ.onnx
+  classifier_species: 64  # Individual bird species
   classifier_confidence_threshold: 0.01  # Very low - always show best prediction
 api:
   host: 0.0.0.0
