@@ -45,6 +45,100 @@
         line-height: 1.6;
     }
 
+    /* Mobile Warning */
+    .mobile-warning {
+        background: linear-gradient(135deg, rgba(212, 160, 47, 0.1) 0%, rgba(199, 74, 74, 0.1) 100%);
+        border: 2px solid #d4a02f;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        display: none;
+    }
+
+    .mobile-warning.show {
+        display: block;
+    }
+
+    .warning-content {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .warning-icon {
+        width: 24px;
+        height: 24px;
+        color: #d4a02f;
+        flex-shrink: 0;
+        margin-top: 0.125rem;
+    }
+
+    .warning-text h3 {
+        font-family: 'Crimson Pro', serif;
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 0 0 0.5rem 0;
+    }
+
+    .warning-text p {
+        font-size: 0.9375rem;
+        color: var(--text-secondary);
+        margin: 0;
+        line-height: 1.5;
+    }
+
+    /* Loading Overlay */
+    .loading-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(4px);
+        z-index: 2000;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .loading-overlay.active {
+        display: flex;
+    }
+
+    .loading-card {
+        background: var(--surface-base);
+        border-radius: 16px;
+        padding: 3rem 2.5rem;
+        max-width: 400px;
+        text-align: center;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .loading-spinner {
+        width: 64px;
+        height: 64px;
+        border: 4px solid rgba(123, 171, 174, 0.2);
+        border-top-color: #7BABAE;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 2rem;
+    }
+
+    .loading-title {
+        font-family: 'Crimson Pro', serif;
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+    }
+
+    .loading-text {
+        font-size: 1rem;
+        color: var(--text-secondary);
+    }
+
     .vision-badges {
         display: flex;
         justify-content: center;
@@ -812,6 +906,28 @@
         </div>
     </div>
 
+    <!-- Mobile Warning -->
+    <div class="mobile-warning" id="mobile-warning">
+        <div class="warning-content">
+            <svg class="warning-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+            </svg>
+            <div class="warning-text">
+                <h3>Mobile Device Detected</h3>
+                <p>For the best experience with AI bird detection, we recommend using a desktop or laptop computer. Mobile devices may have limited performance.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay (for initialization) -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-card">
+            <div class="loading-spinner"></div>
+            <h3 class="loading-title" id="loading-title">Initializing AI Models</h3>
+            <p class="loading-text" id="loading-text">Please wait while we load the detection models...</p>
+        </div>
+    </div>
+
     <!-- Upload Section -->
     <div class="upload-section" id="upload-section">
         <svg class="upload-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -986,6 +1102,18 @@
 <script>
     let detector = null;
     let currentResult = null;
+    let isInitializing = false;
+
+    // Detect mobile device
+    function isMobileDevice() {
+        return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
+               (window.innerWidth <= 768);
+    }
+
+    // Show mobile warning on mobile devices
+    if (isMobileDevice()) {
+        document.getElementById('mobile-warning').classList.add('show');
+    }
 
     // Settings toggle
     function toggleSettings() {
@@ -1008,24 +1136,61 @@
         return parseInt(document.getElementById('confidence-slider').value) / 100;
     }
 
+    // Show/hide loading overlay
+    function showLoading(title, text) {
+        document.getElementById('loading-title').textContent = title;
+        document.getElementById('loading-text').textContent = text;
+        document.getElementById('loading-overlay').classList.add('active');
+    }
+
+    function hideLoading() {
+        document.getElementById('loading-overlay').classList.remove('active');
+    }
+
     // Initialize detector on page load
-    async function initDetector() {
+    async function initDetector(showLoadingScreen = false) {
+        if (isInitializing) {
+            console.log('Already initializing...');
+            return;
+        }
+
+        isInitializing = true;
+
         try {
             const runtime = getSelectedRuntime();
+
+            if (showLoadingScreen) {
+                showLoading('Loading AI Models', `Initializing ${runtime.toUpperCase()} runtime...`);
+            }
+
             detector = new BirdDetector();
             await detector.loadModels(runtime);
+
             console.log('Detector initialized with', runtime);
+
+            if (showLoadingScreen) {
+                hideLoading();
+                showToast('AI models loaded successfully!', 'success');
+            }
         } catch (error) {
             console.error('Failed to initialize detector:', error);
-            showToast('Failed to load AI models', 'error');
+            hideLoading();
+
+            // Show detailed error
+            const errorMsg = error.message || 'Unknown error occurred';
+            showToast(`Failed to load AI models: ${errorMsg}. Please try refreshing the page.`, 'error');
+
+            // Show alert for critical errors
+            alert(`Error Loading AI Models\n\n${errorMsg}\n\nPlease try:\n1. Refreshing the page\n2. Using a different browser\n3. Checking your internet connection`);
+        } finally {
+            isInitializing = false;
         }
     }
 
     // Reinitialize when runtime changes
     document.querySelectorAll('input[name="runtime"]').forEach(radio => {
         radio.addEventListener('change', async () => {
-            showToast('Loading AI models with ' + getSelectedRuntime().toUpperCase() + '...', 'info');
-            await initDetector();
+            await initDetector(true);
         });
     });
 
@@ -1056,22 +1221,51 @@
         const img = new Image();
         img.crossOrigin = 'anonymous';
         img.onload = () => processImage(img);
-        img.onerror = () => showToast('Failed to load example image', 'error');
+        img.onerror = () => {
+            showToast('Failed to load example image. Please try another image.', 'error');
+        };
         img.src = `/static/examples/${filename}`;
     }
 
     // File input handling
     document.getElementById('file-input').addEventListener('change', (e) => {
         const file = e.target.files[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = (event) => {
-                const img = new Image();
-                img.onload = () => processImage(img);
-                img.src = event.target.result;
-            };
-            reader.readAsDataURL(file);
+        if (!file) return;
+
+        // Validate file type
+        if (!file.type.startsWith('image/')) {
+            showToast('Please select a valid image file (JPG, PNG, etc.)', 'error');
+            return;
         }
+
+        // Check file size (max 10MB)
+        const maxSize = 10 * 1024 * 1024; // 10MB
+        if (file.size > maxSize) {
+            showToast('Image file is too large. Please use an image smaller than 10MB.', 'error');
+            return;
+        }
+
+        // Show loading while reading file
+        showLoading('Loading Image', 'Reading your image file...');
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            const img = new Image();
+            img.onload = () => {
+                hideLoading();
+                processImage(img);
+            };
+            img.onerror = () => {
+                hideLoading();
+                showToast('Failed to load image. The file may be corrupted.', 'error');
+            };
+            img.src = event.target.result;
+        };
+        reader.onerror = () => {
+            hideLoading();
+            showToast('Failed to read image file.', 'error');
+        };
+        reader.readAsDataURL(file);
     });
 
     // Drag and drop
@@ -1091,15 +1285,42 @@
         uploadSection.classList.remove('drag-over');
 
         const file = e.dataTransfer.files[0];
-        if (file && file.type.startsWith('image/')) {
-            const reader = new FileReader();
-            reader.onload = (event) => {
-                const img = new Image();
-                img.onload = () => processImage(img);
-                img.src = event.target.result;
-            };
-            reader.readAsDataURL(file);
+        if (!file) return;
+
+        // Validate file type
+        if (!file.type.startsWith('image/')) {
+            showToast('Please drop a valid image file (JPG, PNG, etc.)', 'error');
+            return;
         }
+
+        // Check file size (max 10MB)
+        const maxSize = 10 * 1024 * 1024;
+        if (file.size > maxSize) {
+            showToast('Image file is too large. Please use an image smaller than 10MB.', 'error');
+            return;
+        }
+
+        // Show loading while reading file
+        showLoading('Loading Image', 'Reading your image file...');
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            const img = new Image();
+            img.onload = () => {
+                hideLoading();
+                processImage(img);
+            };
+            img.onerror = () => {
+                hideLoading();
+                showToast('Failed to load image. The file may be corrupted.', 'error');
+            };
+            img.src = event.target.result;
+        };
+        reader.onerror = () => {
+            hideLoading();
+            showToast('Failed to read image file.', 'error');
+        };
+        reader.readAsDataURL(file);
     });
 
     uploadSection.addEventListener('click', (e) => {
@@ -1110,8 +1331,20 @@
 
     // Process image
     async function processImage(img) {
-        if (!detector || !detector.isReady) {
-            showToast('AI models are still loading, please wait...', 'warning');
+        // Check if detector is ready
+        if (!detector) {
+            showToast('AI models not loaded. Please refresh the page.', 'error');
+            return;
+        }
+
+        if (!detector.isReady) {
+            showToast('AI models are still loading, please wait a moment...', 'warning');
+            return;
+        }
+
+        // Validate image
+        if (!img || !img.width || !img.height) {
+            showToast('Invalid image. Please try another image.', 'error');
             return;
         }
 
@@ -1130,7 +1363,13 @@
         } catch (error) {
             console.error('Processing error:', error);
             document.getElementById('processing-overlay').classList.remove('active');
-            showToast('Error processing image: ' + error.message, 'error');
+
+            // Show detailed error message
+            const errorMsg = error.message || 'Unknown error occurred';
+            showToast(`Detection failed: ${errorMsg}`, 'error');
+
+            // Show alert for critical errors
+            alert(`Detection Error\n\n${errorMsg}\n\nPlease try:\n1. Using a different image\n2. Reducing image size\n3. Selecting a different runtime in Advanced Settings`);
         }
     }
 
@@ -1225,7 +1464,10 @@
     });
 
     // Initialize on page load
-    initDetector();
-    loadExamples();
+    window.addEventListener('DOMContentLoaded', () => {
+        loadExamples();
+        // Show loading screen on initial load
+        initDetector(true);
+    });
 </script>
 {% endblock %}
