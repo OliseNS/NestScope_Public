@@ -1643,7 +1643,10 @@
         }
 
         // Validate image
-        if (!img || !img.width || !img.height) {
+        const width = img.naturalWidth || img.width;
+        const height = img.naturalHeight || img.height;
+
+        if (!img || !width || !height) {
             showToast('Invalid image. Please try another image.', 'error');
             return;
         }
