@@ -92,8 +92,7 @@ public/
 ├── run.sh               # Local startup script
 ├── .env.example         # Environment variable template
 ├── models/              # ONNX models (served for client-side inference)
-│   ├── swift.onnx       # Bird detector (10MB)
-│   └── classifier_swift.onnx  # Species classifier (6MB)
+│   └── swift_UQ_int8.onnx  # Bird detection model (INT8 quantized, 3MB)
 ├── data/                # Database
 │   ├── bird_data_complete.db  # SQLite database (8.7MB)
 │   └── database_metadata_enhanced.json  # Schema metadata
@@ -128,10 +127,11 @@ public/
 
 **Models run in the browser using ONNX.js** - No server-side inference!
 
-- `GET /models/swift.onnx` - Serve detection model for browser
-- `GET /models/classifier_swift.onnx` - Serve classifier model for browser
+- `GET /models/swift_UQ_int8.onnx` - Serve detection model for browser
 - `GET /cv/examples` - Get list of example images
 - `GET /cv/example/{filename}` - Get specific example image
+
+**Note:** Species classification is currently in beta development. Detection-only mode is available.
 
 ### System
 
@@ -202,7 +202,7 @@ agentic:
   enable_reasoning: true
 
 cv:
-  default_confidence: 0.25
+  default_confidence: 0.30
 ```
 
 ### Local Overrides (`.env`)
@@ -225,9 +225,13 @@ MODEL_NAME=anthropic/claude-opus-4  # Override model locally
 ### NestVision Example
 
 Upload a bird colony image:
-- Confidence threshold: 0.25 (default)
-- Returns: bird count, bounding boxes, species classification
-- Annotated image with color-coded detections
+- Confidence threshold: 0.30 (default)
+- Returns: bird count, bounding boxes, annotated image
+- Detection only (species classification in beta)
+
+**Training Dataset:** [Swift UQ on Roboflow Universe](https://universe.roboflow.com/olisemeka-dev/swift-uq)
+
+**Call for Contributions:** We're seeking ornithologists and bird experts to contribute labeled data for improving species classification. Your expertise can help the entire community!
 
 ## 🔒 Security Features
 
@@ -263,8 +267,9 @@ railway logs
 
 ### NestVision not working
 - Models run in browser - check browser console for errors
-- Verify models are accessible at `/models/swift.onnx` and `/models/classifier_swift.onnx`
+- Verify detection model is accessible at `/models/swift_UQ_int8.onnx`
 - Ensure browser supports ONNX Runtime Web (modern browsers only)
+- Try different runtime backends (WASM, WebGL, WebGPU) in Advanced Settings
 
 ### Railway deployment fails
 - Check `Procfile` exists
