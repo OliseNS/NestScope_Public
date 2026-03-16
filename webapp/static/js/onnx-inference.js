@@ -63,15 +63,19 @@ class BirdDetector {
             console.log('Session options:', sessionOptions);
 
             // Load detection model (INT8 quantized for ~4x faster inference)
-            console.log('Loading detection model (INT8 quantized)...');
-            this.detectionSession = await ort.InferenceSession.create('/models/swift_UQ_int8.onnx', sessionOptions);
+            const detectionModelPath = '/models/swift_UQ_int8.onnx';
+            console.log(`Loading detection model (INT8 quantized) from: ${detectionModelPath}`);
+            console.log('Session options:', sessionOptions);
+
+            this.detectionSession = await ort.InferenceSession.create(detectionModelPath, sessionOptions);
             this.detectionInputName = this.detectionSession.inputNames[0];
             this.detectionOutputName = this.detectionSession.outputNames[0];
             console.log(`✓ Detection model loaded (input: ${this.detectionInputName}, output: ${this.detectionOutputName})`);
 
             // Load classifier model (64 species, INT8 quantized)
-            console.log('Loading classifier model (64 species, INT8)...');
-            this.classifierSession = await ort.InferenceSession.create('/models/swift_cls_UQ_int8.onnx', sessionOptions);
+            const classifierModelPath = '/models/swift_cls_UQ_int8.onnx';
+            console.log(`Loading classifier model (INT8, 64 species) from: ${classifierModelPath}`);
+            this.classifierSession = await ort.InferenceSession.create(classifierModelPath, sessionOptions);
             this.classifierInputName = this.classifierSession.inputNames[0];
             this.classifierOutputName = this.classifierSession.outputNames[0];
             console.log(`✓ Classifier model loaded`);
