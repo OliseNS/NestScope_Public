@@ -1,6 +1,7 @@
 /**
  * Client-Side ONNX Bird Detection
  * Runs inference entirely in the browser using ONNX Runtime Web
+ * Models are in FP16 format for ~2x faster inference with minimal accuracy loss
  */
 
 class BirdDetector {
@@ -61,16 +62,16 @@ class BirdDetector {
 
             console.log('Session options:', sessionOptions);
 
-            // Load detection model (FP16 optimized)
+            // Load detection model (FP16 optimized for ~2x faster inference)
             console.log('Loading detection model (FP16)...');
-            this.detectionSession = await ort.InferenceSession.create('/models/swift_UQ.onnx', sessionOptions);
+            this.detectionSession = await ort.InferenceSession.create('/models/swift_UQ_fp16.onnx', sessionOptions);
             this.detectionInputName = this.detectionSession.inputNames[0];
             this.detectionOutputName = this.detectionSession.outputNames[0];
             console.log(`✓ Detection model loaded (input: ${this.detectionInputName}, output: ${this.detectionOutputName})`);
 
-            // Load classifier model (64 species)
-            console.log('Loading classifier model (64 species)...');
-            this.classifierSession = await ort.InferenceSession.create('/models/swift_cls_UQ.onnx', sessionOptions);
+            // Load classifier model (64 species, FP16 optimized)
+            console.log('Loading classifier model (64 species, FP16)...');
+            this.classifierSession = await ort.InferenceSession.create('/models/swift_cls_UQ_fp16.onnx', sessionOptions);
             this.classifierInputName = this.classifierSession.inputNames[0];
             this.classifierOutputName = this.classifierSession.outputNames[0];
             console.log(`✓ Classifier model loaded`);
