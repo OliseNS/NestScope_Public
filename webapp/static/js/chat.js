@@ -18,6 +18,7 @@ class NestChat {
 
         this.setupEventListeners();
         this.autoResizeTextarea();
+        this.setupScrollButton();
 
         // Listen for theme changes to update artifacts
         window.addEventListener('themechange', () => {
@@ -1378,9 +1379,90 @@ class NestChat {
         }
     }
 
+    setupScrollButton() {
+        /**
+         * Create a "scroll to bottom" button that appears when user scrolls up
+         */
+        const scrollButton = document.createElement('button');
+        scrollButton.id = 'scroll-to-bottom-btn';
+        scrollButton.innerHTML = `
+            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+            </svg>
+        `;
+        scrollButton.style.cssText = `
+            position: fixed;
+            bottom: 140px;
+            right: 2rem;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--brand-primary);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 12px rgba(83, 124, 138, 0.3);
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: all 0.2s ease;
+        `;
+
+        scrollButton.addEventListener('click', () => {
+            this.chatMessages.scrollTo({
+                top: this.chatMessages.scrollHeight,
+                behavior: 'smooth'
+            });
+        });
+
+        scrollButton.addEventListener('mouseenter', () => {
+            scrollButton.style.transform = 'scale(1.1)';
+            scrollButton.style.boxShadow = '0 6px 16px rgba(83, 124, 138, 0.4)';
+        });
+
+        scrollButton.addEventListener('mouseleave', () => {
+            scrollButton.style.transform = 'scale(1)';
+            scrollButton.style.boxShadow = '0 4px 12px rgba(83, 124, 138, 0.3)';
+        });
+
+        document.body.appendChild(scrollButton);
+
+        // Show/hide button based on scroll position
+        this.chatMessages.addEventListener('scroll', () => {
+            const scrollContainer = this.chatMessages;
+            const scrollTop = scrollContainer.scrollTop;
+            const scrollHeight = scrollContainer.scrollHeight;
+            const clientHeight = scrollContainer.clientHeight;
+            const distanceFromBottom = scrollHeight - scrollTop - clientHeight;
+
+            if (distanceFromBottom > 150) {
+                scrollButton.style.display = 'flex';
+            } else {
+                scrollButton.style.display = 'none';
+            }
+        });
+    }
+
     scrollToBottom() {
+        /**
+         * Smart scroll: only auto-scroll if user is already at or near the bottom.
+         * This allows users to scroll up and read previous messages while new content streams.
+         */
         setTimeout(() => {
-            this.chatMessages.scrollTop = this.chatMessages.scrollHeight;
+            const scrollContainer = this.chatMessages;
+            const scrollTop = scrollContainer.scrollTop;
+            const scrollHeight = scrollContainer.scrollHeight;
+            const clientHeight = scrollContainer.clientHeight;
+
+            // Calculate distance from bottom
+            const distanceFromBottom = scrollHeight - scrollTop - clientHeight;
+
+            // Only auto-scroll if user is within 150px of bottom (considered "at bottom")
+            if (distanceFromBottom < 150) {
+                scrollContainer.scrollTop = scrollHeight;
+            }
+            // Otherwise, user has scrolled up - don't interrupt them
         }, 100);
     }
 
