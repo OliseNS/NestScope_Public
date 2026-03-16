@@ -32,10 +32,10 @@ cv:
   default_confidence: 0.25
   image_size: 1024
 
-  # Species Classification (25 Gulf Coast bird species)
-  # cls_swift_int8.onnx: INT8 quantized Gulf Coast species classifier (1.6MB - 73% smaller, 4x faster)
-  classifier: models/cls_swift_int8.onnx
-  classifier_species: 25  # Gulf Coast bird species
+  # Species Classification (64 general bird species)
+  # swift_cls_UQ_int8.onnx: INT8 quantized general bird classifier (1.66MB - 73% smaller, 4x faster)
+  classifier: models/swift_cls_UQ_int8.onnx
+  classifier_species: 64  # General bird species (worldwide)
   classifier_confidence_threshold: 0.01  # Very low - always show best prediction
 api:
   host: 0.0.0.0
