@@ -923,6 +923,28 @@ async def get_classifier_model_uq_fp16(request: Request):
         raise HTTPException(status_code=404, detail="FP16 classifier model not found")
     return FileResponse(model_path, media_type="application/octet-stream")
 
+@app.get("/models/swift_UQ_int8.onnx")
+async def get_detection_model_uq_int8(request: Request):
+    """Serve INT8 quantized detection model for faster inference (~4x speedup, 70% smaller)"""
+    if not request.session.get('authenticated'):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
+    model_path = Path(__file__).parent / "models" / "swift_UQ_int8.onnx"
+    if not model_path.exists():
+        raise HTTPException(status_code=404, detail="INT8 detection model not found")
+    return FileResponse(model_path, media_type="application/octet-stream")
+
+@app.get("/models/swift_cls_UQ_int8.onnx")
+async def get_classifier_model_uq_int8(request: Request):
+    """Serve INT8 quantized classifier model for faster inference (~4x speedup, 70% smaller)"""
+    if not request.session.get('authenticated'):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
+    model_path = Path(__file__).parent / "models" / "swift_cls_UQ_int8.onnx"
+    if not model_path.exists():
+        raise HTTPException(status_code=404, detail="INT8 classifier model not found")
+    return FileResponse(model_path, media_type="application/octet-stream")
+
 @app.get("/cv/examples", response_model=ExampleImagesResponse)
 async def get_cv_examples(request: Request):
     """Get list of example images for computer vision"""
