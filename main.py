@@ -796,10 +796,21 @@ async def get_detection_model():
 
 @app.get("/models/classifier_swift.onnx")
 async def get_classifier_model():
-    """Serve classifier model for client-side inference"""
-    model_path = Path(__file__).parent / "models" / "classifier_swift.onnx"
+    """Serve classifier model for client-side inference (redirects to INT8)"""
+    model_path = Path(__file__).parent / "models" / "classifier_swift_int8.onnx"
+    if not model_path.exists():
+        # Fallback to original model
+        model_path = Path(__file__).parent / "models" / "classifier_swift.onnx"
     if not model_path.exists():
         raise HTTPException(status_code=404, detail="Classifier model not found")
+    return FileResponse(model_path, media_type="application/octet-stream")
+
+@app.get("/models/classifier_swift_int8.onnx")
+async def get_classifier_model_int8():
+    """Serve INT8 quantized classifier model for client-side inference"""
+    model_path = Path(__file__).parent / "models" / "classifier_swift_int8.onnx"
+    if not model_path.exists():
+        raise HTTPException(status_code=404, detail="INT8 classifier model not found")
     return FileResponse(model_path, media_type="application/octet-stream")
 
 @app.get("/cv/examples", response_model=ExampleImagesResponse)
