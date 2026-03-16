@@ -391,8 +391,10 @@ class NestChat {
         /**
          * Replace artifact blocks with loading animations during streaming.
          * This prevents users from seeing raw HTML code.
+         * Supports both ```artifact and ```html blocks for better compatibility.
          */
-        const artifactRegex = /```artifact\n([\s\S]*?)(?:```|$)/g;
+        // Match both ```artifact and ```html blocks
+        const artifactRegex = /```(?:artifact|html)\n([\s\S]*?)(?:```|$)/gi;
 
         let artifactCount = 0;
         const textWithPlaceholders = text.replace(artifactRegex, (match) => {
@@ -411,24 +413,33 @@ class NestChat {
     parseArtifacts(text) {
         /**
          * Parse artifact blocks from AI response.
-         * Artifacts are wrapped in ```artifact blocks.
+         * Supports both ```artifact and ```html blocks for maximum compatibility.
+         * This ensures visualizations always render, regardless of which format the AI uses.
          * Returns: { cleanAnswer: string, artifacts: array }
          */
         const artifacts = [];
-        const artifactRegex = /```artifact\n([\s\S]*?)```/g;
+
+        // Match both ```artifact and ```html blocks (case-insensitive)
+        // This handles cases where the AI might output either format
+        const artifactRegex = /```(?:artifact|html)\n([\s\S]*?)```/gi;
 
         let match;
         let cleanAnswer = text;
 
         // Extract all artifacts
         while ((match = artifactRegex.exec(text)) !== null) {
-            artifacts.push({
-                html: match[1].trim(),
-                id: 'artifact-' + Date.now() + '-' + artifacts.length
-            });
+            const htmlContent = match[1].trim();
+
+            // Only add if it contains actual HTML (has < and > tags)
+            if (htmlContent.includes('<') && htmlContent.includes('>')) {
+                artifacts.push({
+                    html: htmlContent,
+                    id: 'artifact-' + Date.now() + '-' + artifacts.length
+                });
+            }
         }
 
-        // Remove artifact blocks from answer
+        // Remove artifact blocks from answer (both ```artifact and ```html)
         cleanAnswer = text.replace(artifactRegex, '').trim();
 
         return { cleanAnswer, artifacts };
