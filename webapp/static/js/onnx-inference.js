@@ -401,9 +401,147 @@ class BirdDetector {
     }
 
     /**
+     * Generate tiles for SAHI (Slicing Aided Hyper Inference)
+     * Splits image into overlapping tiles for better detection on large images
+     */
+    generateTiles(width, height, tileSize = 1024, overlap = 0.2) {
+        const tiles = [];
+        const stride = Math.round(tileSize * (1 - overlap));
+
+        for (let y = 0; y < height; y += stride) {
+            for (let x = 0; x < width; x += stride) {
+                const x1 = x;
+                const y1 = y;
+                const x2 = Math.min(x + tileSize, width);
+                const y2 = Math.min(y + tileSize, height);
+
+                // Only add tiles that have meaningful size
+                if (x2 - x1 >= tileSize / 2 && y2 - y1 >= tileSize / 2) {
+                    tiles.push({ x1, y1, x2, y2 });
+                }
+            }
+        }
+
+        return tiles;
+    }
+
+    /**
+     * Extract tile from image data
+     */
+    extractTile(imageData, tile) {
+        const { x1, y1, x2, y2 } = tile;
+        const tileWidth = x2 - x1;
+        const tileHeight = y2 - y1;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = tileWidth;
+        canvas.height = tileHeight;
+        const ctx = canvas.getContext('2d');
+
+        // Create temp canvas with full image
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = imageData.width;
+        tempCanvas.height = imageData.height;
+        const tempCtx = tempCanvas.getContext('2d');
+        tempCtx.putImageData(imageData, 0, 0);
+
+        // Extract tile region
+        ctx.drawImage(tempCanvas, x1, y1, tileWidth, tileHeight, 0, 0, tileWidth, tileHeight);
+
+        return ctx.getImageData(0, 0, tileWidth, tileHeight);
+    }
+
+    /**
+     * Run inference with SAHI mode (tiled detection for large images)
+     */
+    async inferSAHI(imageElement, confThreshold = 0.25, tileSize = 1024, overlap = 0.2) {
+        const totalStart = performance.now();
+        console.log('Running SAHI inference...');
+
+        // Get image data
+        const canvas = document.createElement('canvas');
+        canvas.width = imageElement.naturalWidth || imageElement.width;
+        canvas.height = imageElement.naturalHeight || imageElement.height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(imageElement, 0, 0);
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+
+        // Generate tiles
+        const tiles = this.generateTiles(imageData.width, imageData.height, tileSize, overlap);
+        console.log(`Generated ${tiles.length} tiles (${tileSize}x${tileSize} with ${overlap*100}% overlap)`);
+
+        // Process each tile
+        const allDetections = [];
+        for (let i = 0; i < tiles.length; i++) {
+            const tile = tiles[i];
+            console.log(`Processing tile ${i + 1}/${tiles.length}: [${tile.x1}, ${tile.y1}, ${tile.x2}, ${tile.y2}]`);
+
+            // Extract tile
+            const tileData = this.extractTile(imageData, tile);
+
+            // Run detection on tile
+            const { detections } = await this.detect(tileData, confThreshold);
+
+            // Adjust detection coordinates to full image space
+            for (const detection of detections) {
+                detection.bbox[0] += tile.x1;
+                detection.bbox[1] += tile.y1;
+                detection.bbox[2] += tile.x1;
+                detection.bbox[3] += tile.y1;
+                allDetections.push(detection);
+            }
+        }
+
+        console.log(`Total detections from all tiles: ${allDetections.length}`);
+
+        // Apply global NMS to remove duplicates across tiles
+        const boxes = allDetections.map(d => d.bbox);
+        const scores = allDetections.map(d => d.confidence);
+        const keepIndices = this.nms(boxes, scores, 0.45);
+
+        const detections = keepIndices.map(idx => allDetections[idx]);
+        console.log(`Detections after global NMS: ${detections.length}`);
+
+        // Run classification
+        await this.classify(imageData, detections);
+
+        // Draw results
+        this.drawDetections(canvas, detections);
+
+        // Get annotated image
+        const annotatedImage = canvas.toDataURL('image/jpeg', 0.95);
+
+        // Calculate species summary
+        const speciesSummary = {};
+        for (const detection of detections) {
+            const species = detection.species || 'UNKNOWN';
+            speciesSummary[species] = (speciesSummary[species] || 0) + 1;
+        }
+
+        const totalTime = performance.now() - totalStart;
+
+        return {
+            bird_count: detections.length,
+            detections: detections,
+            species_summary: speciesSummary,
+            annotated_image_base64: annotatedImage.split(',')[1],
+            inference_time: totalTime / 1000,
+            message: detections.length === 0 ? 'No birds detected' :
+                     detections.length === 1 ? 'Detected 1 bird!' :
+                     `Detected ${detections.length} birds!`,
+            sahi_tiles: tiles.length
+        };
+    }
+
+    /**
      * Run full inference pipeline
      */
-    async infer(imageElement, confThreshold = 0.25) {
+    async infer(imageElement, confThreshold = 0.25, useSAHI = false) {
+        // Use SAHI mode if enabled
+        if (useSAHI) {
+            return await this.inferSAHI(imageElement, confThreshold);
+        }
+
         const totalStart = performance.now();
 
         // Get image data
