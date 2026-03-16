@@ -7,36 +7,10 @@
 class BirdDetector {
     constructor() {
         this.detectionSession = null;
-        this.classifierSession = null;
         this.detectionInputName = null;
-        this.classifierInputName = null;
         this.detectionOutputName = null;
-        this.classifierOutputName = null;
         this.isLoading = false;
         this.isReady = false;
-
-        // 64 general bird species from swift_cls_UQ classifier model
-        // Updated to use swift_cls_UQ_int8.onnx (64 species, INT8 quantized: 1.66MB, 4x faster)
-        // ⚠️ CRITICAL: Order MUST match model training (alphabetically sorted class names)
-        // Extracted directly from swift_cls_UQ.pt model
-        this.speciesNames = [
-            'Adelie Penguin', 'African Darter', 'African Openbill', 'African Spoonbill',
-            'American White Pelican', 'Antarctic Shag', 'Australasian Swamphen', 'Australian Pelican',
-            'Australian Pied Cormorant', 'Australian White Ibis', 'Australian Wood Duck', 'Bar-tailed Godwit',
-            'Bird', 'Black-browed Albatross', 'Black-headed Gull', 'Black-necked Swan',
-            'Black Swan', 'Chilean Flamingo', 'Chinstrap Penguin', 'Common Tern',
-            'Dalmatian Pelican', 'Eurasian Coot', 'Eurasian Whimbrel', 'European Herring Gull',
-            'Franklin\'s Gull', 'Gentoo Penguin', 'Great Cormorant', 'Great Egret',
-            'Great Knot', 'Great White Pelican', 'Grey Heron', 'Grey Teal',
-            'Gull-billed Tern', 'Hardhead', 'Intermediate Egret', 'Lesser Black-backed Gull',
-            'Little Black Cormorant', 'Little Corella', 'Little Grebe', 'Magpie Goose',
-            'Magpie Lark', 'Mallard', 'Masked Lapwing', 'Mediterranean Gull',
-            'Pacific Black Duck', 'Pied Oystercatcher', 'Pied Stilt', 'Pink-eared Duck',
-            'Pygmy Cormorant', 'Rainbow Bee-eater', 'Reed Cormorant', 'Royal Spoonbill',
-            'Silver Gull', 'Southern Giant Petrel', 'Southern Rockhopper Penguin', 'Straw-necked Ibis',
-            'Welcome Swallow', 'Western Cattle Egret', 'Western Grebe', 'Whiskered Tern',
-            'White-faced Heron', 'White-necked Heron', 'White Stork', 'Yellow-billed Stork'
-        ];
 
         // Bright colors for bounding boxes (highly visible)
         this.boxColor = [0, 255, 0];  // Bright green
@@ -74,18 +48,6 @@ class BirdDetector {
             this.detectionInputName = this.detectionSession.inputNames[0];
             this.detectionOutputName = this.detectionSession.outputNames[0];
             console.log(`✓ Detection model loaded (input: ${this.detectionInputName}, output: ${this.detectionOutputName})`);
-
-            // Load classifier model (64 general bird species, INT8 quantized)
-            const classifierModelPath = '/models/swift_cls_UQ_int8.onnx';
-            console.log(`Loading classifier model (INT8, 64 species) from: ${classifierModelPath}`);
-            this.classifierSession = await ort.InferenceSession.create(classifierModelPath, sessionOptions);
-            this.classifierInputName = this.classifierSession.inputNames[0];
-            this.classifierOutputName = this.classifierSession.outputNames[0];
-            console.log(`✓ Classifier model loaded`);
-            console.log(`  Input: ${this.classifierInputName}`);
-            console.log(`  Output: ${this.classifierOutputName}`);
-            console.log(`  All inputs: ${this.classifierSession.inputNames.join(', ')}`);
-            console.log(`  All outputs: ${this.classifierSession.outputNames.join(', ')}`);
 
             this.isReady = true;
             this.isLoading = false;
@@ -296,74 +258,6 @@ class BirdDetector {
         return { detections, inferenceTime };
     }
 
-    /**
-     * Classify detected birds
-     */
-    async classify(imageData, detections) {
-        console.log('Classifying detections...');
-
-        for (const detection of detections) {
-            // Extract bird region
-            const [x1, y1, x2, y2] = detection.bbox;
-            const birdWidth = x2 - x1;
-            const birdHeight = y2 - y1;
-
-            // Create canvas for bird region
-            const canvas = document.createElement('canvas');
-            canvas.width = 224;
-            canvas.height = 224;
-            const ctx = canvas.getContext('2d');
-
-            // Draw bird region
-            const tempCanvas = document.createElement('canvas');
-            tempCanvas.width = imageData.width;
-            tempCanvas.height = imageData.height;
-            const tempCtx = tempCanvas.getContext('2d');
-            tempCtx.putImageData(imageData, 0, 0);
-
-            ctx.drawImage(tempCanvas, x1, y1, birdWidth, birdHeight, 0, 0, 224, 224);
-
-            // Get image data and convert to tensor
-            const cropData = ctx.getImageData(0, 0, 224, 224);
-            const float32Data = new Float32Array(3 * 224 * 224);
-
-            for (let i = 0; i < 224 * 224; i++) {
-                float32Data[i] = cropData.data[i * 4] / 255.0;                    // R
-                float32Data[224 * 224 + i] = cropData.data[i * 4 + 1] / 255.0;   // G
-                float32Data[2 * 224 * 224 + i] = cropData.data[i * 4 + 2] / 255.0; // B
-            }
-
-            const tensor = new ort.Tensor('float32', float32Data, [1, 3, 224, 224]);
-
-            // Run classification with dynamic input name
-            const results = await this.classifierSession.run({ [this.classifierInputName]: tensor });
-            const outputTensor = results[this.classifierOutputName];
-            const scores = outputTensor.data;
-
-            console.log(`Classification output shape: [${outputTensor.dims.join(', ')}]`);
-            console.log(`Scores (first 10): ${Array.from(scores.slice(0, 10)).map(s => s.toFixed(4)).join(', ')}`);
-
-            // Get best class
-            let maxScore = -Infinity;
-            let maxIdx = 0;
-            for (let i = 0; i < scores.length; i++) {
-                if (scores[i] > maxScore) {
-                    maxScore = scores[i];
-                    maxIdx = i;
-                }
-            }
-
-            console.log(`Best class: ${maxIdx}, score: ${maxScore.toFixed(4)}`);
-
-            // Store class index and species name (64 species classifier)
-            detection.class_id = maxIdx;
-            detection.species = this.speciesNames[maxIdx] || `Unknown (Class ${maxIdx})`;
-            detection.species_confidence = maxScore;
-        }
-
-        console.log('✓ Classification complete');
-        return detections;
-    }
 
     /**
      * Draw detections on canvas
@@ -375,7 +269,7 @@ class BirdDetector {
 
         for (const detection of detections) {
             const [x1, y1, x2, y2] = detection.bbox;
-            const species = detection.species || 'Bird';
+            const label = 'Bird';
 
             // Draw white outline for visibility
             ctx.lineWidth = 6;
@@ -388,7 +282,6 @@ class BirdDetector {
             ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
 
             // Draw label background with shadow for visibility
-            const label = species;
             const textWidth = ctx.measureText(label).width;
 
             // White shadow for label
@@ -510,21 +403,14 @@ class BirdDetector {
         const detections = keepIndices.map(idx => allDetections[idx]);
         console.log(`Detections after global NMS: ${detections.length}`);
 
-        // Run classification
-        await this.classify(imageData, detections);
-
         // Draw results
         this.drawDetections(canvas, detections);
 
         // Get annotated image
         const annotatedImage = canvas.toDataURL('image/jpeg', 0.95);
 
-        // Calculate species summary
-        const speciesSummary = {};
-        for (const detection of detections) {
-            const species = detection.species || 'UNKNOWN';
-            speciesSummary[species] = (speciesSummary[species] || 0) + 1;
-        }
+        // Species summary (classification disabled - beta feature)
+        const speciesSummary = { 'Bird': detections.length };
 
         const totalTime = performance.now() - totalStart;
 
@@ -563,21 +449,14 @@ class BirdDetector {
         // Run detection
         const { detections, inferenceTime: detectTime } = await this.detect(imageData, confThreshold);
 
-        // Run classification
-        await this.classify(imageData, detections);
-
         // Draw results
         this.drawDetections(canvas, detections);
 
         // Get annotated image
         const annotatedImage = canvas.toDataURL('image/jpeg', 0.95);
 
-        // Calculate species summary
-        const speciesSummary = {};
-        for (const detection of detections) {
-            const species = detection.species || 'UNKNOWN';
-            speciesSummary[species] = (speciesSummary[species] || 0) + 1;
-        }
+        // Species summary (classification disabled - beta feature)
+        const speciesSummary = { 'Bird': detections.length };
 
         const totalTime = performance.now() - totalStart;
 
