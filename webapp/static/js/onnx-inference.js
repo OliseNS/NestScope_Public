@@ -60,16 +60,16 @@ class BirdDetector {
 
             console.log('Session options:', sessionOptions);
 
-            // Load detection model (optimized from swift_UQ.pt)
+            // Load detection model
             console.log('Loading detection model...');
-            this.detectionSession = await ort.InferenceSession.create('/models/swift_UQ.onnx', sessionOptions);
+            this.detectionSession = await ort.InferenceSession.create('/models/swift.onnx', sessionOptions);
             this.detectionInputName = this.detectionSession.inputNames[0];
             this.detectionOutputName = this.detectionSession.outputNames[0];
             console.log(`✓ Detection model loaded (input: ${this.detectionInputName}, output: ${this.detectionOutputName})`);
 
-            // Load classifier model (INT8 quantized)
-            console.log('Loading classifier model (INT8)...');
-            this.classifierSession = await ort.InferenceSession.create('/models/classifier_swift_int8.onnx', sessionOptions);
+            // Load classifier model
+            console.log('Loading classifier model...');
+            this.classifierSession = await ort.InferenceSession.create('/models/classifier_swift.onnx', sessionOptions);
             this.classifierInputName = this.classifierSession.inputNames[0];
             this.classifierOutputName = this.classifierSession.outputNames[0];
             console.log(`✓ Classifier model loaded`);
