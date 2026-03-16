@@ -27,15 +27,18 @@ app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = 100 * 1024 * 1024  # 100MB max upload
 app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'nestscope-dev-key-change-in-production')
 
-# Password protection
-SITE_PASSWORD = os.getenv('PASSWORD', 'nestscope2026')
+# Password protection - MUST be set in .env
+SITE_PASSWORD = os.getenv('PASSWORD')
+
+if not SITE_PASSWORD or SITE_PASSWORD.strip() == '':
+    raise ValueError("PASSWORD environment variable must be set in .env file for security")
 
 def require_password(f):
     """Decorator to require password authentication"""
     @wraps(f)
     def decorated_function(*args, **kwargs):
         if not session.get('authenticated'):
-            return render_template('password.html')
+            return render_template('password.html'), 401
         return f(*args, **kwargs)
     return decorated_function
 
@@ -124,6 +127,7 @@ def vision():
 @app.route('/api/health')
 def health_check():
     """Check health of webapp"""
+    # Health check doesn't need auth - it's for monitoring/deployment
     return jsonify({"status": "ok", "service": "webapp"})
 
 
@@ -222,6 +226,9 @@ def serve_static(filename):
 @app.route('/cv_tools/images/examples/<path:filename>')
 def serve_example_image(filename):
     """Serve example images for NestVision"""
+    if not session.get('authenticated'):
+        return jsonify({"error": "Unauthorized"}), 401
+
     import os
     examples_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'cv_tools', 'images', 'examples')
     return send_from_directory(examples_dir, filename)
@@ -230,6 +237,9 @@ def serve_example_image(filename):
 @app.route('/models/<path:filename>')
 def serve_model(filename):
     """Serve ONNX models for client-side inference"""
+    if not session.get('authenticated'):
+        return jsonify({"error": "Unauthorized"}), 401
+
     import os
     models_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'models')
     return send_from_directory(models_dir, filename)
