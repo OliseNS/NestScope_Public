@@ -333,7 +333,7 @@ class NestChat {
                 break;
 
             case 'answer_start':
-                thinkingIndicator.style.display = 'none';
+                thinkingIndicator.remove();
                 contentDiv.style.display = 'block';
                 break;
 
@@ -352,7 +352,7 @@ class NestChat {
             case 'query_error':
                 contentDiv.innerHTML = `<div style="color: #F04438;">Query error: ${this.escapeHtml(event.content)}</div>`;
                 contentDiv.style.display = 'block';
-                thinkingIndicator.style.display = 'none';
+                thinkingIndicator.remove();
                 break;
 
             case 'error':
@@ -369,7 +369,7 @@ class NestChat {
         console.error('Stream error:', error);
         messageDiv.classList.add('message-error');
         contentDiv.innerHTML = `Error: ${this.escapeHtml(error.message)}<br><small>Please make sure the backend is running.</small>`;
-        thinkingIndicator.style.display = 'none';
+        thinkingIndicator.remove();
         contentDiv.style.display = 'block';
         this.setInputState(true);
         this.currentEventSource = null;
@@ -423,6 +423,7 @@ class NestChat {
         });
 
         messageDiv.appendChild(reasoningDiv);
+        this.scrollToBottom();
     }
 
     hideArtifactsDuringStreaming(text) {
@@ -551,6 +552,9 @@ class NestChat {
         artifactContainer.appendChild(iframe);
         messageDiv.appendChild(artifactContainer);
 
+        // Scroll to show the loading artifact
+        this.scrollToBottom();
+
         // Auto-adjust iframe height after load
         iframe.addEventListener('load', () => {
             // Remove loading state
@@ -567,6 +571,9 @@ class NestChat {
                 // Cross-origin restrictions - use default height
                 iframe.style.height = '500px';
             }
+
+            // Scroll to show the fully loaded artifact
+            this.scrollToBottom();
         });
 
         // Add fullscreen functionality
@@ -743,6 +750,7 @@ class NestChat {
         `;
 
         messageDiv.appendChild(tableContainer);
+        this.scrollToBottom();
     }
 
     renderMap(messageDiv, data) {
@@ -773,6 +781,7 @@ class NestChat {
         mapContainer.appendChild(fullscreenBtn);
 
         messageDiv.appendChild(mapContainer);
+        this.scrollToBottom();
 
         // Render map
         setTimeout(() => {
