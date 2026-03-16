@@ -346,10 +346,10 @@ class BirdDetector {
 
             console.log(`Best class: ${maxIdx}, score: ${maxScore.toFixed(4)}`);
 
-            // Store raw class index and mapped species name
+            // Store class index and species name
             detection.class_id = maxIdx;
-            detection.species = `Class ${maxIdx}`;  // Show raw class number
-            detection.species_group = this.speciesGroups[maxIdx];  // Keep original mapping
+            detection.species = this.speciesGroups[maxIdx] || 'UNKNOWN';
+            detection.species_group = this.speciesGroups[maxIdx];
             detection.species_confidence = maxScore;
         }
 
