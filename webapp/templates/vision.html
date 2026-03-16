@@ -8,18 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
 
 <style>
-    @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(20px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-
     @keyframes spin {
         to { transform: rotate(360deg); }
-    }
-
-    @keyframes slideUp {
-        from { opacity: 0; transform: translateY(30px); }
-        to { opacity: 1; transform: translateY(0); }
     }
 
     * {
@@ -30,7 +20,6 @@
         max-width: 1000px;
         margin: 0 auto;
         padding: 2rem 1.5rem 4rem;
-        animation: fadeIn 0.6s ease-out;
     }
 
     /* ============ HEADER ============ */
@@ -90,20 +79,16 @@
         padding: 2.5rem 2rem;
         text-align: center;
         margin-bottom: 3rem;
-        transition: all 0.3s ease;
         cursor: pointer;
     }
 
     .upload-section:hover {
         border-color: #7BABAE;
-        background: linear-gradient(135deg, rgba(123, 171, 174, 0.12) 0%, rgba(119, 147, 115, 0.08) 100%);
-        transform: translateY(-2px);
     }
 
     .upload-section.drag-over {
         border-color: #7BABAE;
         background: linear-gradient(135deg, rgba(123, 171, 174, 0.15) 0%, rgba(119, 147, 115, 0.1) 100%);
-        transform: scale(1.01);
     }
 
     .upload-icon {
@@ -139,13 +124,10 @@
         font-size: 1rem;
         font-weight: 600;
         cursor: pointer;
-        transition: all 0.2s ease;
-        box-shadow: 0 4px 12px rgba(123, 171, 174, 0.3);
     }
 
     .upload-btn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 20px rgba(123, 171, 174, 0.4);
+        opacity: 0.9;
     }
 
     .upload-btn svg {
@@ -155,6 +137,173 @@
 
     #file-input {
         display: none;
+    }
+
+    /* ============ ADVANCED SETTINGS ============ */
+    .advanced-settings {
+        background: var(--surface-base);
+        border: 1px solid var(--surface-border);
+        border-radius: 12px;
+        margin-bottom: 3rem;
+        overflow: hidden;
+    }
+
+    .settings-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 1.5rem;
+        cursor: pointer;
+        user-select: none;
+        background: var(--bg-secondary);
+    }
+
+    .settings-header:hover {
+        background: var(--surface-hover);
+    }
+
+    .settings-title {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: 1rem;
+    }
+
+    .settings-title svg {
+        width: 20px;
+        height: 20px;
+        color: #7BABAE;
+    }
+
+    .settings-toggle {
+        width: 20px;
+        height: 20px;
+        color: var(--text-tertiary);
+        transition: transform 0.2s ease;
+    }
+
+    .advanced-settings.open .settings-toggle {
+        transform: rotate(180deg);
+    }
+
+    .settings-content {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease;
+    }
+
+    .advanced-settings.open .settings-content {
+        max-height: 300px;
+    }
+
+    .settings-body {
+        padding: 1.5rem;
+        border-top: 1px solid var(--surface-border);
+    }
+
+    .setting-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .setting-group:last-child {
+        margin-bottom: 0;
+    }
+
+    .setting-label {
+        display: block;
+        font-weight: 500;
+        color: var(--text-primary);
+        margin-bottom: 0.75rem;
+        font-size: 0.9375rem;
+    }
+
+    .setting-description {
+        font-size: 0.8125rem;
+        color: var(--text-tertiary);
+        margin-top: 0.375rem;
+    }
+
+    .radio-group {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .radio-option {
+        flex: 1;
+        min-width: 120px;
+    }
+
+    .radio-option input[type="radio"] {
+        display: none;
+    }
+
+    .radio-label {
+        display: block;
+        padding: 0.75rem 1rem;
+        background: var(--bg-secondary);
+        border: 2px solid var(--surface-border);
+        border-radius: 8px;
+        text-align: center;
+        cursor: pointer;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        transition: all 0.2s ease;
+    }
+
+    .radio-option input[type="radio"]:checked + .radio-label {
+        background: rgba(123, 171, 174, 0.1);
+        border-color: #7BABAE;
+        color: #7BABAE;
+    }
+
+    .radio-label:hover {
+        border-color: #7BABAE;
+    }
+
+    .slider-container {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .slider {
+        flex: 1;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--surface-border);
+        outline: none;
+        -webkit-appearance: none;
+    }
+
+    .slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #7BABAE;
+        cursor: pointer;
+    }
+
+    .slider::-moz-range-thumb {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #7BABAE;
+        cursor: pointer;
+        border: none;
+    }
+
+    .slider-value {
+        font-weight: 600;
+        color: #7BABAE;
+        min-width: 50px;
+        text-align: right;
+        font-size: 0.9375rem;
     }
 
     /* ============ EXAMPLES SECTION ============ */
@@ -195,24 +344,19 @@
         border-radius: 12px;
         overflow: hidden;
         cursor: pointer;
-        transition: all 0.3s ease;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        border: 2px solid transparent;
+        transition: border-color 0.2s ease;
     }
 
     .example-card:hover {
-        transform: translateY(-4px) scale(1.02);
-        box-shadow: 0 8px 24px rgba(123, 171, 174, 0.25);
+        border-color: #7BABAE;
     }
 
     .example-card img {
         width: 100%;
         height: 100%;
         object-fit: cover;
-        transition: transform 0.3s ease;
-    }
-
-    .example-card:hover img {
-        transform: scale(1.1);
     }
 
     .example-overlay {
@@ -220,14 +364,14 @@
         bottom: 0;
         left: 0;
         right: 0;
-        background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+        background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
         padding: 1rem;
-        transform: translateY(100%);
-        transition: transform 0.3s ease;
+        opacity: 0;
+        transition: opacity 0.2s ease;
     }
 
     .example-card:hover .example-overlay {
-        transform: translateY(0);
+        opacity: 1;
     }
 
     .example-label {
@@ -294,7 +438,6 @@
     /* ============ RESULTS ============ */
     .results-section {
         display: none;
-        animation: slideUp 0.5s ease-out;
     }
 
     .results-section.active {
@@ -351,12 +494,6 @@
         border-radius: 12px;
         padding: 1.5rem;
         text-align: center;
-        transition: all 0.2s ease;
-    }
-
-    .result-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
     }
 
     .result-icon {
@@ -423,12 +560,6 @@
         border-radius: 10px;
         padding: 1.25rem;
         text-align: center;
-        transition: all 0.2s ease;
-    }
-
-    .species-card:hover {
-        background: var(--surface-hover);
-        transform: translateY(-2px);
     }
 
     .species-count {
@@ -534,12 +665,10 @@
         background: linear-gradient(135deg, #7BABAE 0%, #779373 100%);
         color: white;
         border: none;
-        box-shadow: 0 4px 12px rgba(123, 171, 174, 0.3);
     }
 
     .action-btn-primary:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 20px rgba(123, 171, 174, 0.4);
+        opacity: 0.9;
     }
 
     .action-btn-secondary {
@@ -551,7 +680,6 @@
     .action-btn-secondary:hover {
         border-color: #7BABAE;
         color: #7BABAE;
-        transform: translateY(-2px);
     }
 
     .action-btn svg {
@@ -700,6 +828,52 @@
         <input type="file" id="file-input" accept="image/*">
     </div>
 
+    <!-- Advanced Settings -->
+    <div class="advanced-settings" id="advanced-settings">
+        <div class="settings-header" onclick="toggleSettings()">
+            <div class="settings-title">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                Advanced Settings
+            </div>
+            <svg class="settings-toggle" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+        </div>
+        <div class="settings-content">
+            <div class="settings-body">
+                <div class="setting-group">
+                    <label class="setting-label">Runtime Backend</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" id="wasm" name="runtime" value="wasm" checked>
+                            <label for="wasm" class="radio-label">WASM</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="webgl" name="runtime" value="webgl">
+                            <label for="webgl" class="radio-label">WebGL</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="webgpu" name="runtime" value="webgpu">
+                            <label for="webgpu" class="radio-label">WebGPU</label>
+                        </div>
+                    </div>
+                    <p class="setting-description">Choose the AI runtime. WASM works everywhere, WebGL is faster on most devices, WebGPU is fastest on modern browsers.</p>
+                </div>
+
+                <div class="setting-group">
+                    <label class="setting-label">Confidence Threshold</label>
+                    <div class="slider-container">
+                        <input type="range" id="confidence-slider" class="slider" min="10" max="90" value="50" step="5">
+                        <span class="slider-value" id="confidence-value">50%</span>
+                    </div>
+                    <p class="setting-description">Higher values show only high-confidence detections. Lower values show more detections but may include false positives.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Examples Section -->
     <div class="examples-section">
         <div class="section-header">
@@ -812,19 +986,48 @@
 <script>
     let detector = null;
     let currentResult = null;
-    const CONFIDENCE_THRESHOLD = 0.5;
+
+    // Settings toggle
+    function toggleSettings() {
+        document.getElementById('advanced-settings').classList.toggle('open');
+    }
+
+    // Confidence slider
+    const slider = document.getElementById('confidence-slider');
+    const sliderValue = document.getElementById('confidence-value');
+    slider.addEventListener('input', (e) => {
+        sliderValue.textContent = e.target.value + '%';
+    });
+
+    // Runtime selection
+    function getSelectedRuntime() {
+        return document.querySelector('input[name="runtime"]:checked').value;
+    }
+
+    function getConfidenceThreshold() {
+        return parseInt(document.getElementById('confidence-slider').value) / 100;
+    }
 
     // Initialize detector on page load
     async function initDetector() {
         try {
+            const runtime = getSelectedRuntime();
             detector = new BirdDetector();
-            await detector.loadModels('wasm');
-            console.log('Detector initialized');
+            await detector.loadModels(runtime);
+            console.log('Detector initialized with', runtime);
         } catch (error) {
             console.error('Failed to initialize detector:', error);
             showToast('Failed to load AI models', 'error');
         }
     }
+
+    // Reinitialize when runtime changes
+    document.querySelectorAll('input[name="runtime"]').forEach(radio => {
+        radio.addEventListener('change', async () => {
+            showToast('Loading AI models with ' + getSelectedRuntime().toUpperCase() + '...', 'info');
+            await initDetector();
+        });
+    });
 
     // Load example images
     function loadExamples() {
@@ -840,7 +1043,7 @@
 
         examplesGrid.innerHTML = examples.map(filename => `
             <div class="example-card" onclick="selectExample('${filename}')">
-                <img src="/examples/${filename}" alt="Example bird image">
+                <img src="/static/examples/${filename}" alt="Example bird image">
                 <div class="example-overlay">
                     <div class="example-label">Click to Analyze</div>
                 </div>
@@ -854,7 +1057,7 @@
         img.crossOrigin = 'anonymous';
         img.onload = () => processImage(img);
         img.onerror = () => showToast('Failed to load example image', 'error');
-        img.src = `/examples/${filename}`;
+        img.src = `/static/examples/${filename}`;
     }
 
     // File input handling
@@ -917,8 +1120,9 @@
         document.getElementById('results-section').classList.remove('active');
 
         try {
-            // Run inference
-            currentResult = await detector.infer(img, CONFIDENCE_THRESHOLD);
+            // Run inference with selected confidence threshold
+            const confidence = getConfidenceThreshold();
+            currentResult = await detector.infer(img, confidence);
 
             // Hide processing, show results
             document.getElementById('processing-overlay').classList.remove('active');
@@ -984,7 +1188,8 @@
         const jsonData = {
             bird_count: result.bird_count,
             inference_time: result.inference_time,
-            confidence_threshold: CONFIDENCE_THRESHOLD,
+            confidence_threshold: getConfidenceThreshold(),
+            backend: getSelectedRuntime(),
             species_summary: result.species_summary || {},
             detections: result.detections || []
         };
