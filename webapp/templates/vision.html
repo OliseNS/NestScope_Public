@@ -1406,12 +1406,14 @@
 
     // Modal functions
     function showConfirmationModal(img) {
+        console.log('Showing confirmation modal with image:', img);
         pendingImage = img;
         document.getElementById('preview-image').src = img.src;
         document.getElementById('confirmation-modal').classList.add('active');
     }
 
     function hideConfirmationModal() {
+        console.log('Hiding confirmation modal');
         document.getElementById('confirmation-modal').classList.remove('active');
         pendingImage = null;
     }
@@ -1643,13 +1645,21 @@
         }
 
         // Validate image
-        const width = img.naturalWidth || img.width;
-        const height = img.naturalHeight || img.height;
-
-        if (!img || !width || !height) {
+        if (!img) {
             showToast('Invalid image. Please try another image.', 'error');
             return;
         }
+
+        const width = img.naturalWidth || img.width;
+        const height = img.naturalHeight || img.height;
+
+        if (!width || !height || width === 0 || height === 0) {
+            console.error('Image validation failed:', { img, width, height, naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight });
+            showToast('Invalid image dimensions. Please try another image.', 'error');
+            return;
+        }
+
+        console.log('Image validated:', { width, height });
 
         // Show processing overlay
         document.getElementById('processing-overlay').classList.add('active');
@@ -1820,8 +1830,9 @@
 
     document.getElementById('run-detection-btn').addEventListener('click', () => {
         if (pendingImage) {
+            const imageToProcess = pendingImage; // Save reference before clearing
             hideConfirmationModal();
-            processImage(pendingImage);
+            processImage(imageToProcess);
         }
     });
 
