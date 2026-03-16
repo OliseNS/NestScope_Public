@@ -618,12 +618,120 @@
         overflow: hidden;
         margin-bottom: 2.5rem;
         box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+        cursor: pointer;
+        position: relative;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .result-image-container:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
     }
 
     .result-image-container img {
         width: 100%;
         height: auto;
         display: block;
+    }
+
+    .result-image-container::after {
+        content: '🔍 Click to view fullscreen';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+        color: white;
+        padding: 1rem;
+        text-align: center;
+        font-size: 0.875rem;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+    }
+
+    .result-image-container:hover::after {
+        opacity: 1;
+    }
+
+    /* Fullscreen Modal */
+    .fullscreen-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.95);
+        z-index: 10000;
+        align-items: center;
+        justify-content: center;
+        animation: fadeIn 0.2s ease;
+    }
+
+    .fullscreen-modal.active {
+        display: flex;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    .fullscreen-content {
+        position: relative;
+        max-width: 95vw;
+        max-height: 95vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .fullscreen-image {
+        max-width: 100%;
+        max-height: 95vh;
+        object-fit: contain;
+        border-radius: 8px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .fullscreen-close {
+        position: fixed;
+        top: 2rem;
+        right: 2rem;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        color: white;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        transition: all 0.2s ease;
+        z-index: 10001;
+    }
+
+    .fullscreen-close:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: rotate(90deg);
+    }
+
+    .fullscreen-hint {
+        position: fixed;
+        bottom: 2rem;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 24px;
+        font-size: 0.875rem;
+        animation: fadeIn 0.3s ease;
     }
 
     .species-breakdown {
@@ -1087,6 +1195,19 @@
         </div>
     </div>
 
+    <!-- Fullscreen Image Modal -->
+    <div class="fullscreen-modal" id="fullscreen-modal">
+        <button class="fullscreen-close" id="fullscreen-close" aria-label="Close fullscreen">
+            ×
+        </button>
+        <div class="fullscreen-content">
+            <img class="fullscreen-image" id="fullscreen-image" alt="Fullscreen detection result">
+        </div>
+        <div class="fullscreen-hint">
+            Press ESC or click outside to close
+        </div>
+    </div>
+
     <!-- Footer -->
     <div class="vision-footer">
         <p class="footer-text">
@@ -1461,6 +1582,42 @@
     document.getElementById('new-detection-btn').addEventListener('click', () => {
         document.getElementById('results-section').classList.remove('active');
         window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Fullscreen functionality
+    const fullscreenModal = document.getElementById('fullscreen-modal');
+    const fullscreenImage = document.getElementById('fullscreen-image');
+    const fullscreenClose = document.getElementById('fullscreen-close');
+    const resultImageContainer = document.querySelector('.result-image-container');
+
+    // Open fullscreen when clicking the result image
+    resultImageContainer.addEventListener('click', () => {
+        if (!currentResult) return;
+        fullscreenImage.src = 'data:image/jpeg;base64,' + currentResult.annotated_image_base64;
+        fullscreenModal.classList.add('active');
+        document.body.style.overflow = 'hidden'; // Prevent scrolling
+    });
+
+    // Close fullscreen with close button
+    fullscreenClose.addEventListener('click', () => {
+        fullscreenModal.classList.remove('active');
+        document.body.style.overflow = ''; // Restore scrolling
+    });
+
+    // Close fullscreen when clicking outside the image
+    fullscreenModal.addEventListener('click', (e) => {
+        if (e.target === fullscreenModal) {
+            fullscreenModal.classList.remove('active');
+            document.body.style.overflow = ''; // Restore scrolling
+        }
+    });
+
+    // Close fullscreen with ESC key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && fullscreenModal.classList.contains('active')) {
+            fullscreenModal.classList.remove('active');
+            document.body.style.overflow = ''; // Restore scrolling
+        }
     });
 
     // Initialize on page load
