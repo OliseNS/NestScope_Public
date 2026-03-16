@@ -1407,8 +1407,30 @@
     // Modal functions
     function showConfirmationModal(img) {
         console.log('Showing confirmation modal with image:', img);
+        console.log('Image src:', img.src);
+        console.log('Image natural dimensions:', img.naturalWidth, 'x', img.naturalHeight);
+
         pendingImage = img;
-        document.getElementById('preview-image').src = img.src;
+
+        const previewImg = document.getElementById('preview-image');
+
+        // Clear any existing src to force reload
+        previewImg.src = '';
+
+        // Use a small delay to ensure browser registers the change
+        setTimeout(() => {
+            previewImg.src = img.src;
+            console.log('Preview image src set to:', img.src);
+        }, 10);
+
+        // Force reload if needed
+        previewImg.onload = () => {
+            console.log('Preview image loaded successfully, dimensions:', previewImg.naturalWidth, 'x', previewImg.naturalHeight);
+        };
+        previewImg.onerror = () => {
+            console.error('Preview image failed to load:', img.src);
+        };
+
         document.getElementById('confirmation-modal').classList.add('active');
     }
 
@@ -1520,13 +1542,20 @@
 
     // Select example image
     async function selectExample(filename) {
+        console.log('Selecting example:', filename);
         const img = new Image();
         img.crossOrigin = 'anonymous';
-        img.onload = () => showConfirmationModal(img);
+        img.onload = () => {
+            console.log('Example image loaded:', filename);
+            showConfirmationModal(img);
+        };
         img.onerror = () => {
+            console.error('Failed to load example:', filename);
             showToast('Failed to load example image. Please try another image.', 'error');
         };
-        img.src = `/static/examples/${filename}`;
+        const imagePath = `/static/examples/${filename}`;
+        console.log('Loading example from:', imagePath);
+        img.src = imagePath;
     }
 
     // File input handling
