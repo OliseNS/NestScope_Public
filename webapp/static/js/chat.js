@@ -511,17 +511,24 @@ class NestChat {
         `;
         artifactContainer.appendChild(skeleton);
 
-        // Create header with fullscreen button
+        // Create header with reload and fullscreen buttons
         const header = document.createElement('div');
         header.className = 'artifact-header';
         header.style.display = 'none'; // Hidden until loaded
         header.innerHTML = `
             <div class="artifact-title">Visualization</div>
-            <button class="artifact-fullscreen-btn" title="Fullscreen">
-                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
-                </svg>
-            </button>
+            <div style="display: flex; gap: 0.5rem;">
+                <button class="artifact-reload-btn" title="Reload visualization">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                </button>
+                <button class="artifact-fullscreen-btn" title="Fullscreen">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+                    </svg>
+                </button>
+            </div>
         `;
 
         // Create iframe for isolated rendering
@@ -540,9 +547,11 @@ class NestChat {
             const blobURL = URL.createObjectURL(blob);
             iframe.src = blobURL;
 
-            // Clean up blob URL after iframe loads
+            // Clean up blob URL after iframe is fully rendered (delayed to ensure content loads)
             iframe.addEventListener('load', () => {
-                URL.revokeObjectURL(blobURL);
+                setTimeout(() => {
+                    URL.revokeObjectURL(blobURL);
+                }, 1000); // Wait 1 second before cleanup
             }, { once: true });
         } else {
             iframe.srcdoc = themedHTML;
@@ -557,23 +566,74 @@ class NestChat {
 
         // Auto-adjust iframe height after load
         iframe.addEventListener('load', () => {
-            // Remove loading state
+            // Wait for scripts (like Chart.js) to fully execute and render
+            setTimeout(() => {
+                // Remove loading state
+                artifactContainer.classList.remove('loading');
+                skeleton.remove();
+                header.style.display = 'flex';
+                iframe.style.display = 'block';
+
+                // Function to adjust height with retry
+                const adjustHeight = (retryCount = 0) => {
+                    try {
+                        const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                        const height = iframeDoc.body.scrollHeight;
+
+                        // If height is too small and we haven't retried too many times, try again
+                        if (height < 100 && retryCount < 3) {
+                            setTimeout(() => adjustHeight(retryCount + 1), 200);
+                            return;
+                        }
+
+                        iframe.style.height = Math.min(height + 20, 600) + 'px';
+                    } catch (e) {
+                        // Cross-origin restrictions - use default height
+                        iframe.style.height = '500px';
+                    }
+                };
+
+                adjustHeight();
+
+                // Scroll to show the fully loaded artifact
+                this.scrollToBottom();
+            }, 300); // Wait 300ms for scripts to execute
+        });
+
+        // Add error handler for iframe loading failures
+        iframe.addEventListener('error', () => {
+            console.error('Iframe failed to load');
             artifactContainer.classList.remove('loading');
-            skeleton.remove();
-            header.style.display = 'flex';
-            iframe.style.display = 'block';
+            skeleton.innerHTML = '<div style="padding: 2rem; text-align: center; color: var(--text-secondary);">Failed to load visualization. Please refresh the page.</div>';
+        });
 
-            try {
-                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
-                const height = iframeDoc.body.scrollHeight;
-                iframe.style.height = Math.min(height + 20, 600) + 'px';
-            } catch (e) {
-                // Cross-origin restrictions - use default height
-                iframe.style.height = '500px';
+        // Add reload functionality
+        const reloadBtn = header.querySelector('.artifact-reload-btn');
+        reloadBtn.addEventListener('click', () => {
+            // Show loading state
+            artifactContainer.classList.add('loading');
+            iframe.style.display = 'none';
+
+            // Recreate skeleton
+            const newSkeleton = document.createElement('div');
+            newSkeleton.className = 'artifact-skeleton';
+            newSkeleton.innerHTML = `
+                <div class="skeleton-header"></div>
+                <div class="skeleton-body">
+                    <div class="skeleton-bar"></div>
+                    <div class="skeleton-bar"></div>
+                    <div class="skeleton-bar"></div>
+                    <div class="skeleton-bar"></div>
+                </div>
+            `;
+            artifactContainer.insertBefore(newSkeleton, iframe);
+
+            // Reload iframe
+            if (iframe.src) {
+                iframe.src = iframe.src; // Reload blob URL
+            } else {
+                iframe.srcdoc = iframe.srcdoc; // Reload srcdoc
             }
-
-            // Scroll to show the fully loaded artifact
-            this.scrollToBottom();
         });
 
         // Add fullscreen functionality
