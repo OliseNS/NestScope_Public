@@ -1697,17 +1697,28 @@
 
         console.log('Image validated:', { width, height });
 
-        // Show processing overlay
-        console.log('Showing processing overlay...');
+        // Ensure processing overlay is visible (may already be shown by button handler)
+        console.log('Ensuring processing overlay is visible...');
         const processingOverlay = document.getElementById('processing-overlay');
         const resultsSection = document.getElementById('results-section');
 
-        processingOverlay.classList.add('active');
+        if (!processingOverlay.classList.contains('active')) {
+            console.log('Processing overlay not yet active, showing it now...');
+            processingOverlay.classList.add('active');
+            // Force reflow
+            processingOverlay.offsetHeight;
+            // Wait for render
+            await new Promise(resolve => requestAnimationFrame(resolve));
+        }
+
         resultsSection.classList.remove('active');
 
         console.log('Processing overlay active:', processingOverlay.classList.contains('active'));
 
         try {
+            // Wait a bit more to ensure loader is fully painted
+            await new Promise(resolve => setTimeout(resolve, 50));
+
             // Run inference with selected confidence threshold (always use SAHI mode)
             console.log('Starting inference with SAHI mode...');
             const confidence = getConfidenceThreshold();
@@ -1879,17 +1890,31 @@
         hideConfirmationModal();
     });
 
-    document.getElementById('run-detection-btn').addEventListener('click', () => {
+    document.getElementById('run-detection-btn').addEventListener('click', async () => {
         if (pendingImage) {
             const imageToProcess = pendingImage; // Save reference before clearing
 
             // Hide modal first
             hideConfirmationModal();
 
-            // Small delay to ensure modal closes smoothly, then show processing
-            setTimeout(() => {
-                processImage(imageToProcess);
-            }, 100);
+            // Wait a frame to ensure modal closes and UI updates
+            await new Promise(resolve => requestAnimationFrame(resolve));
+            await new Promise(resolve => requestAnimationFrame(resolve));
+
+            // Show processing overlay BEFORE starting heavy computation
+            console.log('Showing processing overlay BEFORE inference...');
+            const processingOverlay = document.getElementById('processing-overlay');
+            processingOverlay.classList.add('active');
+
+            // Force a layout/paint cycle so loader is visible
+            processingOverlay.offsetHeight; // Trigger reflow
+
+            // Wait another frame to ensure loader renders
+            await new Promise(resolve => requestAnimationFrame(resolve));
+
+            // Now start the heavy processing
+            console.log('Starting inference...');
+            processImage(imageToProcess);
         }
     });
 
