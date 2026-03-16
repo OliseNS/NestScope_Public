@@ -60,9 +60,9 @@ class BirdDetector {
 
             console.log('Session options:', sessionOptions);
 
-            // Load detection model
+            // Load detection model (optimized from swift_UQ.pt)
             console.log('Loading detection model...');
-            this.detectionSession = await ort.InferenceSession.create('/models/swift.onnx', sessionOptions);
+            this.detectionSession = await ort.InferenceSession.create('/models/swift_UQ.onnx', sessionOptions);
             this.detectionInputName = this.detectionSession.inputNames[0];
             this.detectionOutputName = this.detectionSession.outputNames[0];
             console.log(`✓ Detection model loaded (input: ${this.detectionInputName}, output: ${this.detectionOutputName})`);

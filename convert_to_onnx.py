@@ -1,14 +1,14 @@
 """
-Convert PyTorch classifier model to ONNX format with INT8 quantization
+Convert swift_UQ.pt DETECTION model to ONNX INT8 format
 """
 import torch
 from pathlib import Path
 import onnx
 from onnxruntime.quantization import quantize_dynamic, QuantType
 
-def load_model(model_path):
-    """Load YOLO model using Ultralytics"""
-    print(f"Loading model from: {model_path}")
+def load_detection_model(model_path):
+    """Load YOLO detection model"""
+    print(f"Loading detection model from: {model_path}")
 
     try:
         # Load with weights_only=False since it's a trusted Ultralytics model
@@ -23,12 +23,14 @@ def load_model(model_path):
             if 'model' in checkpoint:
                 model = checkpoint['model']
                 print(f"Model type: {type(model)}")
+                print(f"Model name: {model.__class__.__name__}")
 
                 # Float model for ONNX export
                 if hasattr(model, 'float'):
                     model = model.float()
 
                 if hasattr(model, 'fuse'):
+                    print("Fusing model layers...")
                     model.fuse()
 
                 return model
@@ -50,17 +52,17 @@ def load_model(model_path):
         traceback.print_exc()
         return None
 
-def convert_to_onnx(model, output_path, input_size=(1, 3, 224, 224)):
-    """Convert PyTorch model to ONNX"""
+def convert_detection_to_onnx(model, output_path, input_size=(1, 3, 1024, 1024)):
+    """Convert YOLO detection model to ONNX"""
 
     try:
         # Set to evaluation mode
         model.eval()
 
-        # Create dummy input
+        # Create dummy input (detection models typically use 1024x1024)
         dummy_input = torch.randn(input_size)
 
-        print(f"\nExporting to ONNX: {output_path}")
+        print(f"\nExporting detection model to ONNX: {output_path}")
         print(f"Input shape: {input_size}")
 
         # Export to ONNX
@@ -133,25 +135,25 @@ def quantize_to_int8(input_path, output_path):
         return False
 
 if __name__ == "__main__":
-    # Paths
+    # Paths for DETECTION model
     model_path = Path(__file__).parent / "models" / "swift_UQ.pt"
-    temp_onnx = Path(__file__).parent / "models" / "classifier_swift_fp32.onnx"
-    output_path = Path(__file__).parent / "models" / "classifier_swift_int8.onnx"
+    temp_onnx = Path(__file__).parent / "models" / "swift_detection_fp32.onnx"
+    output_path = Path(__file__).parent / "models" / "swift_detection_int8.onnx"
 
-    print("=== PyTorch to ONNX Converter with INT8 Quantization ===\n")
+    print("=== YOLO Detection Model: PyTorch to ONNX INT8 ===\n")
 
     if not model_path.exists():
         print(f"Error: Model file not found: {model_path}")
         exit(1)
 
-    # Step 1: Load model
-    model = load_model(model_path)
+    # Step 1: Load detection model
+    model = load_detection_model(model_path)
     if model is None:
-        print("❌ Failed to load model")
+        print("❌ Failed to load detection model")
         exit(1)
 
     # Step 2: Convert to ONNX (FP32)
-    success = convert_to_onnx(model, temp_onnx)
+    success = convert_detection_to_onnx(model, temp_onnx, input_size=(1, 3, 1024, 1024))
     if not success:
         print("❌ Conversion to ONNX failed")
         exit(1)
@@ -166,4 +168,5 @@ if __name__ == "__main__":
     print(f"\nGenerated files:")
     print(f"  FP32: {temp_onnx}")
     print(f"  INT8: {output_path}")
-    print(f"\nUpdate your code to use: {output_path.name}")
+    print(f"\nThis is a DETECTION model, not a classifier.")
+    print(f"Update swift.onnx with: {output_path.name}")

@@ -788,10 +788,21 @@ async def ask_question_agentic_stream(request: QuestionRequest):
 
 @app.get("/models/swift.onnx")
 async def get_detection_model():
-    """Serve detection model for client-side inference"""
-    model_path = Path(__file__).parent / "models" / "swift.onnx"
+    """Serve detection model for client-side inference (redirects to optimized version)"""
+    model_path = Path(__file__).parent / "models" / "swift_UQ.onnx"
+    if not model_path.exists():
+        # Fallback to original model
+        model_path = Path(__file__).parent / "models" / "swift.onnx"
     if not model_path.exists():
         raise HTTPException(status_code=404, detail="Detection model not found")
+    return FileResponse(model_path, media_type="application/octet-stream")
+
+@app.get("/models/swift_UQ.onnx")
+async def get_detection_model_uq():
+    """Serve optimized detection model (converted from swift_UQ.pt)"""
+    model_path = Path(__file__).parent / "models" / "swift_UQ.onnx"
+    if not model_path.exists():
+        raise HTTPException(status_code=404, detail="Optimized detection model not found")
     return FileResponse(model_path, media_type="application/octet-stream")
 
 @app.get("/models/classifier_swift.onnx")
