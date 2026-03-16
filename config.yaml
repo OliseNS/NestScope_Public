@@ -3,7 +3,7 @@
 model:
   name: anthropic/claude-sonnet-4.6 # Research-grade accuracy with 1M token context
   temperature: 0.7
-  max_tokens: 4000  # Large enough for complete artifacts with full HTML/JS
+  max_tokens: 16000  # High limit for complete artifacts with extensive HTML/JS/CSS
   sql_temperature: 0.1
   sql_max_tokens: 3000  # Allow longer queries for multi-statement operations
 
