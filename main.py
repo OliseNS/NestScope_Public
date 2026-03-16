@@ -3,11 +3,12 @@ NestScope Public API - FastAPI Server
 Provides NestChat (Text-to-SQL) and NestVision (Bird Detection) endpoints
 """
 
-from fastapi import FastAPI, HTTPException, UploadFile, File, Request
+from fastapi import FastAPI, HTTPException, UploadFile, File, Request, Depends
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse, Response, HTMLResponse, FileResponse
+from fastapi.responses import StreamingResponse, Response, HTMLResponse, FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from starlette.middleware.sessions import SessionMiddleware
 from pydantic import BaseModel
 from typing import Optional, List, Dict, Any
 import sqlite3
@@ -65,6 +66,17 @@ app = FastAPI(
     version="1.0.0"
 )
 
+# Password protection - MUST be set in environment
+SITE_PASSWORD = os.getenv('PASSWORD')
+if not SITE_PASSWORD or SITE_PASSWORD.strip() == '':
+    raise ValueError("PASSWORD environment variable must be set for security")
+
+# Secret key for sessions
+SECRET_KEY = os.getenv('SECRET_KEY', os.urandom(24).hex())
+
+# Add session middleware (must be added BEFORE CORS)
+app.add_middleware(SessionMiddleware, secret_key=SECRET_KEY)
+
 # Add CORS middleware
 app.add_middleware(
     CORSMiddleware,
@@ -73,6 +85,13 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Authentication dependency
+def require_authentication(request: Request):
+    """Dependency to require password authentication for protected routes"""
+    if not request.session.get('authenticated'):
+        return None
+    return True
 
 # Mount static files and templates for webapp
 app.mount("/static", StaticFiles(directory="webapp/static"), name="static")
@@ -587,9 +606,38 @@ def get_example_images():
 # API ENDPOINTS
 # ============================================================================
 
+# Authentication endpoints
+@app.post("/api/auth")
+async def authenticate(request: Request):
+    """Verify password and set session"""
+    try:
+        data = await request.json()
+        password = data.get('password', '')
+
+        if password == SITE_PASSWORD:
+            request.session['authenticated'] = True
+            return JSONResponse({"success": True})
+        else:
+            return JSONResponse({"success": False, "error": "Incorrect password"}, status_code=401)
+    except Exception as e:
+        logger.error(f"Auth error: {e}")
+        return JSONResponse({"success": False, "error": str(e)}, status_code=500)
+
+
+@app.post("/api/logout")
+async def logout(request: Request):
+    """Clear authentication session"""
+    request.session.pop('authenticated', None)
+    return JSONResponse({"success": True})
+
+
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request):
     """Landing page with stats"""
+    # Check authentication
+    if not request.session.get('authenticated'):
+        return templates.TemplateResponse("password.html", {"request": request}, status_code=401)
+
     try:
         conn = chatbot.get_connection()
         cursor = conn.cursor()
@@ -635,6 +683,10 @@ async def index(request: Request):
 @app.get("/chat", response_class=HTMLResponse)
 async def chat_page(request: Request):
     """NestChat interface"""
+    # Check authentication
+    if not request.session.get('authenticated'):
+        return templates.TemplateResponse("password.html", {"request": request}, status_code=401)
+
     return templates.TemplateResponse("chat.html", {
         "request": request,
         "model_name": config['model']['name']
@@ -643,6 +695,10 @@ async def chat_page(request: Request):
 @app.get("/vision", response_class=HTMLResponse)
 async def vision_page(request: Request):
     """NestVision interface"""
+    # Check authentication
+    if not request.session.get('authenticated'):
+        return templates.TemplateResponse("password.html", {"request": request}, status_code=401)
+
     return templates.TemplateResponse("vision.html", {
         "request": request
     })
@@ -756,19 +812,23 @@ async def get_stats():
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.post("/ask/agentic/stream")
-async def ask_question_agentic_stream(request: QuestionRequest):
+async def ask_question_agentic_stream(question_request: QuestionRequest, request: Request):
     """
     Ask a question with agentic self-correction and streaming.
     Returns Server-Sent Events (SSE) with real-time progress.
     """
+    # Check authentication
+    if not request.session.get('authenticated'):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
     async def event_generator():
         try:
-            if request.model:
-                agentic_chatbot.model = request.model
+            if question_request.model:
+                agentic_chatbot.model = question_request.model
 
             async for event in agentic_chatbot.agentic_ask_stream(
-                request.question,
-                conversation_history=request.conversation_history
+                question_request.question,
+                conversation_history=question_request.conversation_history
             ):
                 yield f"data: {json.dumps(event)}\n\n"
                 await asyncio.sleep(0)
@@ -787,48 +847,66 @@ async def ask_question_agentic_stream(request: QuestionRequest):
     )
 
 @app.get("/models/swift.onnx")
-async def get_detection_model():
+async def get_detection_model(request: Request):
     """Serve detection model for client-side inference"""
+    if not request.session.get('authenticated'):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
     model_path = Path(__file__).parent / "models" / "swift.onnx"
     if not model_path.exists():
         raise HTTPException(status_code=404, detail="Detection model not found")
     return FileResponse(model_path, media_type="application/octet-stream")
 
 @app.get("/models/swift_UQ.onnx")
-async def get_detection_model_uq():
+async def get_detection_model_uq(request: Request):
     """Serve alternative detection model (converted from swift_UQ.pt - experimental)"""
+    if not request.session.get('authenticated'):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
     model_path = Path(__file__).parent / "models" / "swift_UQ.onnx"
     if not model_path.exists():
         raise HTTPException(status_code=404, detail="Alternative detection model not found")
     return FileResponse(model_path, media_type="application/octet-stream")
 
 @app.get("/models/classifier_swift.onnx")
-async def get_classifier_model():
+async def get_classifier_model(request: Request):
     """Serve classifier model for client-side inference"""
+    if not request.session.get('authenticated'):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
     model_path = Path(__file__).parent / "models" / "classifier_swift.onnx"
     if not model_path.exists():
         raise HTTPException(status_code=404, detail="Classifier model not found")
     return FileResponse(model_path, media_type="application/octet-stream")
 
 @app.get("/models/classifier_swift_int8.onnx")
-async def get_classifier_model_int8():
+async def get_classifier_model_int8(request: Request):
     """Serve INT8 quantized classifier model for client-side inference (experimental)"""
+    if not request.session.get('authenticated'):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
     model_path = Path(__file__).parent / "models" / "classifier_swift_int8.onnx"
     if not model_path.exists():
         raise HTTPException(status_code=404, detail="INT8 classifier model not found")
     return FileResponse(model_path, media_type="application/octet-stream")
 
 @app.get("/models/swift_cls_UQ.onnx")
-async def get_classifier_model_uq():
+async def get_classifier_model_uq(request: Request):
     """Serve UQ classifier model (64 species) for client-side inference"""
+    if not request.session.get('authenticated'):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
     model_path = Path(__file__).parent / "models" / "swift_cls_UQ.onnx"
     if not model_path.exists():
         raise HTTPException(status_code=404, detail="UQ classifier model not found")
     return FileResponse(model_path, media_type="application/octet-stream")
 
 @app.get("/cv/examples", response_model=ExampleImagesResponse)
-async def get_cv_examples():
+async def get_cv_examples(request: Request):
     """Get list of example images for computer vision"""
+    if not request.session.get('authenticated'):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
     try:
         examples = get_example_images()
         return {"examples": examples}
@@ -836,8 +914,11 @@ async def get_cv_examples():
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.get("/cv/example/{filename}")
-async def get_example_image(filename: str):
+async def get_example_image(filename: str, request: Request):
     """Get an example image by filename"""
+    if not request.session.get('authenticated'):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
     try:
         images_dir = Path(__file__).parent / "cv_tools" / "images"
         image_path = images_dir / filename
