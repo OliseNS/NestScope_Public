@@ -868,6 +868,17 @@ async def get_detection_model_uq(request: Request):
         raise HTTPException(status_code=404, detail="Alternative detection model not found")
     return FileResponse(model_path, media_type="application/octet-stream")
 
+@app.get("/models/swift_UQ_fp16.onnx")
+async def get_detection_model_uq_fp16(request: Request):
+    """Serve FP16 detection model for faster inference (~2x speedup)"""
+    if not request.session.get('authenticated'):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
+    model_path = Path(__file__).parent / "models" / "swift_UQ_fp16.onnx"
+    if not model_path.exists():
+        raise HTTPException(status_code=404, detail="FP16 detection model not found")
+    return FileResponse(model_path, media_type="application/octet-stream")
+
 @app.get("/models/classifier_swift.onnx")
 async def get_classifier_model(request: Request):
     """Serve classifier model for client-side inference"""
@@ -899,6 +910,17 @@ async def get_classifier_model_uq(request: Request):
     model_path = Path(__file__).parent / "models" / "swift_cls_UQ.onnx"
     if not model_path.exists():
         raise HTTPException(status_code=404, detail="UQ classifier model not found")
+    return FileResponse(model_path, media_type="application/octet-stream")
+
+@app.get("/models/swift_cls_UQ_fp16.onnx")
+async def get_classifier_model_uq_fp16(request: Request):
+    """Serve FP16 classifier model for faster inference (~2x speedup)"""
+    if not request.session.get('authenticated'):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
+    model_path = Path(__file__).parent / "models" / "swift_cls_UQ_fp16.onnx"
+    if not model_path.exists():
+        raise HTTPException(status_code=404, detail="FP16 classifier model not found")
     return FileResponse(model_path, media_type="application/octet-stream")
 
 @app.get("/cv/examples", response_model=ExampleImagesResponse)
