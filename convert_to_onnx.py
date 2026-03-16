@@ -1,118 +1,59 @@
 """
-Convert PyTorch classifier model to ONNX format
+Convert PyTorch classifier model to ONNX format with INT8 quantization
 """
 import torch
-import torch.nn as nn
 from pathlib import Path
+import onnx
+from onnxruntime.quantization import quantize_dynamic, QuantType
 
-# Define the model architecture (ResNet-like classifier)
-class BirdClassifier(nn.Module):
-    def __init__(self, num_classes=7):
-        super(BirdClassifier, self).__init__()
-        # This is a placeholder - we'll load the actual architecture from the .pt file
-        self.features = nn.Sequential(
-            nn.Conv2d(3, 64, kernel_size=7, stride=2, padding=3),
-            nn.ReLU(inplace=True),
-            nn.MaxPool2d(kernel_size=3, stride=2, padding=1),
-        )
-        self.avgpool = nn.AdaptiveAvgPool2d((1, 1))
-        self.fc = nn.Linear(64, num_classes)
-
-    def forward(self, x):
-        x = self.features(x)
-        x = self.avgpool(x)
-        x = torch.flatten(x, 1)
-        x = self.fc(x)
-        return x
-
-def load_and_inspect_model(model_path):
-    """Load PyTorch model and inspect its structure"""
+def load_model(model_path):
+    """Load YOLO model using Ultralytics"""
     print(f"Loading model from: {model_path}")
 
-    # Try loading the state dict
     try:
-        checkpoint = torch.load(model_path, map_location='cpu')
+        # Load with weights_only=False since it's a trusted Ultralytics model
+        checkpoint = torch.load(model_path, map_location='cpu', weights_only=False)
 
-        # Inspect checkpoint structure
-        print("\n=== Checkpoint Structure ===")
+        print("\n=== Model Structure ===")
+
         if isinstance(checkpoint, dict):
-            print(f"Keys in checkpoint: {checkpoint.keys()}")
-            if 'model_state_dict' in checkpoint:
-                state_dict = checkpoint['model_state_dict']
-                print("\nModel State Dict Keys:")
-            elif 'state_dict' in checkpoint:
-                state_dict = checkpoint['state_dict']
-                print("\nState Dict Keys:")
+            print(f"Checkpoint keys: {checkpoint.keys()}")
+
+            # Check if it's an Ultralytics model
+            if 'model' in checkpoint:
+                model = checkpoint['model']
+                print(f"Model type: {type(model)}")
+
+                # Float model for ONNX export
+                if hasattr(model, 'float'):
+                    model = model.float()
+
+                if hasattr(model, 'fuse'):
+                    model.fuse()
+
+                return model
             else:
-                # Assume the checkpoint itself is the state dict
-                state_dict = checkpoint
-                print("\nDirect State Dict Keys:")
+                print("This appears to be a state dict, not a full model")
+                return None
         else:
-            # It's a model object
-            print("Checkpoint is a model object")
-            state_dict = checkpoint.state_dict() if hasattr(checkpoint, 'state_dict') else None
-
-        if state_dict:
-            for key, value in list(state_dict.items())[:10]:  # Show first 10
-                print(f"  {key}: {value.shape if hasattr(value, 'shape') else type(value)}")
-
-            # Count total parameters
-            total_params = sum(p.numel() for p in state_dict.values() if hasattr(p, 'numel'))
-            print(f"\nTotal parameters: {total_params:,}")
-
-            # Try to infer number of classes from final layer
-            fc_keys = [k for k in state_dict.keys() if 'fc' in k.lower() or 'classifier' in k.lower()]
-            if fc_keys:
-                final_key = fc_keys[-1]
-                final_weight = state_dict[final_key]
-                if hasattr(final_weight, 'shape'):
-                    num_classes = final_weight.shape[0]
-                    print(f"\nInferred number of classes from '{final_key}': {num_classes}")
-                    return checkpoint, state_dict, num_classes
-
-        return checkpoint, state_dict, None
+            # Already a model object
+            print(f"Model type: {type(checkpoint)}")
+            if hasattr(checkpoint, 'float'):
+                checkpoint = checkpoint.float()
+            if hasattr(checkpoint, 'fuse'):
+                checkpoint.fuse()
+            return checkpoint
 
     except Exception as e:
         print(f"Error loading model: {e}")
         import traceback
         traceback.print_exc()
-        return None, None, None
+        return None
 
-def convert_to_onnx(model_path, output_path, input_size=(1, 3, 224, 224)):
+def convert_to_onnx(model, output_path, input_size=(1, 3, 224, 224)):
     """Convert PyTorch model to ONNX"""
 
-    # Load and inspect the model
-    checkpoint, state_dict, num_classes = load_and_inspect_model(model_path)
-
-    if checkpoint is None:
-        print("Failed to load model")
-        return False
-
-    # Try to load the model
     try:
-        # If checkpoint is already a model
-        if isinstance(checkpoint, nn.Module):
-            model = checkpoint
-        else:
-            # Try to create model from state dict
-            # You may need to adjust this based on the actual model architecture
-            if num_classes:
-                print(f"\nCreating model with {num_classes} classes...")
-                model = BirdClassifier(num_classes=num_classes)
-
-                # Try to load state dict
-                if state_dict:
-                    try:
-                        model.load_state_dict(state_dict)
-                        print("✓ Successfully loaded state dict")
-                    except RuntimeError as e:
-                        print(f"Warning: Could not load state dict directly: {e}")
-                        print("The model architecture might not match. Trying partial load...")
-                        model.load_state_dict(state_dict, strict=False)
-            else:
-                print("Could not determine model architecture")
-                return False
-
         # Set to evaluation mode
         model.eval()
 
@@ -128,12 +69,12 @@ def convert_to_onnx(model_path, output_path, input_size=(1, 3, 224, 224)):
             dummy_input,
             output_path,
             export_params=True,
-            opset_version=12,
+            opset_version=13,
             do_constant_folding=True,
-            input_names=['input'],
+            input_names=['images'],
             output_names=['output'],
             dynamic_axes={
-                'input': {0: 'batch_size'},
+                'images': {0: 'batch_size'},
                 'output': {0: 'batch_size'}
             }
         )
@@ -141,19 +82,14 @@ def convert_to_onnx(model_path, output_path, input_size=(1, 3, 224, 224)):
         print(f"✓ Successfully exported to {output_path}")
 
         # Verify ONNX model
-        try:
-            import onnx
-            onnx_model = onnx.load(output_path)
-            onnx.checker.check_model(onnx_model)
-            print("✓ ONNX model is valid")
+        onnx_model = onnx.load(output_path)
+        onnx.checker.check_model(onnx_model)
+        print("✓ ONNX model is valid")
 
-            # Print input/output info
-            print("\nONNX Model Info:")
-            print(f"  Inputs: {[i.name for i in onnx_model.graph.input]}")
-            print(f"  Outputs: {[o.name for o in onnx_model.graph.output]}")
-
-        except ImportError:
-            print("Warning: onnx package not installed, skipping verification")
+        # Print input/output info
+        print("\nONNX Model Info:")
+        print(f"  Inputs: {[i.name for i in onnx_model.graph.input]}")
+        print(f"  Outputs: {[o.name for o in onnx_model.graph.output]}")
 
         return True
 
@@ -163,25 +99,71 @@ def convert_to_onnx(model_path, output_path, input_size=(1, 3, 224, 224)):
         traceback.print_exc()
         return False
 
+def quantize_to_int8(input_path, output_path):
+    """Apply INT8 dynamic quantization to ONNX model"""
+    print(f"\n=== INT8 Quantization ===")
+    print(f"Input: {input_path}")
+    print(f"Output: {output_path}")
+
+    try:
+        # Apply dynamic quantization (weights only)
+        quantize_dynamic(
+            model_input=str(input_path),
+            model_output=str(output_path),
+            weight_type=QuantType.QInt8
+        )
+
+        # Compare file sizes
+        import os
+        original_size = os.path.getsize(input_path) / (1024 * 1024)
+        quantized_size = os.path.getsize(output_path) / (1024 * 1024)
+        compression = (1 - quantized_size / original_size) * 100
+
+        print(f"✓ Quantization complete!")
+        print(f"  Original size: {original_size:.2f} MB")
+        print(f"  Quantized size: {quantized_size:.2f} MB")
+        print(f"  Compression: {compression:.1f}%")
+
+        return True
+
+    except Exception as e:
+        print(f"Error during quantization: {e}")
+        import traceback
+        traceback.print_exc()
+        return False
+
 if __name__ == "__main__":
     # Paths
     model_path = Path(__file__).parent / "models" / "swift_UQ.pt"
-    output_path = Path(__file__).parent / "models" / "classifier_swift_new.onnx"
+    temp_onnx = Path(__file__).parent / "models" / "classifier_swift_fp32.onnx"
+    output_path = Path(__file__).parent / "models" / "classifier_swift_int8.onnx"
 
-    print("=== PyTorch to ONNX Converter ===\n")
+    print("=== PyTorch to ONNX Converter with INT8 Quantization ===\n")
 
     if not model_path.exists():
         print(f"Error: Model file not found: {model_path}")
         exit(1)
 
-    # Convert
-    success = convert_to_onnx(model_path, output_path)
+    # Step 1: Load model
+    model = load_model(model_path)
+    if model is None:
+        print("❌ Failed to load model")
+        exit(1)
 
-    if success:
-        print("\n✓ Conversion complete!")
-        print(f"\nTo use the new model, replace:")
-        print(f"  {model_path.parent / 'classifier_swift.onnx'}")
-        print(f"with:")
-        print(f"  {output_path}")
-    else:
-        print("\n❌ Conversion failed")
+    # Step 2: Convert to ONNX (FP32)
+    success = convert_to_onnx(model, temp_onnx)
+    if not success:
+        print("❌ Conversion to ONNX failed")
+        exit(1)
+
+    # Step 3: Quantize to INT8
+    success = quantize_to_int8(temp_onnx, output_path)
+    if not success:
+        print("❌ Quantization failed")
+        exit(1)
+
+    print("\n✓ All steps complete!")
+    print(f"\nGenerated files:")
+    print(f"  FP32: {temp_onnx}")
+    print(f"  INT8: {output_path}")
+    print(f"\nUpdate your code to use: {output_path.name}")
