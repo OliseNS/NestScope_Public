@@ -1079,7 +1079,8 @@ class NestChat {
         }
 
         // Create a unique signature for this dataset to prevent duplicates
-        const dataSignature = JSON.stringify(data.slice(0, 3).map(row => `${getLat(row)},${getLon(row)}`));
+        // Use simple hash format instead of JSON to avoid CSS selector issues
+        const dataSignature = data.slice(0, 3).map(row => `${getLat(row)},${getLon(row)}`).join('|');
 
         // Check for existing map that's fully initialized (has data-initialized attribute)
         const existingMap = messageDiv.querySelector(`.map-container[data-signature="${dataSignature}"][data-initialized="true"]`);
