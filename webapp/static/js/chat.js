@@ -349,7 +349,39 @@ class NestChat {
                                     } else if (event.type === 'sql_query' || event.type === 'sql_generated') {
                                         sqlQuery = event.content;
                                     } else if (event.type === 'results') {
-                                        results = event.content;
+                                        results = event.data;  // Backend sends results in 'data' field, not 'content'
+                                        console.log('📊 Results event received:', results ? results.length : 0, 'rows');
+                                        console.log('📊 First row sample:', results && results[0] ? results[0] : 'No data');
+
+                                        // Immediately render table and map when results arrive
+                                        // This ensures they show even if answer_end doesn't trigger properly
+                                        if (results && Array.isArray(results) && results.length > 0) {
+                                            console.log('✅ Rendering table and map immediately...');
+
+                                            // Only render if not already rendered (check by looking for existing containers)
+                                            const existingTable = messageDiv.querySelector('.data-table-container');
+                                            const existingMap = messageDiv.querySelector('.map-container');
+
+                                            if (!existingTable) {
+                                                console.log('📋 Rendering data table...');
+                                                this.renderDataTable(messageDiv, results);
+                                            } else {
+                                                console.log('⚠️ Table already exists, skipping');
+                                            }
+
+                                            if (!existingMap) {
+                                                console.log('🗺️ Rendering map...');
+                                                this.renderMap(messageDiv, results);
+                                            } else {
+                                                console.log('⚠️ Map already exists, skipping');
+                                            }
+                                        } else {
+                                            console.warn('❌ Results not valid for rendering:', {
+                                                hasResults: !!results,
+                                                isArray: Array.isArray(results),
+                                                length: results ? results.length : 0
+                                            });
+                                        }
                                     } else if (event.type === 'thinking_step' || event.type === 'question_analysis' || event.type === 'validation_result') {
                                         // Collect all thinking/reasoning steps
                                         if (event.content) {
@@ -793,7 +825,7 @@ class NestChat {
         } else {
             // Enter fullscreen
             container.classList.add('fullscreen');
-            iframe.style.height = 'calc(100vh - 120px)';
+            iframe.style.height = '100vh';
 
             // Update button icon to close
             const btn = container.querySelector('.artifact-fullscreen-btn');
@@ -946,12 +978,26 @@ class NestChat {
     renderMap(messageDiv, data) {
         if (!data || data.length === 0) return;
 
-        // Check for latitude/longitude columns
-        const hasCoords = data.some(row =>
-            (row.Latitude || row.latitude) && (row.Longitude || row.longitude)
-        );
+        // Helper function to get latitude from row (supports multiple column name variations)
+        const getLat = (row) => {
+            return row.Latitude || row.latitude || row.Lat || row.lat || row.LAT;
+        };
 
-        if (!hasCoords) return;
+        // Helper function to get longitude from row (supports multiple column name variations)
+        const getLon = (row) => {
+            return row.Longitude || row.longitude || row.Lon || row.lon || row.LON ||
+                   row.Lng || row.lng || row.LNG;
+        };
+
+        // Check for latitude/longitude columns
+        const hasCoords = data.some(row => getLat(row) && getLon(row));
+
+        if (!hasCoords) {
+            console.log('No coordinate data found in results - map not rendered');
+            return;
+        }
+
+        console.log('Rendering map with', data.length, 'data points');
 
         // Create map container
         const mapContainer = document.createElement('div');
@@ -976,18 +1022,23 @@ class NestChat {
         // Render map
         setTimeout(() => {
             const validCoords = data.filter(row => {
-                const lat = parseFloat(row.Latitude || row.latitude);
-                const lon = parseFloat(row.Longitude || row.longitude);
+                const lat = parseFloat(getLat(row));
+                const lon = parseFloat(getLon(row));
                 return !isNaN(lat) && !isNaN(lon);
             });
 
-            if (validCoords.length === 0) return;
+            if (validCoords.length === 0) {
+                console.warn('No valid coordinates found in data');
+                // Remove the empty map container
+                mapContainer.remove();
+                return;
+            }
 
             // Calculate center
             const avgLat = validCoords.reduce((sum, row) =>
-                sum + parseFloat(row.Latitude || row.latitude), 0) / validCoords.length;
+                sum + parseFloat(getLat(row)), 0) / validCoords.length;
             const avgLon = validCoords.reduce((sum, row) =>
-                sum + parseFloat(row.Longitude || row.longitude), 0) / validCoords.length;
+                sum + parseFloat(getLon(row)), 0) / validCoords.length;
 
             // Initialize map
             const map = L.map(mapId).setView([avgLat, avgLon], 7);
@@ -998,16 +1049,17 @@ class NestChat {
 
             // Add markers with rich popups
             validCoords.forEach(row => {
-                const lat = parseFloat(row.Latitude || row.latitude);
-                const lon = parseFloat(row.Longitude || row.longitude);
+                const lat = parseFloat(getLat(row));
+                const lon = parseFloat(getLon(row));
 
                 // Build popup HTML with ALL data from the row
                 let popupHTML = '<div style="min-width: 200px; max-width: 300px;">';
 
-                // Get all columns except Lat/Lon
-                const columns = Object.keys(row).filter(col =>
-                    !['Latitude', 'latitude', 'Longitude', 'longitude'].includes(col)
-                );
+                // Get all columns except Lat/Lon (filter out all variations)
+                const latLonFields = ['Latitude', 'latitude', 'Lat', 'lat', 'LAT',
+                                      'Longitude', 'longitude', 'Lon', 'lon', 'LON',
+                                      'Lng', 'lng', 'LNG'];
+                const columns = Object.keys(row).filter(col => !latLonFields.includes(col));
 
                 // Add each field to popup
                 columns.forEach(col => {
