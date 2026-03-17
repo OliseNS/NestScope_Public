@@ -858,11 +858,13 @@
 /* Fullscreen mode */
 .artifact-container.fullscreen {
     position: fixed;
-    top: 60px;
+    top: 0;
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 1000;
+    width: 100vw;
+    height: 100vh;
+    z-index: 9999;
     margin: 0;
     border-radius: 0;
     max-width: 100%;
@@ -870,10 +872,11 @@
 }
 
 .artifact-container.fullscreen .artifact-iframe {
-    height: calc(100vh - 120px) !important;
+    height: 100vh !important;
 }
 
 .artifact-container.fullscreen .artifact-header {
+    display: flex !important;
     position: sticky;
     top: 0;
     z-index: 1;
@@ -946,6 +949,9 @@
 
 .chat-input::placeholder {
     color: var(--text-tertiary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .send-btn {
