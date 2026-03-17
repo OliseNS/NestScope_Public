@@ -677,10 +677,13 @@
         display: none;
         position: relative;
         z-index: 1;
+        opacity: 0;
+        transition: opacity 0.4s ease-out;
     }
 
     .results-section.active {
         display: block;
+        opacity: 1;
     }
 
     .results-header {
@@ -1731,6 +1734,10 @@
         console.log('=== Starting processImage ===');
 
         const processingOverlay = document.getElementById('processing-overlay');
+        const resultsSection = document.getElementById('results-section');
+
+        // Hide results if they were visible from a previous run
+        resultsSection.classList.remove('active');
 
         // Check for pre-run data on the image object itself
         if (img && img.prerun) {

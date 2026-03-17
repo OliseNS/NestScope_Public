@@ -385,6 +385,8 @@ class NestChat {
                                         if (results && results.length > 0) {
                                             this.renderMap(messageDiv, results);
                                         }
+
+                                        this.scrollToBottom();
                                     } else if (event.type === 'done') {
                                         // Stop timer when completely done
                                         if (messageDiv.stopTimer) {
@@ -420,6 +422,7 @@ class NestChat {
             case 'question_analysis':
             case 'validation_result':
                 // These are handled in the reasoning section
+                this.scrollToBottom();
                 break;
 
             case 'sql_generated':
@@ -670,6 +673,20 @@ class NestChat {
 
         // Auto-adjust iframe height after load
         iframe.addEventListener('load', () => {
+            // 1. Automatic one-time reload for stability (ensures Chart.js/Canvas renders correctly)
+            if (!iframe.dataset.autoReloaded) {
+                setTimeout(() => {
+                    iframe.dataset.autoReloaded = "true";
+                    console.log("Auto-reloading artifact for stability...");
+                    if (iframe.src) {
+                        iframe.src = iframe.src; 
+                    } else if (iframe.srcdoc) {
+                        iframe.srcdoc = iframe.srcdoc;
+                    }
+                }, 100); // Very quick reload
+                return;
+            }
+
             // Wait for scripts (like Chart.js) to fully execute and render
             setTimeout(() => {
                 // Remove loading state
