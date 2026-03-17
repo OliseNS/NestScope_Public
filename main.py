@@ -679,22 +679,22 @@ async def index(request: Request):
         cursor = conn.cursor()
 
         # Get stats
-        cursor.execute("SELECT COUNT(*) FROM observations")
-        total_obs = cursor.fetchone()[0]
+        cursor.execute('SELECT SUM("# Adults") FROM "tblColonyTotals2010-2021_MayJuneCombined"')
+        total_obs = cursor.fetchone()[0] or 0
 
-        cursor.execute("SELECT MIN(year), MAX(year) FROM observations")
+        cursor.execute('SELECT MIN(Year), MAX(Year) FROM "tblColonyTotals2010-2021_MayJuneCombined"')
         min_year, max_year = cursor.fetchone()
 
-        cursor.execute("SELECT COUNT(DISTINCT colony_name) FROM observations WHERE colony_name != ''")
+        cursor.execute('SELECT COUNT(DISTINCT ColonyName) FROM "tblColonyTotals2010-2021_MayJuneCombined" WHERE ColonyName != ""')
         total_colonies = cursor.fetchone()[0]
 
-        cursor.execute("SELECT COUNT(DISTINCT species_code) FROM observations WHERE species_code != ''")
+        cursor.execute('SELECT COUNT(DISTINCT SpeciesCode) FROM "tblColonyTotals2010-2021_MayJuneCombined" WHERE SpeciesCode != ""')
         total_species = cursor.fetchone()[0]
 
         conn.close()
 
         stats = {
-            "total_observations": total_obs,
+            "total_observations": int(total_obs),
             "min_year": min_year,
             "max_year": max_year,
             "total_colonies": total_colonies,
