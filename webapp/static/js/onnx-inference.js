@@ -15,14 +15,8 @@ class BirdDetector {
         this.isLoading = false;
         this.isReady = false;
 
-        // Species names from SwiftID (classifier_swift.onnx)
-        this.speciesNames = {
-            0: 'AMOY', 1: 'AWPE', 2: 'BCNH', 3: 'BLSK', 4: 'BRPE',
-            5: 'CAEG', 6: 'CATE', 7: 'DCCO', 8: 'FOTE', 9: 'GBHE',
-            10: 'GBTE', 11: 'GREG', 12: 'GRFL', 13: 'LAGU', 14: 'LETE',
-            15: 'NECO', 16: 'REEG', 17: 'ROSP', 18: 'ROYT', 19: 'SATE',
-            20: 'SNEG', 21: 'SOTE', 22: 'TRHE', 23: 'WFIB', 24: 'WHIB'
-        };
+        // Species names will be automatically detected from model metadata
+        this.speciesNames = {};
 
         // Bright colors for bounding boxes (highly visible)
         this.boxColor = [0, 255, 0];  // Bright green
@@ -30,7 +24,7 @@ class BirdDetector {
 
     /**
      * Load Swift and SwiftID models from server
-     * @param {string} executionProvider - 'webgl' or 'wasm'
+     * @param {string} executionProvider - 'webgl', 'wasm', or 'webgpu'
      */
     async loadModels(executionProvider = 'webgl') {
         if (this.isLoading || this.isReady) return;
@@ -44,28 +38,60 @@ class BirdDetector {
                 throw new Error('ONNX Runtime Web not loaded. Include: <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/ort.min.js"></script>');
             }
 
+            // Fetch server configuration for model paths
+            console.log('Fetching model configuration from server...');
+            const configResponse = await fetch('/config');
+            if (!configResponse.ok) throw new Error('Failed to fetch server configuration');
+            const config = await configResponse.json();
+
+            const detectionModelPath = config.cv.model.startsWith('/') ? config.cv.model : `/${config.cv.model}`;
+            const classificationModelPath = config.cv.classifier.startsWith('/') ? config.cv.classifier : `/${config.cv.classifier}`;
+
             // Configure execution provider
             const sessionOptions = {
-                executionProviders: executionProvider === 'webgl' ? ['webgl', 'wasm'] : ['wasm']
+                executionProviders: executionProvider === 'webgpu' ? ['webgpu', 'wasm'] :
+                                   executionProvider === 'webgl' ? ['webgl', 'wasm'] : ['wasm']
             };
 
             console.log('Session options:', sessionOptions);
 
-            // Load Swift detection model (INT8 quantized for ~4x faster inference)
-            const detectionModelPath = '/models/swift_UQ_int8.onnx';
-            console.log(`Loading Swift detection model (INT8 quantized) from: ${detectionModelPath}`);
+            // Load Swift detection model
+            console.log(`Loading Swift detection model from: ${detectionModelPath}`);
             this.detectionSession = await ort.InferenceSession.create(detectionModelPath, sessionOptions);
             this.detectionInputName = this.detectionSession.inputNames[0];
             this.detectionOutputName = this.detectionSession.outputNames[0];
             console.log(`✓ Swift detection model loaded (input: ${this.detectionInputName}, output: ${this.detectionOutputName})`);
 
             // Load SwiftID classification model
-            const classificationModelPath = '/models/classifier_swift.onnx';
             console.log(`Loading SwiftID classification model from: ${classificationModelPath}`);
             this.classificationSession = await ort.InferenceSession.create(classificationModelPath, sessionOptions);
             this.classificationInputName = this.classificationSession.inputNames[0];
             this.classificationOutputName = this.classificationSession.outputNames[0];
             console.log(`✓ SwiftID classification model loaded (input: ${this.classificationInputName}, output: ${this.classificationOutputName})`);
+
+            // Primary source: Server configuration
+            if (config.cv && config.cv.species_names && Object.keys(config.cv.species_names).length > 0) {
+                this.speciesNames = config.cv.species_names;
+                console.log(`✓ Using ${Object.keys(this.speciesNames).length} species names from server configuration`);
+            } else {
+                // Secondary source: Model metadata
+                console.log('Species names not found in config, attempting metadata extraction...');
+                const classificationNames = this.extractSpeciesNames(this.classificationSession);
+                
+                if (Object.keys(classificationNames).length > 0) {
+                    this.speciesNames = classificationNames;
+                    console.log('✓ Using species names extracted from classification model');
+                } else {
+                    console.log('No species names found in classification model, trying detection model...');
+                    this.speciesNames = this.extractSpeciesNames(this.detectionSession);
+                    
+                    // Final fallback if still empty
+                    if (Object.keys(this.speciesNames).length === 0) {
+                        console.log('No species names found in any source, using default');
+                        this.speciesNames = { 0: 'Bird' };
+                    }
+                }
+            }
 
             this.isReady = true;
             this.isLoading = false;
@@ -77,6 +103,119 @@ class BirdDetector {
             this.isLoading = false;
             throw error;
         }
+    }
+
+    /**
+     * Extract species names from ONNX model metadata
+     * Ultralytics exports models with a 'names' key in custom metadata
+     */
+    extractSpeciesNames(session) {
+        const speciesNames = {};
+        const codeMap = {
+            'AMOY': 'American Oystercatcher',
+            'AWPE': 'American White Pelican',
+            'BCNH': 'Black-crowned Night Heron',
+            'BLSK': 'Black Skimmer',
+            'BRPE': 'Brown Pelican',
+            'CAEG': 'Cattle Egret',
+            'CATE': 'Caspian Tern',
+            'DCCO': 'Double-crested Cormorant',
+            'FOTE': "Forster's Tern",
+            'GBHE': 'Great Blue Heron',
+            'GBTE': 'Gull-billed Tern',
+            'GREG': 'Great Egret',
+            'GRFL': 'Great/Snowy Egret',
+            'LAGU': 'Laughing Gull',
+            'LETE': 'Least Tern',
+            'NECO': 'Neotropic Cormorant',
+            'REEG': 'Reddish Egret',
+            'ROSP': 'Roseate Spoonbill',
+            'ROYT': 'Royal Tern',
+            'SATE': 'Sandwich Tern',
+            'SNEG': 'Snowy Egret',
+            'SOTE': 'Sooty Tern',
+            'TRHE': 'Tricolored Heron',
+            'WFIB': 'White-faced Ibis',
+            'WHIB': 'White Ibis'
+        };
+
+        // Hardcoded fallback for SwiftID classifier (classifier_swift.onnx)
+        const swiftIdFallback = {
+            0: 'AMOY', 1: 'AWPE', 2: 'BCNH', 3: 'BLSK', 4: 'BRPE', 
+            5: 'CAEG', 6: 'CATE', 7: 'DCCO', 8: 'FOTE', 9: 'GBHE', 
+            10: 'GBTE', 11: 'GREG', 12: 'GRFL', 13: 'LAGU', 14: 'LETE', 
+            15: 'NECO', 16: 'REEG', 17: 'ROSP', 18: 'ROYT', 19: 'SATE', 
+            20: 'SNEG', 21: 'SOTE', 22: 'TRHE', 23: 'WFIB', 24: 'WHIB'
+        };
+
+        try {
+            if (!session) return speciesNames;
+
+            // Try modelMetadata (standard ORT)
+            let metadata = session.modelMetadata ? session.modelMetadata.customMetadataMap : null;
+            
+            // Fallback for some ORT versions where metadata is in handler
+            if (!metadata && session.handler && session.handler.metadata) {
+                metadata = session.handler.metadata;
+            }
+
+            if (metadata && metadata.names) {
+                let namesStr = metadata.names;
+                console.log('Raw metadata names found:', namesStr.substring(0, 100) + '...');
+
+                // Clean up the string - find the content between first { and last }
+                const startIdx = namesStr.indexOf('{');
+                const endIdx = namesStr.lastIndexOf('}');
+                if (startIdx !== -1 && endIdx !== -1) {
+                    namesStr = namesStr.substring(startIdx, endIdx + 1);
+                }
+
+                // Fix Python-style dictionary format to valid JSON
+                namesStr = namesStr.replace(/'/g, '"'); // Single to double quotes
+                namesStr = namesStr.replace(/(\d+):/g, '"$1":'); // Quote numeric keys
+
+                try {
+                    const parsed = JSON.parse(namesStr);
+                    for (const [key, value] of Object.entries(parsed)) {
+                        // Map 4-letter codes to full names if available
+                        speciesNames[key] = codeMap[value] || value;
+                    }
+                    if (Object.keys(speciesNames).length > 0) {
+                        console.log(`✓ Automatically detected ${Object.keys(speciesNames).length} species from model metadata`);
+                        return speciesNames;
+                    }
+                } catch (e) {
+                    console.warn('JSON parse failed for metadata, trying regex...', e);
+                    // Fallback: try to match key-value pairs manually if JSON.parse fails
+                    // Match both "0": "AMOY" and 0: "AMOY" formats
+                    const matches = namesStr.matchAll(/"?(\d+)"?:\s*["']([^"']+)["']/g);
+                    let count = 0;
+                    for (const match of matches) {
+                        const code = match[2];
+                        speciesNames[match[1]] = codeMap[code] || code;
+                        count++;
+                    }
+                    if (count > 0) {
+                        console.log(`✓ Automatically detected ${count} species using regex fallback`);
+                        return speciesNames;
+                    }
+                }
+            }
+
+            // If this is the classification model and we still have no names, use hardcoded fallback
+            // We identify classification model by its input/output names (usually 'images'/'output0' or similar)
+            // but the safest check is the number of outputs if it matches known SwiftID
+            if (session.outputNames && session.outputNames.length === 1) {
+                console.log('Using hardcoded fallback species names for classification model');
+                for (const [key, value] of Object.entries(swiftIdFallback)) {
+                    speciesNames[key] = codeMap[value] || value;
+                }
+            }
+
+        } catch (error) {
+            console.error('Error extracting species names:', error);
+        }
+        return speciesNames;
     }
 
     /**
