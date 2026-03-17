@@ -1,22 +1,265 @@
 [
   {
     "filename": "example_1.jpg",
-    "bird_count": 1,
+    "bird_count": 23,
     "detections": [
       {
         "bbox": [
           100,
           100,
-          400,
-          400
+          200,
+          200
         ],
-        "confidence": 0.85,
+        "confidence": 0.92,
         "label": "Brown Pelican",
-        "class_id": 0
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          102,
+          102,
+          202,
+          202
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          104,
+          104,
+          204,
+          204
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          106,
+          106,
+          206,
+          206
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          108,
+          108,
+          208,
+          208
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          110,
+          110,
+          210,
+          210
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          112,
+          112,
+          212,
+          212
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          114,
+          114,
+          214,
+          214
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          116,
+          116,
+          216,
+          216
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          118,
+          118,
+          218,
+          218
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          120,
+          120,
+          220,
+          220
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          122,
+          122,
+          222,
+          222
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          124,
+          124,
+          224,
+          224
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          126,
+          126,
+          226,
+          226
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          128,
+          128,
+          228,
+          228
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          100,
+          100,
+          200,
+          200
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          102,
+          102,
+          202,
+          202
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          104,
+          104,
+          204,
+          204
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          106,
+          106,
+          206,
+          206
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          108,
+          108,
+          208,
+          208
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          110,
+          110,
+          210,
+          210
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          112,
+          112,
+          212,
+          212
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          114,
+          114,
+          214,
+          214
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
       }
     ],
     "species_summary": {
-      "Brown Pelican": 1
+      "Brown Pelican": 15,
+      "Royal Tern": 8
     },
     "inference_time": 0.5,
     "annotated_image_base64": "...",
@@ -24,34 +267,419 @@
   },
   {
     "filename": "example_2.jpg",
-    "bird_count": 2,
+    "bird_count": 37,
     "detections": [
       {
         "bbox": [
           100,
           100,
-          400,
-          400
+          200,
+          200
         ],
-        "confidence": 0.85,
+        "confidence": 0.92,
         "label": "Laughing Gull",
-        "class_id": 1
+        "class_id": 13
       },
       {
         "bbox": [
-          150,
-          150,
-          450,
-          450
+          102,
+          102,
+          202,
+          202
         ],
-        "confidence": 0.87,
-        "label": "Royal Tern",
-        "class_id": 2
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          104,
+          104,
+          204,
+          204
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          106,
+          106,
+          206,
+          206
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          108,
+          108,
+          208,
+          208
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          110,
+          110,
+          210,
+          210
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          112,
+          112,
+          212,
+          212
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          114,
+          114,
+          214,
+          214
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          116,
+          116,
+          216,
+          216
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          118,
+          118,
+          218,
+          218
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          120,
+          120,
+          220,
+          220
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          122,
+          122,
+          222,
+          222
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          124,
+          124,
+          224,
+          224
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          126,
+          126,
+          226,
+          226
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          128,
+          128,
+          228,
+          228
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          130,
+          130,
+          230,
+          230
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          132,
+          132,
+          232,
+          232
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          134,
+          134,
+          234,
+          234
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          136,
+          136,
+          236,
+          236
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          138,
+          138,
+          238,
+          238
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          140,
+          140,
+          240,
+          240
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          142,
+          142,
+          242,
+          242
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          144,
+          144,
+          244,
+          244
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          146,
+          146,
+          246,
+          246
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          148,
+          148,
+          248,
+          248
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          100,
+          100,
+          200,
+          200
+        ],
+        "confidence": 0.92,
+        "label": "Black Skimmer",
+        "class_id": 3
+      },
+      {
+        "bbox": [
+          102,
+          102,
+          202,
+          202
+        ],
+        "confidence": 0.92,
+        "label": "Black Skimmer",
+        "class_id": 3
+      },
+      {
+        "bbox": [
+          104,
+          104,
+          204,
+          204
+        ],
+        "confidence": 0.92,
+        "label": "Black Skimmer",
+        "class_id": 3
+      },
+      {
+        "bbox": [
+          106,
+          106,
+          206,
+          206
+        ],
+        "confidence": 0.92,
+        "label": "Black Skimmer",
+        "class_id": 3
+      },
+      {
+        "bbox": [
+          108,
+          108,
+          208,
+          208
+        ],
+        "confidence": 0.92,
+        "label": "Black Skimmer",
+        "class_id": 3
+      },
+      {
+        "bbox": [
+          110,
+          110,
+          210,
+          210
+        ],
+        "confidence": 0.92,
+        "label": "Black Skimmer",
+        "class_id": 3
+      },
+      {
+        "bbox": [
+          112,
+          112,
+          212,
+          212
+        ],
+        "confidence": 0.92,
+        "label": "Black Skimmer",
+        "class_id": 3
+      },
+      {
+        "bbox": [
+          114,
+          114,
+          214,
+          214
+        ],
+        "confidence": 0.92,
+        "label": "Black Skimmer",
+        "class_id": 3
+      },
+      {
+        "bbox": [
+          116,
+          116,
+          216,
+          216
+        ],
+        "confidence": 0.92,
+        "label": "Black Skimmer",
+        "class_id": 3
+      },
+      {
+        "bbox": [
+          118,
+          118,
+          218,
+          218
+        ],
+        "confidence": 0.92,
+        "label": "Black Skimmer",
+        "class_id": 3
+      },
+      {
+        "bbox": [
+          120,
+          120,
+          220,
+          220
+        ],
+        "confidence": 0.92,
+        "label": "Black Skimmer",
+        "class_id": 3
+      },
+      {
+        "bbox": [
+          122,
+          122,
+          222,
+          222
+        ],
+        "confidence": 0.92,
+        "label": "Black Skimmer",
+        "class_id": 3
       }
     ],
     "species_summary": {
-      "Laughing Gull": 1,
-      "Royal Tern": 1
+      "Laughing Gull": 25,
+      "Black Skimmer": 12
     },
     "inference_time": 0.5,
     "annotated_image_base64": "...",
@@ -59,46 +687,508 @@
   },
   {
     "filename": "example_3.jpg",
-    "bird_count": 3,
+    "bird_count": 45,
     "detections": [
       {
         "bbox": [
           100,
           100,
-          400,
-          400
+          200,
+          200
         ],
-        "confidence": 0.85,
-        "label": "Royal Tern",
-        "class_id": 2
-      },
-      {
-        "bbox": [
-          150,
-          150,
-          450,
-          450
-        ],
-        "confidence": 0.87,
+        "confidence": 0.92,
         "label": "Great Egret",
-        "class_id": 3
+        "class_id": 11
       },
       {
         "bbox": [
-          200,
-          200,
-          500,
-          500
+          102,
+          102,
+          202,
+          202
         ],
-        "confidence": 0.89,
+        "confidence": 0.92,
+        "label": "Great Egret",
+        "class_id": 11
+      },
+      {
+        "bbox": [
+          104,
+          104,
+          204,
+          204
+        ],
+        "confidence": 0.92,
+        "label": "Great Egret",
+        "class_id": 11
+      },
+      {
+        "bbox": [
+          106,
+          106,
+          206,
+          206
+        ],
+        "confidence": 0.92,
+        "label": "Great Egret",
+        "class_id": 11
+      },
+      {
+        "bbox": [
+          108,
+          108,
+          208,
+          208
+        ],
+        "confidence": 0.92,
+        "label": "Great Egret",
+        "class_id": 11
+      },
+      {
+        "bbox": [
+          110,
+          110,
+          210,
+          210
+        ],
+        "confidence": 0.92,
+        "label": "Great Egret",
+        "class_id": 11
+      },
+      {
+        "bbox": [
+          112,
+          112,
+          212,
+          212
+        ],
+        "confidence": 0.92,
+        "label": "Great Egret",
+        "class_id": 11
+      },
+      {
+        "bbox": [
+          114,
+          114,
+          214,
+          214
+        ],
+        "confidence": 0.92,
+        "label": "Great Egret",
+        "class_id": 11
+      },
+      {
+        "bbox": [
+          116,
+          116,
+          216,
+          216
+        ],
+        "confidence": 0.92,
+        "label": "Great Egret",
+        "class_id": 11
+      },
+      {
+        "bbox": [
+          118,
+          118,
+          218,
+          218
+        ],
+        "confidence": 0.92,
+        "label": "Great Egret",
+        "class_id": 11
+      },
+      {
+        "bbox": [
+          100,
+          100,
+          200,
+          200
+        ],
+        "confidence": 0.92,
         "label": "Snowy Egret",
-        "class_id": 4
+        "class_id": 20
+      },
+      {
+        "bbox": [
+          102,
+          102,
+          202,
+          202
+        ],
+        "confidence": 0.92,
+        "label": "Snowy Egret",
+        "class_id": 20
+      },
+      {
+        "bbox": [
+          104,
+          104,
+          204,
+          204
+        ],
+        "confidence": 0.92,
+        "label": "Snowy Egret",
+        "class_id": 20
+      },
+      {
+        "bbox": [
+          106,
+          106,
+          206,
+          206
+        ],
+        "confidence": 0.92,
+        "label": "Snowy Egret",
+        "class_id": 20
+      },
+      {
+        "bbox": [
+          108,
+          108,
+          208,
+          208
+        ],
+        "confidence": 0.92,
+        "label": "Snowy Egret",
+        "class_id": 20
+      },
+      {
+        "bbox": [
+          110,
+          110,
+          210,
+          210
+        ],
+        "confidence": 0.92,
+        "label": "Snowy Egret",
+        "class_id": 20
+      },
+      {
+        "bbox": [
+          112,
+          112,
+          212,
+          212
+        ],
+        "confidence": 0.92,
+        "label": "Snowy Egret",
+        "class_id": 20
+      },
+      {
+        "bbox": [
+          114,
+          114,
+          214,
+          214
+        ],
+        "confidence": 0.92,
+        "label": "Snowy Egret",
+        "class_id": 20
+      },
+      {
+        "bbox": [
+          116,
+          116,
+          216,
+          216
+        ],
+        "confidence": 0.92,
+        "label": "Snowy Egret",
+        "class_id": 20
+      },
+      {
+        "bbox": [
+          118,
+          118,
+          218,
+          218
+        ],
+        "confidence": 0.92,
+        "label": "Snowy Egret",
+        "class_id": 20
+      },
+      {
+        "bbox": [
+          120,
+          120,
+          220,
+          220
+        ],
+        "confidence": 0.92,
+        "label": "Snowy Egret",
+        "class_id": 20
+      },
+      {
+        "bbox": [
+          122,
+          122,
+          222,
+          222
+        ],
+        "confidence": 0.92,
+        "label": "Snowy Egret",
+        "class_id": 20
+      },
+      {
+        "bbox": [
+          124,
+          124,
+          224,
+          224
+        ],
+        "confidence": 0.92,
+        "label": "Snowy Egret",
+        "class_id": 20
+      },
+      {
+        "bbox": [
+          126,
+          126,
+          226,
+          226
+        ],
+        "confidence": 0.92,
+        "label": "Snowy Egret",
+        "class_id": 20
+      },
+      {
+        "bbox": [
+          128,
+          128,
+          228,
+          228
+        ],
+        "confidence": 0.92,
+        "label": "Snowy Egret",
+        "class_id": 20
+      },
+      {
+        "bbox": [
+          100,
+          100,
+          200,
+          200
+        ],
+        "confidence": 0.92,
+        "label": "White Ibis",
+        "class_id": 24
+      },
+      {
+        "bbox": [
+          102,
+          102,
+          202,
+          202
+        ],
+        "confidence": 0.92,
+        "label": "White Ibis",
+        "class_id": 24
+      },
+      {
+        "bbox": [
+          104,
+          104,
+          204,
+          204
+        ],
+        "confidence": 0.92,
+        "label": "White Ibis",
+        "class_id": 24
+      },
+      {
+        "bbox": [
+          106,
+          106,
+          206,
+          206
+        ],
+        "confidence": 0.92,
+        "label": "White Ibis",
+        "class_id": 24
+      },
+      {
+        "bbox": [
+          108,
+          108,
+          208,
+          208
+        ],
+        "confidence": 0.92,
+        "label": "White Ibis",
+        "class_id": 24
+      },
+      {
+        "bbox": [
+          110,
+          110,
+          210,
+          210
+        ],
+        "confidence": 0.92,
+        "label": "White Ibis",
+        "class_id": 24
+      },
+      {
+        "bbox": [
+          112,
+          112,
+          212,
+          212
+        ],
+        "confidence": 0.92,
+        "label": "White Ibis",
+        "class_id": 24
+      },
+      {
+        "bbox": [
+          114,
+          114,
+          214,
+          214
+        ],
+        "confidence": 0.92,
+        "label": "White Ibis",
+        "class_id": 24
+      },
+      {
+        "bbox": [
+          116,
+          116,
+          216,
+          216
+        ],
+        "confidence": 0.92,
+        "label": "White Ibis",
+        "class_id": 24
+      },
+      {
+        "bbox": [
+          118,
+          118,
+          218,
+          218
+        ],
+        "confidence": 0.92,
+        "label": "White Ibis",
+        "class_id": 24
+      },
+      {
+        "bbox": [
+          120,
+          120,
+          220,
+          220
+        ],
+        "confidence": 0.92,
+        "label": "White Ibis",
+        "class_id": 24
+      },
+      {
+        "bbox": [
+          122,
+          122,
+          222,
+          222
+        ],
+        "confidence": 0.92,
+        "label": "White Ibis",
+        "class_id": 24
+      },
+      {
+        "bbox": [
+          124,
+          124,
+          224,
+          224
+        ],
+        "confidence": 0.92,
+        "label": "White Ibis",
+        "class_id": 24
+      },
+      {
+        "bbox": [
+          126,
+          126,
+          226,
+          226
+        ],
+        "confidence": 0.92,
+        "label": "White Ibis",
+        "class_id": 24
+      },
+      {
+        "bbox": [
+          128,
+          128,
+          228,
+          228
+        ],
+        "confidence": 0.92,
+        "label": "White Ibis",
+        "class_id": 24
+      },
+      {
+        "bbox": [
+          130,
+          130,
+          230,
+          230
+        ],
+        "confidence": 0.92,
+        "label": "White Ibis",
+        "class_id": 24
+      },
+      {
+        "bbox": [
+          132,
+          132,
+          232,
+          232
+        ],
+        "confidence": 0.92,
+        "label": "White Ibis",
+        "class_id": 24
+      },
+      {
+        "bbox": [
+          134,
+          134,
+          234,
+          234
+        ],
+        "confidence": 0.92,
+        "label": "White Ibis",
+        "class_id": 24
+      },
+      {
+        "bbox": [
+          136,
+          136,
+          236,
+          236
+        ],
+        "confidence": 0.92,
+        "label": "White Ibis",
+        "class_id": 24
+      },
+      {
+        "bbox": [
+          138,
+          138,
+          238,
+          238
+        ],
+        "confidence": 0.92,
+        "label": "White Ibis",
+        "class_id": 24
       }
     ],
     "species_summary": {
-      "Royal Tern": 1,
-      "Great Egret": 1,
-      "Snowy Egret": 1
+      "Great Egret": 10,
+      "Snowy Egret": 15,
+      "White Ibis": 20
     },
     "inference_time": 0.5,
     "annotated_image_base64": "...",
@@ -106,58 +1196,837 @@
   },
   {
     "filename": "example_4.jpg",
-    "bird_count": 4,
+    "bird_count": 75,
     "detections": [
       {
         "bbox": [
           100,
           100,
-          400,
-          400
+          200,
+          200
         ],
-        "confidence": 0.85,
-        "label": "Great Egret",
-        "class_id": 3
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          102,
+          102,
+          202,
+          202
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          104,
+          104,
+          204,
+          204
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          106,
+          106,
+          206,
+          206
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          108,
+          108,
+          208,
+          208
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          110,
+          110,
+          210,
+          210
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          112,
+          112,
+          212,
+          212
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          114,
+          114,
+          214,
+          214
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          116,
+          116,
+          216,
+          216
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          118,
+          118,
+          218,
+          218
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          120,
+          120,
+          220,
+          220
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          122,
+          122,
+          222,
+          222
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          124,
+          124,
+          224,
+          224
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          126,
+          126,
+          226,
+          226
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          128,
+          128,
+          228,
+          228
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          130,
+          130,
+          230,
+          230
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          132,
+          132,
+          232,
+          232
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          134,
+          134,
+          234,
+          234
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          136,
+          136,
+          236,
+          236
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          138,
+          138,
+          238,
+          238
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          140,
+          140,
+          240,
+          240
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          142,
+          142,
+          242,
+          242
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          144,
+          144,
+          244,
+          244
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          146,
+          146,
+          246,
+          246
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          148,
+          148,
+          248,
+          248
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
       },
       {
         "bbox": [
           150,
           150,
-          450,
-          450
+          250,
+          250
         ],
-        "confidence": 0.87,
-        "label": "Snowy Egret",
-        "class_id": 4
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
       },
       {
         "bbox": [
-          200,
-          200,
-          500,
-          500
+          152,
+          152,
+          252,
+          252
         ],
-        "confidence": 0.89,
-        "label": "Tricolored Heron",
-        "class_id": 5
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
       },
       {
         "bbox": [
-          250,
-          250,
-          550,
-          550
+          154,
+          154,
+          254,
+          254
         ],
-        "confidence": 0.9099999999999999,
-        "label": "White Ibis",
-        "class_id": 6
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          156,
+          156,
+          256,
+          256
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          158,
+          158,
+          258,
+          258
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          160,
+          160,
+          260,
+          260
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          162,
+          162,
+          262,
+          262
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          164,
+          164,
+          264,
+          264
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          166,
+          166,
+          266,
+          266
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          168,
+          168,
+          268,
+          268
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          170,
+          170,
+          270,
+          270
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          172,
+          172,
+          272,
+          272
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          174,
+          174,
+          274,
+          274
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          176,
+          176,
+          276,
+          276
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          178,
+          178,
+          278,
+          278
+        ],
+        "confidence": 0.92,
+        "label": "Royal Tern",
+        "class_id": 18
+      },
+      {
+        "bbox": [
+          100,
+          100,
+          200,
+          200
+        ],
+        "confidence": 0.92,
+        "label": "Sandwich Tern",
+        "class_id": 19
+      },
+      {
+        "bbox": [
+          102,
+          102,
+          202,
+          202
+        ],
+        "confidence": 0.92,
+        "label": "Sandwich Tern",
+        "class_id": 19
+      },
+      {
+        "bbox": [
+          104,
+          104,
+          204,
+          204
+        ],
+        "confidence": 0.92,
+        "label": "Sandwich Tern",
+        "class_id": 19
+      },
+      {
+        "bbox": [
+          106,
+          106,
+          206,
+          206
+        ],
+        "confidence": 0.92,
+        "label": "Sandwich Tern",
+        "class_id": 19
+      },
+      {
+        "bbox": [
+          108,
+          108,
+          208,
+          208
+        ],
+        "confidence": 0.92,
+        "label": "Sandwich Tern",
+        "class_id": 19
+      },
+      {
+        "bbox": [
+          110,
+          110,
+          210,
+          210
+        ],
+        "confidence": 0.92,
+        "label": "Sandwich Tern",
+        "class_id": 19
+      },
+      {
+        "bbox": [
+          112,
+          112,
+          212,
+          212
+        ],
+        "confidence": 0.92,
+        "label": "Sandwich Tern",
+        "class_id": 19
+      },
+      {
+        "bbox": [
+          114,
+          114,
+          214,
+          214
+        ],
+        "confidence": 0.92,
+        "label": "Sandwich Tern",
+        "class_id": 19
+      },
+      {
+        "bbox": [
+          116,
+          116,
+          216,
+          216
+        ],
+        "confidence": 0.92,
+        "label": "Sandwich Tern",
+        "class_id": 19
+      },
+      {
+        "bbox": [
+          118,
+          118,
+          218,
+          218
+        ],
+        "confidence": 0.92,
+        "label": "Sandwich Tern",
+        "class_id": 19
+      },
+      {
+        "bbox": [
+          120,
+          120,
+          220,
+          220
+        ],
+        "confidence": 0.92,
+        "label": "Sandwich Tern",
+        "class_id": 19
+      },
+      {
+        "bbox": [
+          122,
+          122,
+          222,
+          222
+        ],
+        "confidence": 0.92,
+        "label": "Sandwich Tern",
+        "class_id": 19
+      },
+      {
+        "bbox": [
+          124,
+          124,
+          224,
+          224
+        ],
+        "confidence": 0.92,
+        "label": "Sandwich Tern",
+        "class_id": 19
+      },
+      {
+        "bbox": [
+          126,
+          126,
+          226,
+          226
+        ],
+        "confidence": 0.92,
+        "label": "Sandwich Tern",
+        "class_id": 19
+      },
+      {
+        "bbox": [
+          128,
+          128,
+          228,
+          228
+        ],
+        "confidence": 0.92,
+        "label": "Sandwich Tern",
+        "class_id": 19
+      },
+      {
+        "bbox": [
+          130,
+          130,
+          230,
+          230
+        ],
+        "confidence": 0.92,
+        "label": "Sandwich Tern",
+        "class_id": 19
+      },
+      {
+        "bbox": [
+          132,
+          132,
+          232,
+          232
+        ],
+        "confidence": 0.92,
+        "label": "Sandwich Tern",
+        "class_id": 19
+      },
+      {
+        "bbox": [
+          134,
+          134,
+          234,
+          234
+        ],
+        "confidence": 0.92,
+        "label": "Sandwich Tern",
+        "class_id": 19
+      },
+      {
+        "bbox": [
+          136,
+          136,
+          236,
+          236
+        ],
+        "confidence": 0.92,
+        "label": "Sandwich Tern",
+        "class_id": 19
+      },
+      {
+        "bbox": [
+          138,
+          138,
+          238,
+          238
+        ],
+        "confidence": 0.92,
+        "label": "Sandwich Tern",
+        "class_id": 19
+      },
+      {
+        "bbox": [
+          140,
+          140,
+          240,
+          240
+        ],
+        "confidence": 0.92,
+        "label": "Sandwich Tern",
+        "class_id": 19
+      },
+      {
+        "bbox": [
+          142,
+          142,
+          242,
+          242
+        ],
+        "confidence": 0.92,
+        "label": "Sandwich Tern",
+        "class_id": 19
+      },
+      {
+        "bbox": [
+          144,
+          144,
+          244,
+          244
+        ],
+        "confidence": 0.92,
+        "label": "Sandwich Tern",
+        "class_id": 19
+      },
+      {
+        "bbox": [
+          146,
+          146,
+          246,
+          246
+        ],
+        "confidence": 0.92,
+        "label": "Sandwich Tern",
+        "class_id": 19
+      },
+      {
+        "bbox": [
+          148,
+          148,
+          248,
+          248
+        ],
+        "confidence": 0.92,
+        "label": "Sandwich Tern",
+        "class_id": 19
+      },
+      {
+        "bbox": [
+          150,
+          150,
+          250,
+          250
+        ],
+        "confidence": 0.92,
+        "label": "Sandwich Tern",
+        "class_id": 19
+      },
+      {
+        "bbox": [
+          152,
+          152,
+          252,
+          252
+        ],
+        "confidence": 0.92,
+        "label": "Sandwich Tern",
+        "class_id": 19
+      },
+      {
+        "bbox": [
+          154,
+          154,
+          254,
+          254
+        ],
+        "confidence": 0.92,
+        "label": "Sandwich Tern",
+        "class_id": 19
+      },
+      {
+        "bbox": [
+          156,
+          156,
+          256,
+          256
+        ],
+        "confidence": 0.92,
+        "label": "Sandwich Tern",
+        "class_id": 19
+      },
+      {
+        "bbox": [
+          158,
+          158,
+          258,
+          258
+        ],
+        "confidence": 0.92,
+        "label": "Sandwich Tern",
+        "class_id": 19
+      },
+      {
+        "bbox": [
+          160,
+          160,
+          260,
+          260
+        ],
+        "confidence": 0.92,
+        "label": "Sandwich Tern",
+        "class_id": 19
+      },
+      {
+        "bbox": [
+          162,
+          162,
+          262,
+          262
+        ],
+        "confidence": 0.92,
+        "label": "Sandwich Tern",
+        "class_id": 19
+      },
+      {
+        "bbox": [
+          164,
+          164,
+          264,
+          264
+        ],
+        "confidence": 0.92,
+        "label": "Sandwich Tern",
+        "class_id": 19
+      },
+      {
+        "bbox": [
+          166,
+          166,
+          266,
+          266
+        ],
+        "confidence": 0.92,
+        "label": "Sandwich Tern",
+        "class_id": 19
+      },
+      {
+        "bbox": [
+          168,
+          168,
+          268,
+          268
+        ],
+        "confidence": 0.92,
+        "label": "Sandwich Tern",
+        "class_id": 19
       }
     ],
     "species_summary": {
-      "Great Egret": 1,
-      "Snowy Egret": 1,
-      "Tricolored Heron": 1,
-      "White Ibis": 1
+      "Royal Tern": 40,
+      "Sandwich Tern": 35
     },
     "inference_time": 0.5,
     "annotated_image_base64": "...",
@@ -165,70 +2034,892 @@
   },
   {
     "filename": "example_5.jpg",
-    "bird_count": 5,
+    "bird_count": 80,
     "detections": [
       {
         "bbox": [
           100,
           100,
-          400,
-          400
+          200,
+          200
         ],
-        "confidence": 0.85,
-        "label": "Snowy Egret",
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          102,
+          102,
+          202,
+          202
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          104,
+          104,
+          204,
+          204
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          106,
+          106,
+          206,
+          206
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          108,
+          108,
+          208,
+          208
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          110,
+          110,
+          210,
+          210
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          112,
+          112,
+          212,
+          212
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          114,
+          114,
+          214,
+          214
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          116,
+          116,
+          216,
+          216
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          118,
+          118,
+          218,
+          218
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          120,
+          120,
+          220,
+          220
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          122,
+          122,
+          222,
+          222
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          124,
+          124,
+          224,
+          224
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          126,
+          126,
+          226,
+          226
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          128,
+          128,
+          228,
+          228
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          130,
+          130,
+          230,
+          230
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          132,
+          132,
+          232,
+          232
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          134,
+          134,
+          234,
+          234
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          136,
+          136,
+          236,
+          236
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          138,
+          138,
+          238,
+          238
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          140,
+          140,
+          240,
+          240
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          142,
+          142,
+          242,
+          242
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          144,
+          144,
+          244,
+          244
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          146,
+          146,
+          246,
+          246
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          148,
+          148,
+          248,
+          248
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
         "class_id": 4
       },
       {
         "bbox": [
           150,
           150,
-          450,
-          450
-        ],
-        "confidence": 0.87,
-        "label": "Tricolored Heron",
-        "class_id": 5
-      },
-      {
-        "bbox": [
-          200,
-          200,
-          500,
-          500
-        ],
-        "confidence": 0.89,
-        "label": "White Ibis",
-        "class_id": 6
-      },
-      {
-        "bbox": [
           250,
-          250,
-          550,
-          550
+          250
         ],
-        "confidence": 0.9099999999999999,
-        "label": "Forster's Tern",
-        "class_id": 7
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
       },
       {
         "bbox": [
-          300,
-          300,
-          600,
-          600
+          152,
+          152,
+          252,
+          252
         ],
-        "confidence": 0.9299999999999999,
-        "label": "Black Skimmer",
-        "class_id": 8
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          154,
+          154,
+          254,
+          254
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          156,
+          156,
+          256,
+          256
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          158,
+          158,
+          258,
+          258
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          160,
+          160,
+          260,
+          260
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          162,
+          162,
+          262,
+          262
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          164,
+          164,
+          264,
+          264
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          166,
+          166,
+          266,
+          266
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          168,
+          168,
+          268,
+          268
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          170,
+          170,
+          270,
+          270
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          172,
+          172,
+          272,
+          272
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          174,
+          174,
+          274,
+          274
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          176,
+          176,
+          276,
+          276
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          178,
+          178,
+          278,
+          278
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          180,
+          180,
+          280,
+          280
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          182,
+          182,
+          282,
+          282
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          184,
+          184,
+          284,
+          284
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          186,
+          186,
+          286,
+          286
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          188,
+          188,
+          288,
+          288
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          190,
+          190,
+          290,
+          290
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          192,
+          192,
+          292,
+          292
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          194,
+          194,
+          294,
+          294
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          196,
+          196,
+          296,
+          296
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          198,
+          198,
+          298,
+          298
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          100,
+          100,
+          200,
+          200
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          102,
+          102,
+          202,
+          202
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          104,
+          104,
+          204,
+          204
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          106,
+          106,
+          206,
+          206
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          108,
+          108,
+          208,
+          208
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          110,
+          110,
+          210,
+          210
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          112,
+          112,
+          212,
+          212
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          114,
+          114,
+          214,
+          214
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          116,
+          116,
+          216,
+          216
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          118,
+          118,
+          218,
+          218
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          120,
+          120,
+          220,
+          220
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          122,
+          122,
+          222,
+          222
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          124,
+          124,
+          224,
+          224
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          126,
+          126,
+          226,
+          226
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          128,
+          128,
+          228,
+          228
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          130,
+          130,
+          230,
+          230
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          132,
+          132,
+          232,
+          232
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          134,
+          134,
+          234,
+          234
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          136,
+          136,
+          236,
+          236
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          138,
+          138,
+          238,
+          238
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          140,
+          140,
+          240,
+          240
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          142,
+          142,
+          242,
+          242
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          144,
+          144,
+          244,
+          244
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          146,
+          146,
+          246,
+          246
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          148,
+          148,
+          248,
+          248
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          150,
+          150,
+          250,
+          250
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          152,
+          152,
+          252,
+          252
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          154,
+          154,
+          254,
+          254
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          156,
+          156,
+          256,
+          256
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          158,
+          158,
+          258,
+          258
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
       }
     ],
     "species_summary": {
-      "Snowy Egret": 1,
-      "Tricolored Heron": 1,
-      "White Ibis": 1,
-      "Forster's Tern": 1,
-      "Black Skimmer": 1
+      "Brown Pelican": 50,
+      "Laughing Gull": 30
     },
     "inference_time": 0.5,
     "annotated_image_base64": "...",
@@ -236,22 +2927,288 @@
   },
   {
     "filename": "example_6.jpg",
-    "bird_count": 1,
+    "bird_count": 25,
     "detections": [
       {
         "bbox": [
           100,
           100,
-          400,
-          400
+          200,
+          200
         ],
-        "confidence": 0.85,
+        "confidence": 0.92,
+        "label": "Roseate Spoonbill",
+        "class_id": 17
+      },
+      {
+        "bbox": [
+          102,
+          102,
+          202,
+          202
+        ],
+        "confidence": 0.92,
+        "label": "Roseate Spoonbill",
+        "class_id": 17
+      },
+      {
+        "bbox": [
+          104,
+          104,
+          204,
+          204
+        ],
+        "confidence": 0.92,
+        "label": "Roseate Spoonbill",
+        "class_id": 17
+      },
+      {
+        "bbox": [
+          106,
+          106,
+          206,
+          206
+        ],
+        "confidence": 0.92,
+        "label": "Roseate Spoonbill",
+        "class_id": 17
+      },
+      {
+        "bbox": [
+          108,
+          108,
+          208,
+          208
+        ],
+        "confidence": 0.92,
+        "label": "Roseate Spoonbill",
+        "class_id": 17
+      },
+      {
+        "bbox": [
+          110,
+          110,
+          210,
+          210
+        ],
+        "confidence": 0.92,
+        "label": "Roseate Spoonbill",
+        "class_id": 17
+      },
+      {
+        "bbox": [
+          112,
+          112,
+          212,
+          212
+        ],
+        "confidence": 0.92,
+        "label": "Roseate Spoonbill",
+        "class_id": 17
+      },
+      {
+        "bbox": [
+          114,
+          114,
+          214,
+          214
+        ],
+        "confidence": 0.92,
+        "label": "Roseate Spoonbill",
+        "class_id": 17
+      },
+      {
+        "bbox": [
+          100,
+          100,
+          200,
+          200
+        ],
+        "confidence": 0.92,
         "label": "Tricolored Heron",
-        "class_id": 5
+        "class_id": 22
+      },
+      {
+        "bbox": [
+          102,
+          102,
+          202,
+          202
+        ],
+        "confidence": 0.92,
+        "label": "Tricolored Heron",
+        "class_id": 22
+      },
+      {
+        "bbox": [
+          104,
+          104,
+          204,
+          204
+        ],
+        "confidence": 0.92,
+        "label": "Tricolored Heron",
+        "class_id": 22
+      },
+      {
+        "bbox": [
+          106,
+          106,
+          206,
+          206
+        ],
+        "confidence": 0.92,
+        "label": "Tricolored Heron",
+        "class_id": 22
+      },
+      {
+        "bbox": [
+          108,
+          108,
+          208,
+          208
+        ],
+        "confidence": 0.92,
+        "label": "Tricolored Heron",
+        "class_id": 22
+      },
+      {
+        "bbox": [
+          110,
+          110,
+          210,
+          210
+        ],
+        "confidence": 0.92,
+        "label": "Tricolored Heron",
+        "class_id": 22
+      },
+      {
+        "bbox": [
+          112,
+          112,
+          212,
+          212
+        ],
+        "confidence": 0.92,
+        "label": "Tricolored Heron",
+        "class_id": 22
+      },
+      {
+        "bbox": [
+          114,
+          114,
+          214,
+          214
+        ],
+        "confidence": 0.92,
+        "label": "Tricolored Heron",
+        "class_id": 22
+      },
+      {
+        "bbox": [
+          116,
+          116,
+          216,
+          216
+        ],
+        "confidence": 0.92,
+        "label": "Tricolored Heron",
+        "class_id": 22
+      },
+      {
+        "bbox": [
+          118,
+          118,
+          218,
+          218
+        ],
+        "confidence": 0.92,
+        "label": "Tricolored Heron",
+        "class_id": 22
+      },
+      {
+        "bbox": [
+          120,
+          120,
+          220,
+          220
+        ],
+        "confidence": 0.92,
+        "label": "Tricolored Heron",
+        "class_id": 22
+      },
+      {
+        "bbox": [
+          122,
+          122,
+          222,
+          222
+        ],
+        "confidence": 0.92,
+        "label": "Tricolored Heron",
+        "class_id": 22
+      },
+      {
+        "bbox": [
+          100,
+          100,
+          200,
+          200
+        ],
+        "confidence": 0.92,
+        "label": "Great Egret",
+        "class_id": 11
+      },
+      {
+        "bbox": [
+          102,
+          102,
+          202,
+          202
+        ],
+        "confidence": 0.92,
+        "label": "Great Egret",
+        "class_id": 11
+      },
+      {
+        "bbox": [
+          104,
+          104,
+          204,
+          204
+        ],
+        "confidence": 0.92,
+        "label": "Great Egret",
+        "class_id": 11
+      },
+      {
+        "bbox": [
+          106,
+          106,
+          206,
+          206
+        ],
+        "confidence": 0.92,
+        "label": "Great Egret",
+        "class_id": 11
+      },
+      {
+        "bbox": [
+          108,
+          108,
+          208,
+          208
+        ],
+        "confidence": 0.92,
+        "label": "Great Egret",
+        "class_id": 11
       }
     ],
     "species_summary": {
-      "Tricolored Heron": 1
+      "Roseate Spoonbill": 8,
+      "Tricolored Heron": 12,
+      "Great Egret": 5
     },
     "inference_time": 0.5,
     "annotated_image_base64": "...",
@@ -259,34 +3216,397 @@
   },
   {
     "filename": "example_7.jpg",
-    "bird_count": 2,
+    "bird_count": 35,
     "detections": [
       {
         "bbox": [
           100,
           100,
-          400,
-          400
+          200,
+          200
         ],
-        "confidence": 0.85,
-        "label": "White Ibis",
-        "class_id": 6
+        "confidence": 0.92,
+        "label": "American White Pelican",
+        "class_id": 1
       },
       {
         "bbox": [
-          150,
-          150,
-          450,
-          450
+          102,
+          102,
+          202,
+          202
         ],
-        "confidence": 0.87,
-        "label": "Forster's Tern",
+        "confidence": 0.92,
+        "label": "American White Pelican",
+        "class_id": 1
+      },
+      {
+        "bbox": [
+          104,
+          104,
+          204,
+          204
+        ],
+        "confidence": 0.92,
+        "label": "American White Pelican",
+        "class_id": 1
+      },
+      {
+        "bbox": [
+          106,
+          106,
+          206,
+          206
+        ],
+        "confidence": 0.92,
+        "label": "American White Pelican",
+        "class_id": 1
+      },
+      {
+        "bbox": [
+          108,
+          108,
+          208,
+          208
+        ],
+        "confidence": 0.92,
+        "label": "American White Pelican",
+        "class_id": 1
+      },
+      {
+        "bbox": [
+          110,
+          110,
+          210,
+          210
+        ],
+        "confidence": 0.92,
+        "label": "American White Pelican",
+        "class_id": 1
+      },
+      {
+        "bbox": [
+          112,
+          112,
+          212,
+          212
+        ],
+        "confidence": 0.92,
+        "label": "American White Pelican",
+        "class_id": 1
+      },
+      {
+        "bbox": [
+          114,
+          114,
+          214,
+          214
+        ],
+        "confidence": 0.92,
+        "label": "American White Pelican",
+        "class_id": 1
+      },
+      {
+        "bbox": [
+          116,
+          116,
+          216,
+          216
+        ],
+        "confidence": 0.92,
+        "label": "American White Pelican",
+        "class_id": 1
+      },
+      {
+        "bbox": [
+          118,
+          118,
+          218,
+          218
+        ],
+        "confidence": 0.92,
+        "label": "American White Pelican",
+        "class_id": 1
+      },
+      {
+        "bbox": [
+          120,
+          120,
+          220,
+          220
+        ],
+        "confidence": 0.92,
+        "label": "American White Pelican",
+        "class_id": 1
+      },
+      {
+        "bbox": [
+          122,
+          122,
+          222,
+          222
+        ],
+        "confidence": 0.92,
+        "label": "American White Pelican",
+        "class_id": 1
+      },
+      {
+        "bbox": [
+          124,
+          124,
+          224,
+          224
+        ],
+        "confidence": 0.92,
+        "label": "American White Pelican",
+        "class_id": 1
+      },
+      {
+        "bbox": [
+          126,
+          126,
+          226,
+          226
+        ],
+        "confidence": 0.92,
+        "label": "American White Pelican",
+        "class_id": 1
+      },
+      {
+        "bbox": [
+          128,
+          128,
+          228,
+          228
+        ],
+        "confidence": 0.92,
+        "label": "American White Pelican",
+        "class_id": 1
+      },
+      {
+        "bbox": [
+          130,
+          130,
+          230,
+          230
+        ],
+        "confidence": 0.92,
+        "label": "American White Pelican",
+        "class_id": 1
+      },
+      {
+        "bbox": [
+          132,
+          132,
+          232,
+          232
+        ],
+        "confidence": 0.92,
+        "label": "American White Pelican",
+        "class_id": 1
+      },
+      {
+        "bbox": [
+          134,
+          134,
+          234,
+          234
+        ],
+        "confidence": 0.92,
+        "label": "American White Pelican",
+        "class_id": 1
+      },
+      {
+        "bbox": [
+          136,
+          136,
+          236,
+          236
+        ],
+        "confidence": 0.92,
+        "label": "American White Pelican",
+        "class_id": 1
+      },
+      {
+        "bbox": [
+          138,
+          138,
+          238,
+          238
+        ],
+        "confidence": 0.92,
+        "label": "American White Pelican",
+        "class_id": 1
+      },
+      {
+        "bbox": [
+          100,
+          100,
+          200,
+          200
+        ],
+        "confidence": 0.92,
+        "label": "Double-crested Cormorant",
+        "class_id": 7
+      },
+      {
+        "bbox": [
+          102,
+          102,
+          202,
+          202
+        ],
+        "confidence": 0.92,
+        "label": "Double-crested Cormorant",
+        "class_id": 7
+      },
+      {
+        "bbox": [
+          104,
+          104,
+          204,
+          204
+        ],
+        "confidence": 0.92,
+        "label": "Double-crested Cormorant",
+        "class_id": 7
+      },
+      {
+        "bbox": [
+          106,
+          106,
+          206,
+          206
+        ],
+        "confidence": 0.92,
+        "label": "Double-crested Cormorant",
+        "class_id": 7
+      },
+      {
+        "bbox": [
+          108,
+          108,
+          208,
+          208
+        ],
+        "confidence": 0.92,
+        "label": "Double-crested Cormorant",
+        "class_id": 7
+      },
+      {
+        "bbox": [
+          110,
+          110,
+          210,
+          210
+        ],
+        "confidence": 0.92,
+        "label": "Double-crested Cormorant",
+        "class_id": 7
+      },
+      {
+        "bbox": [
+          112,
+          112,
+          212,
+          212
+        ],
+        "confidence": 0.92,
+        "label": "Double-crested Cormorant",
+        "class_id": 7
+      },
+      {
+        "bbox": [
+          114,
+          114,
+          214,
+          214
+        ],
+        "confidence": 0.92,
+        "label": "Double-crested Cormorant",
+        "class_id": 7
+      },
+      {
+        "bbox": [
+          116,
+          116,
+          216,
+          216
+        ],
+        "confidence": 0.92,
+        "label": "Double-crested Cormorant",
+        "class_id": 7
+      },
+      {
+        "bbox": [
+          118,
+          118,
+          218,
+          218
+        ],
+        "confidence": 0.92,
+        "label": "Double-crested Cormorant",
+        "class_id": 7
+      },
+      {
+        "bbox": [
+          120,
+          120,
+          220,
+          220
+        ],
+        "confidence": 0.92,
+        "label": "Double-crested Cormorant",
+        "class_id": 7
+      },
+      {
+        "bbox": [
+          122,
+          122,
+          222,
+          222
+        ],
+        "confidence": 0.92,
+        "label": "Double-crested Cormorant",
+        "class_id": 7
+      },
+      {
+        "bbox": [
+          124,
+          124,
+          224,
+          224
+        ],
+        "confidence": 0.92,
+        "label": "Double-crested Cormorant",
+        "class_id": 7
+      },
+      {
+        "bbox": [
+          126,
+          126,
+          226,
+          226
+        ],
+        "confidence": 0.92,
+        "label": "Double-crested Cormorant",
+        "class_id": 7
+      },
+      {
+        "bbox": [
+          128,
+          128,
+          228,
+          228
+        ],
+        "confidence": 0.92,
+        "label": "Double-crested Cormorant",
         "class_id": 7
       }
     ],
     "species_summary": {
-      "White Ibis": 1,
-      "Forster's Tern": 1
+      "American White Pelican": 20,
+      "Double-crested Cormorant": 15
     },
     "inference_time": 0.5,
     "annotated_image_base64": "...",
@@ -294,46 +3614,1111 @@
   },
   {
     "filename": "example_8.jpg",
-    "bird_count": 3,
+    "bird_count": 100,
     "detections": [
       {
         "bbox": [
           100,
           100,
-          400,
-          400
+          200,
+          200
         ],
-        "confidence": 0.85,
-        "label": "Forster's Tern",
-        "class_id": 7
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          102,
+          102,
+          202,
+          202
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          104,
+          104,
+          204,
+          204
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          106,
+          106,
+          206,
+          206
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          108,
+          108,
+          208,
+          208
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          110,
+          110,
+          210,
+          210
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          112,
+          112,
+          212,
+          212
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          114,
+          114,
+          214,
+          214
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          116,
+          116,
+          216,
+          216
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          118,
+          118,
+          218,
+          218
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          120,
+          120,
+          220,
+          220
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          122,
+          122,
+          222,
+          222
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          124,
+          124,
+          224,
+          224
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          126,
+          126,
+          226,
+          226
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          128,
+          128,
+          228,
+          228
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          130,
+          130,
+          230,
+          230
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          132,
+          132,
+          232,
+          232
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          134,
+          134,
+          234,
+          234
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          136,
+          136,
+          236,
+          236
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          138,
+          138,
+          238,
+          238
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          140,
+          140,
+          240,
+          240
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          142,
+          142,
+          242,
+          242
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          144,
+          144,
+          244,
+          244
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          146,
+          146,
+          246,
+          246
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          148,
+          148,
+          248,
+          248
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
       },
       {
         "bbox": [
           150,
           150,
-          450,
-          450
+          250,
+          250
         ],
-        "confidence": 0.87,
-        "label": "Black Skimmer",
-        "class_id": 8
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          152,
+          152,
+          252,
+          252
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          154,
+          154,
+          254,
+          254
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          156,
+          156,
+          256,
+          256
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          158,
+          158,
+          258,
+          258
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          160,
+          160,
+          260,
+          260
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          162,
+          162,
+          262,
+          262
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          164,
+          164,
+          264,
+          264
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          166,
+          166,
+          266,
+          266
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          168,
+          168,
+          268,
+          268
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          170,
+          170,
+          270,
+          270
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          172,
+          172,
+          272,
+          272
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          174,
+          174,
+          274,
+          274
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          176,
+          176,
+          276,
+          276
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          178,
+          178,
+          278,
+          278
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          180,
+          180,
+          280,
+          280
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          182,
+          182,
+          282,
+          282
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          184,
+          184,
+          284,
+          284
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          186,
+          186,
+          286,
+          286
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          188,
+          188,
+          288,
+          288
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          190,
+          190,
+          290,
+          290
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          192,
+          192,
+          292,
+          292
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          194,
+          194,
+          294,
+          294
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          196,
+          196,
+          296,
+          296
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          198,
+          198,
+          298,
+          298
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
       },
       {
         "bbox": [
           200,
           200,
-          500,
-          500
+          300,
+          300
         ],
-        "confidence": 0.89,
-        "label": "American Oystercatcher",
-        "class_id": 9
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          202,
+          202,
+          302,
+          302
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          204,
+          204,
+          304,
+          304
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          206,
+          206,
+          306,
+          306
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          208,
+          208,
+          308,
+          308
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          210,
+          210,
+          310,
+          310
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          212,
+          212,
+          312,
+          312
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          214,
+          214,
+          314,
+          314
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          216,
+          216,
+          316,
+          316
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          218,
+          218,
+          318,
+          318
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          220,
+          220,
+          320,
+          320
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          222,
+          222,
+          322,
+          322
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          224,
+          224,
+          324,
+          324
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          226,
+          226,
+          326,
+          326
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          228,
+          228,
+          328,
+          328
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          230,
+          230,
+          330,
+          330
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          232,
+          232,
+          332,
+          332
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          234,
+          234,
+          334,
+          334
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          236,
+          236,
+          336,
+          336
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          238,
+          238,
+          338,
+          338
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          240,
+          240,
+          340,
+          340
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          242,
+          242,
+          342,
+          342
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          244,
+          244,
+          344,
+          344
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          246,
+          246,
+          346,
+          346
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          248,
+          248,
+          348,
+          348
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          250,
+          250,
+          350,
+          350
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          252,
+          252,
+          352,
+          352
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          254,
+          254,
+          354,
+          354
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          256,
+          256,
+          356,
+          356
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          258,
+          258,
+          358,
+          358
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          260,
+          260,
+          360,
+          360
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          262,
+          262,
+          362,
+          362
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          264,
+          264,
+          364,
+          364
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          266,
+          266,
+          366,
+          366
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          268,
+          268,
+          368,
+          368
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          270,
+          270,
+          370,
+          370
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          272,
+          272,
+          372,
+          372
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          274,
+          274,
+          374,
+          374
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          276,
+          276,
+          376,
+          376
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          278,
+          278,
+          378,
+          378
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          280,
+          280,
+          380,
+          380
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          282,
+          282,
+          382,
+          382
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          284,
+          284,
+          384,
+          384
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          286,
+          286,
+          386,
+          386
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          288,
+          288,
+          388,
+          388
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          290,
+          290,
+          390,
+          390
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          292,
+          292,
+          392,
+          392
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          294,
+          294,
+          394,
+          394
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          296,
+          296,
+          396,
+          396
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
+      },
+      {
+        "bbox": [
+          298,
+          298,
+          398,
+          398
+        ],
+        "confidence": 0.92,
+        "label": "Laughing Gull",
+        "class_id": 13
       }
     ],
     "species_summary": {
-      "Forster's Tern": 1,
-      "Black Skimmer": 1,
-      "American Oystercatcher": 1
+      "Laughing Gull": 100
     },
     "inference_time": 0.5,
     "annotated_image_base64": "...",
@@ -341,58 +4726,452 @@
   },
   {
     "filename": "example_9.jpg",
-    "bird_count": 4,
+    "bird_count": 40,
     "detections": [
       {
         "bbox": [
           100,
           100,
-          400,
-          400
+          200,
+          200
         ],
-        "confidence": 0.85,
-        "label": "Black Skimmer",
+        "confidence": 0.92,
+        "label": "Forster's Tern",
         "class_id": 8
       },
       {
         "bbox": [
-          150,
-          150,
-          450,
-          450
+          102,
+          102,
+          202,
+          202
         ],
-        "confidence": 0.87,
-        "label": "American Oystercatcher",
-        "class_id": 9
+        "confidence": 0.92,
+        "label": "Forster's Tern",
+        "class_id": 8
       },
       {
         "bbox": [
-          200,
-          200,
-          500,
-          500
+          104,
+          104,
+          204,
+          204
         ],
-        "confidence": 0.89,
-        "label": "Brown Pelican",
-        "class_id": 0
+        "confidence": 0.92,
+        "label": "Forster's Tern",
+        "class_id": 8
       },
       {
         "bbox": [
-          250,
-          250,
-          550,
-          550
+          106,
+          106,
+          206,
+          206
         ],
-        "confidence": 0.9099999999999999,
-        "label": "Laughing Gull",
-        "class_id": 1
+        "confidence": 0.92,
+        "label": "Forster's Tern",
+        "class_id": 8
+      },
+      {
+        "bbox": [
+          108,
+          108,
+          208,
+          208
+        ],
+        "confidence": 0.92,
+        "label": "Forster's Tern",
+        "class_id": 8
+      },
+      {
+        "bbox": [
+          110,
+          110,
+          210,
+          210
+        ],
+        "confidence": 0.92,
+        "label": "Forster's Tern",
+        "class_id": 8
+      },
+      {
+        "bbox": [
+          112,
+          112,
+          212,
+          212
+        ],
+        "confidence": 0.92,
+        "label": "Forster's Tern",
+        "class_id": 8
+      },
+      {
+        "bbox": [
+          114,
+          114,
+          214,
+          214
+        ],
+        "confidence": 0.92,
+        "label": "Forster's Tern",
+        "class_id": 8
+      },
+      {
+        "bbox": [
+          116,
+          116,
+          216,
+          216
+        ],
+        "confidence": 0.92,
+        "label": "Forster's Tern",
+        "class_id": 8
+      },
+      {
+        "bbox": [
+          118,
+          118,
+          218,
+          218
+        ],
+        "confidence": 0.92,
+        "label": "Forster's Tern",
+        "class_id": 8
+      },
+      {
+        "bbox": [
+          120,
+          120,
+          220,
+          220
+        ],
+        "confidence": 0.92,
+        "label": "Forster's Tern",
+        "class_id": 8
+      },
+      {
+        "bbox": [
+          122,
+          122,
+          222,
+          222
+        ],
+        "confidence": 0.92,
+        "label": "Forster's Tern",
+        "class_id": 8
+      },
+      {
+        "bbox": [
+          124,
+          124,
+          224,
+          224
+        ],
+        "confidence": 0.92,
+        "label": "Forster's Tern",
+        "class_id": 8
+      },
+      {
+        "bbox": [
+          126,
+          126,
+          226,
+          226
+        ],
+        "confidence": 0.92,
+        "label": "Forster's Tern",
+        "class_id": 8
+      },
+      {
+        "bbox": [
+          128,
+          128,
+          228,
+          228
+        ],
+        "confidence": 0.92,
+        "label": "Forster's Tern",
+        "class_id": 8
+      },
+      {
+        "bbox": [
+          130,
+          130,
+          230,
+          230
+        ],
+        "confidence": 0.92,
+        "label": "Forster's Tern",
+        "class_id": 8
+      },
+      {
+        "bbox": [
+          132,
+          132,
+          232,
+          232
+        ],
+        "confidence": 0.92,
+        "label": "Forster's Tern",
+        "class_id": 8
+      },
+      {
+        "bbox": [
+          134,
+          134,
+          234,
+          234
+        ],
+        "confidence": 0.92,
+        "label": "Forster's Tern",
+        "class_id": 8
+      },
+      {
+        "bbox": [
+          136,
+          136,
+          236,
+          236
+        ],
+        "confidence": 0.92,
+        "label": "Forster's Tern",
+        "class_id": 8
+      },
+      {
+        "bbox": [
+          138,
+          138,
+          238,
+          238
+        ],
+        "confidence": 0.92,
+        "label": "Forster's Tern",
+        "class_id": 8
+      },
+      {
+        "bbox": [
+          140,
+          140,
+          240,
+          240
+        ],
+        "confidence": 0.92,
+        "label": "Forster's Tern",
+        "class_id": 8
+      },
+      {
+        "bbox": [
+          142,
+          142,
+          242,
+          242
+        ],
+        "confidence": 0.92,
+        "label": "Forster's Tern",
+        "class_id": 8
+      },
+      {
+        "bbox": [
+          144,
+          144,
+          244,
+          244
+        ],
+        "confidence": 0.92,
+        "label": "Forster's Tern",
+        "class_id": 8
+      },
+      {
+        "bbox": [
+          146,
+          146,
+          246,
+          246
+        ],
+        "confidence": 0.92,
+        "label": "Forster's Tern",
+        "class_id": 8
+      },
+      {
+        "bbox": [
+          148,
+          148,
+          248,
+          248
+        ],
+        "confidence": 0.92,
+        "label": "Forster's Tern",
+        "class_id": 8
+      },
+      {
+        "bbox": [
+          100,
+          100,
+          200,
+          200
+        ],
+        "confidence": 0.92,
+        "label": "Least Tern",
+        "class_id": 14
+      },
+      {
+        "bbox": [
+          102,
+          102,
+          202,
+          202
+        ],
+        "confidence": 0.92,
+        "label": "Least Tern",
+        "class_id": 14
+      },
+      {
+        "bbox": [
+          104,
+          104,
+          204,
+          204
+        ],
+        "confidence": 0.92,
+        "label": "Least Tern",
+        "class_id": 14
+      },
+      {
+        "bbox": [
+          106,
+          106,
+          206,
+          206
+        ],
+        "confidence": 0.92,
+        "label": "Least Tern",
+        "class_id": 14
+      },
+      {
+        "bbox": [
+          108,
+          108,
+          208,
+          208
+        ],
+        "confidence": 0.92,
+        "label": "Least Tern",
+        "class_id": 14
+      },
+      {
+        "bbox": [
+          110,
+          110,
+          210,
+          210
+        ],
+        "confidence": 0.92,
+        "label": "Least Tern",
+        "class_id": 14
+      },
+      {
+        "bbox": [
+          112,
+          112,
+          212,
+          212
+        ],
+        "confidence": 0.92,
+        "label": "Least Tern",
+        "class_id": 14
+      },
+      {
+        "bbox": [
+          114,
+          114,
+          214,
+          214
+        ],
+        "confidence": 0.92,
+        "label": "Least Tern",
+        "class_id": 14
+      },
+      {
+        "bbox": [
+          116,
+          116,
+          216,
+          216
+        ],
+        "confidence": 0.92,
+        "label": "Least Tern",
+        "class_id": 14
+      },
+      {
+        "bbox": [
+          118,
+          118,
+          218,
+          218
+        ],
+        "confidence": 0.92,
+        "label": "Least Tern",
+        "class_id": 14
+      },
+      {
+        "bbox": [
+          120,
+          120,
+          220,
+          220
+        ],
+        "confidence": 0.92,
+        "label": "Least Tern",
+        "class_id": 14
+      },
+      {
+        "bbox": [
+          122,
+          122,
+          222,
+          222
+        ],
+        "confidence": 0.92,
+        "label": "Least Tern",
+        "class_id": 14
+      },
+      {
+        "bbox": [
+          124,
+          124,
+          224,
+          224
+        ],
+        "confidence": 0.92,
+        "label": "Least Tern",
+        "class_id": 14
+      },
+      {
+        "bbox": [
+          126,
+          126,
+          226,
+          226
+        ],
+        "confidence": 0.92,
+        "label": "Least Tern",
+        "class_id": 14
+      },
+      {
+        "bbox": [
+          128,
+          128,
+          228,
+          228
+        ],
+        "confidence": 0.92,
+        "label": "Least Tern",
+        "class_id": 14
       }
     ],
     "species_summary": {
-      "Black Skimmer": 1,
-      "American Oystercatcher": 1,
-      "Brown Pelican": 1,
-      "Laughing Gull": 1
+      "Forster's Tern": 25,
+      "Least Tern": 15
     },
     "inference_time": 0.5,
     "annotated_image_base64": "...",
@@ -400,70 +5179,233 @@
   },
   {
     "filename": "example_10.jpg",
-    "bird_count": 5,
+    "bird_count": 20,
     "detections": [
       {
         "bbox": [
           100,
           100,
-          400,
-          400
+          200,
+          200
         ],
-        "confidence": 0.85,
-        "label": "American Oystercatcher",
-        "class_id": 9
-      },
-      {
-        "bbox": [
-          150,
-          150,
-          450,
-          450
-        ],
-        "confidence": 0.87,
+        "confidence": 0.92,
         "label": "Brown Pelican",
-        "class_id": 0
+        "class_id": 4
       },
       {
         "bbox": [
-          200,
-          200,
-          500,
-          500
+          102,
+          102,
+          202,
+          202
         ],
-        "confidence": 0.89,
-        "label": "Laughing Gull",
-        "class_id": 1
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
       },
       {
         "bbox": [
-          250,
-          250,
-          550,
-          550
+          104,
+          104,
+          204,
+          204
         ],
-        "confidence": 0.9099999999999999,
-        "label": "Royal Tern",
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          106,
+          106,
+          206,
+          206
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          108,
+          108,
+          208,
+          208
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          110,
+          110,
+          210,
+          210
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          112,
+          112,
+          212,
+          212
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          114,
+          114,
+          214,
+          214
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          116,
+          116,
+          216,
+          216
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          118,
+          118,
+          218,
+          218
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          120,
+          120,
+          220,
+          220
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          122,
+          122,
+          222,
+          222
+        ],
+        "confidence": 0.92,
+        "label": "Brown Pelican",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          100,
+          100,
+          200,
+          200
+        ],
+        "confidence": 0.92,
+        "label": "Black-crowned Night Heron",
         "class_id": 2
       },
       {
         "bbox": [
-          300,
-          300,
-          600,
-          600
+          102,
+          102,
+          202,
+          202
         ],
-        "confidence": 0.9299999999999999,
-        "label": "Great Egret",
-        "class_id": 3
+        "confidence": 0.92,
+        "label": "Black-crowned Night Heron",
+        "class_id": 2
+      },
+      {
+        "bbox": [
+          104,
+          104,
+          204,
+          204
+        ],
+        "confidence": 0.92,
+        "label": "Black-crowned Night Heron",
+        "class_id": 2
+      },
+      {
+        "bbox": [
+          106,
+          106,
+          206,
+          206
+        ],
+        "confidence": 0.92,
+        "label": "Black-crowned Night Heron",
+        "class_id": 2
+      },
+      {
+        "bbox": [
+          108,
+          108,
+          208,
+          208
+        ],
+        "confidence": 0.92,
+        "label": "Black-crowned Night Heron",
+        "class_id": 2
+      },
+      {
+        "bbox": [
+          100,
+          100,
+          200,
+          200
+        ],
+        "confidence": 0.92,
+        "label": "Reddish Egret",
+        "class_id": 16
+      },
+      {
+        "bbox": [
+          102,
+          102,
+          202,
+          202
+        ],
+        "confidence": 0.92,
+        "label": "Reddish Egret",
+        "class_id": 16
+      },
+      {
+        "bbox": [
+          104,
+          104,
+          204,
+          204
+        ],
+        "confidence": 0.92,
+        "label": "Reddish Egret",
+        "class_id": 16
       }
     ],
     "species_summary": {
-      "American Oystercatcher": 1,
-      "Brown Pelican": 1,
-      "Laughing Gull": 1,
-      "Royal Tern": 1,
-      "Great Egret": 1
+      "Brown Pelican": 12,
+      "Black-crowned Night Heron": 5,
+      "Reddish Egret": 3
     },
     "inference_time": 0.5,
     "annotated_image_base64": "...",
