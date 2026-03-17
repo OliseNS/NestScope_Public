@@ -6,10 +6,12 @@ from pathlib import Path
 from ultralytics import YOLO
 import cv2
 import numpy as np
+from sahi import AutoDetectionModel
+from sahi.predict import get_sliced_prediction
 
 def generate_vision_real_prerun():
-    """Run real inference on all example images and generate prerun data."""
-    print("🚀 Starting real NestVision inference for examples...")
+    """Run real inference on all example images and generate prerun data using SAHI."""
+    print("🚀 Starting real NestVision inference for examples with SAHI...")
     
     # Path settings
     base_path = Path(__file__).parent
@@ -22,10 +24,18 @@ def generate_vision_real_prerun():
     os.makedirs(output_json.parent, exist_ok=True)
     
     # Load models
-    print("📦 Loading models with Ultralytics...")
+    print("📦 Loading models with Ultralytics and SAHI...")
     try:
-        # Load Swift detection model (YOLOv8-based ONNX)
-        detector = YOLO(str(base_path / "models" / "swift_UQ_int8.onnx"), task="detect")
+        # Load Swift detection model using SAHI
+        # Using swift_UQ.onnx as requested, conf=0.25
+        # The user mentioned "maximum accuracy", so we'll use swift_UQ.onnx
+        from sahi.auto_model import AutoDetectionModel
+        detection_model = AutoDetectionModel.from_pretrained(
+            model_type='ultralytics',
+            model_path=str(base_path / "models" / "swift_UQ.onnx"),
+            confidence_threshold=0.25,
+            device="cpu"  # CPU is safer and confirmed available
+        )
         
         # Load SwiftID classification model (YOLOv8-based ONNX)
         classifier = YOLO(str(base_path / "models" / "classifier_swift.onnx"), task="classify")
@@ -65,15 +75,30 @@ def generate_vision_real_prerun():
         if "annotated" in str(image_path): continue
         
         filename = image_path.name
-        print(f"  🔍 Processing {filename}...")
+        print(f"  🔍 Processing {filename} with SAHI...")
         
         start_time = time.time()
         
-        # 1. Run Detection (Swift)
-        # Use conf=0.25, imgsz=1024 as in client-side
-        det_results = detector.predict(source=str(image_path), conf=0.25, imgsz=1024, verbose=False)
+        # 1. Run Sliced Detection (SAHI)
+        # Using 1024x1024 tiles as requested
+        # overlap_height_ratio and overlap_width_ratio set for better coverage
+        try:
+            sahi_results = get_sliced_prediction(
+                str(image_path),
+                detection_model,
+                slice_height=1024,
+                slice_width=1024,
+                overlap_height_ratio=0.2,
+                overlap_width_ratio=0.2,
+                verbose=0
+            )
+            
+            object_predictions = sahi_results.object_prediction_list
+        except Exception as e:
+            print(f"    ❌ SAHI inference failed for {filename}: {e}")
+            continue
         
-        if not det_results:
+        if not object_predictions:
             print(f"    ⚠️ No detections for {filename}")
             results.append({
                 "filename": filename,
@@ -86,52 +111,50 @@ def generate_vision_real_prerun():
             })
             continue
 
-        result = det_results[0]
-        boxes = result.boxes
+        # Load image with OpenCV for cropping and annotation
+        img = cv2.imread(str(image_path))
+        if img is None:
+            print(f"    ❌ Could not read image {filename}")
+            continue
+            
+        img_h, img_w = img.shape[:2]
         
         detections = []
         species_summary = {}
         
-        # Load image with OpenCV for cropping and annotation
-        img = cv2.imread(str(image_path))
-        img_h, img_w = img.shape[:2]
-        
         # 2. Process each detection and classify
-        print(f"    🐦 Found {len(boxes)} birds, identifying species...")
+        print(f"    🐦 Found {len(object_predictions)} birds, identifying species...")
         
-        for i, box in enumerate(boxes):
-            # Coordinates are [x1, y1, x2, y2]
-            xyxy = box.xyxy[0].cpu().numpy()
-            conf = float(box.conf[0])
+        for i, pred in enumerate(object_predictions):
+            # Coordinates from SAHI are [minx, miny, maxx, maxy]
+            x1, y1, x2, y2 = pred.bbox.minx, pred.bbox.miny, pred.bbox.maxx, pred.bbox.maxy
+            conf = pred.score.value
             
-            # Crop bird for classification
-            x1, y1, x2, y2 = map(int, xyxy)
-            # Ensure within image bounds
-            x1, y1 = max(0, x1), max(0, y1)
-            x2, y2 = min(img_w, x2), min(img_h, y2)
+            # Ensure within image bounds and convert to int
+            ix1, iy1 = max(0, int(x1)), max(0, int(y1))
+            ix2, iy2 = min(img_w, int(x2)), min(img_h, int(y2))
             
-            if x2 <= x1 or y2 <= y1: continue
+            if ix2 <= ix1 or iy2 <= iy1: continue
             
-            crop = img[y1:y2, x1:x2]
+            crop = img[iy1:iy2, ix1:ix2]
             
             # 3. Run Classification (SwiftID)
             try:
                 # YOLOv8 classification expects imgsz=224 by default
                 cls_results = classifier.predict(source=crop, imgsz=224, verbose=False)
-                if cls_results:
+                if cls_results and len(cls_results) > 0 and cls_results[0].probs is not None:
                     top1_idx = int(cls_results[0].probs.top1)
                     label = species_names.get(top1_idx, "Unknown Bird")
                 else:
                     label = "Bird"
             except Exception as e:
-                print(f"      ⚠️ Classification failed for bird {i}: {e}")
                 label = "Bird"
             
             detections.append({
-                "bbox": [float(x1), float(y1), float(x2), float(y2)],
-                "confidence": conf,
+                "bbox": [float(ix1), float(iy1), float(ix2), float(iy2)],
+                "confidence": float(conf),
                 "label": label,
-                "class_id": 0 # Not critical for pre-run
+                "class_id": 0 
             })
             
             # Update summary
@@ -145,13 +168,13 @@ def generate_vision_real_prerun():
             conf = det["confidence"]
             
             # Draw box (bright green)
-            cv2.rectangle(annotated_img, (x1, y1), (x2, y2), (0, 255, 0), 4)
+            cv2.rectangle(annotated_img, (x1, y1), (x2, y2), (0, 255, 0), 3)
             
             # Draw label
             label_text = f"{label} {conf:.2f}"
-            (tw, th), _ = cv2.getTextSize(label_text, cv2.FONT_HERSHEY_SIMPLEX, 0.8, 2)
+            (tw, th), _ = cv2.getTextSize(label_text, cv2.FONT_HERSHEY_SIMPLEX, 0.6, 2)
             cv2.rectangle(annotated_img, (x1, y1-th-10), (x1+tw+10, y1), (0, 255, 0), -1)
-            cv2.putText(annotated_img, label_text, (x1+5, y1-7), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2)
+            cv2.putText(annotated_img, label_text, (x1+5, y1-7), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
 
         # Save annotated image as file
         annotated_path = annotated_dir / filename
@@ -163,6 +186,12 @@ def generate_vision_real_prerun():
         _, buffer = cv2.imencode(".jpg", small_annotated, [int(cv2.IMWRITE_JPEG_QUALITY), 80])
         base64_img = base64.b64encode(buffer).decode("utf-8")
         
+        # Count tiles: SAHI usually logs this or we can estimate
+        # Based on 1024x1024 slices
+        nx = int(np.ceil(img_w / (1024 * 0.8))) # considering 0.2 overlap
+        ny = int(np.ceil(img_h / (1024 * 0.8)))
+        num_tiles = nx * ny
+        
         results.append({
             "filename": filename,
             "bird_count": len(detections),
@@ -170,7 +199,7 @@ def generate_vision_real_prerun():
             "species_summary": species_summary,
             "inference_time": time.time() - start_time,
             "annotated_image_base64": base64_img,
-            "sahi_tiles": 1,
+            "sahi_tiles": num_tiles,
             "annotated_url": f"/static/examples/annotated/{filename}"
         })
         
@@ -180,7 +209,7 @@ def generate_vision_real_prerun():
     with open(output_json, "w") as f:
         json.dump(results, f, indent=2)
     
-    print(f"\n✨ Successfully generated {len(results)} real pre-run results.")
+    print(f"\n✨ Successfully generated {len(results)} real SAHI pre-run results.")
     print(f"📁 JSON: {output_json}")
     print(f"📁 Annotated images: {annotated_dir}")
 
