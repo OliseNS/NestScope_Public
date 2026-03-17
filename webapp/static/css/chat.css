@@ -1140,9 +1140,7 @@
     }
 
     .model-info {
-        width: 100%;
-        text-align: center;
-        margin-top: 0.5rem;
+        display: none;
     }
 
     /* Code blocks on mobile */

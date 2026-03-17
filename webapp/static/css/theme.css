@@ -309,3 +309,11 @@ a:hover {
         color: black;
     }
 }
+
+/* Responsive Utilities */
+@media (max-width: 768px) {
+    .model-info,
+    .powered-by {
+        display: none !important;
+    }
+}
