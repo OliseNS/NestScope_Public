@@ -231,6 +231,8 @@ Wrap HTML visualizations in artifact code blocks:
 
 ### When to Create Artifacts
 
+**Be Selective:** ONLY create artifacts when they provide clear visual value (trends, comparisons, distributions). Avoid artifacts for simple lists or single data points.
+
 **Always create artifacts for:**
 - Time-series trends (bird populations over years) → Line charts
 - Comparative data (top species, rankings) → Bar charts

@@ -1256,8 +1256,8 @@
                 <div class="setting-group">
                     <label class="setting-label">Confidence Threshold</label>
                     <div class="slider-container">
-                        <input type="range" id="confidence-slider" class="slider" min="10" max="90" value="30" step="5">
-                        <span class="slider-value" id="confidence-value">30%</span>
+                        <input type="range" id="confidence-slider" class="slider" min="10" max="90" value="25" step="5">
+                        <span class="slider-value" id="confidence-value">25%</span>
                     </div>
                     <p class="setting-description">Higher values show only high-confidence detections. Lower values show more detections but may include false positives.</p>
                 </div>
@@ -1567,9 +1567,13 @@
                 examples = data.examples || fallbackExamples;
             }
 
+            if (examples.length === 0) {
+                examples = fallbackExamples;
+            }
+
             examplesGrid.innerHTML = examples.map(filename => `
                 <div class="example-card" onclick="selectExample('${filename}')">
-                    <img src="/static/examples/${filename}" alt="Example bird image">
+                    <img src="/cv/example/${filename}" alt="Example bird image" onerror="this.src='/static/examples/${filename}'">
                     <div class="example-overlay">
                         <div class="example-label">Click to Analyze</div>
                     </div>
@@ -1619,22 +1623,22 @@
             console.error('Failed to load example:', filename);
             showToast('Failed to load example image. Please try another image.', 'error');
         };
-        const imagePath = `/static/examples/${filename}`;
+        const imagePath = `/cv/example/${filename}`;
         console.log('Loading example from:', imagePath);
         img.src = imagePath;
     }
 
     function showPrerunConfirmation(filename, prerunResult) {
-        pendingImage = { src: `/static/examples/${filename}`, filename: filename, prerun: prerunResult };
+        pendingImage = { src: `/cv/example/${filename}`, filename: filename, prerun: prerunResult };
 
         const previewImg = document.getElementById('preview-image');
-        previewImg.src = `/static/examples/${filename}`;
+        previewImg.src = `/cv/example/${filename}`;
 
         const confirmationText = document.querySelector('.confirmation-text');
         confirmationText.innerHTML = 'This example is <strong>pre-run</strong> and will load instantly without using AI resources.';
 
         const runBtn = document.getElementById('run-detection-btn');
-        runBtn.innerHTML = '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg> Load Pre-run Result';
+        runBtn.innerHTML = '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Run Swift and SwiftID';
 
         document.getElementById('confirmation-modal').classList.add('active');
     }
@@ -1643,6 +1647,13 @@
     document.getElementById('file-input').addEventListener('change', (e) => {
         const file = e.target.files[0];
         if (!file) return;
+
+        // Reset SAHI button text just in case
+        const runBtn = document.getElementById('run-detection-btn');
+        runBtn.innerHTML = '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Run Swift & SwiftID';
+        
+        const confirmationText = document.querySelector('.confirmation-text');
+        confirmationText.textContent = 'Click "Run Swift & SwiftID" to detect and identify birds in your image. Processing may take up to 20 seconds.';
 
         // Validate file type
         if (!file.type.startsWith('image/')) {
@@ -1698,6 +1709,10 @@
 
         const file = e.dataTransfer.files[0];
         if (!file) return;
+
+        // Reset SAHI button text
+        const runBtn = document.getElementById('run-detection-btn');
+        runBtn.innerHTML = '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Run Swift & SwiftID';
 
         // Validate file type
         if (!file.type.startsWith('image/')) {
@@ -1766,7 +1781,7 @@
                 processingOverlay.classList.remove('active');
                 document.body.classList.remove('processing');
                 displayResults(img.prerun, true, img.src);
-            }, 2000);
+            }, 1000);
             return;
         }
 
@@ -1798,58 +1813,38 @@
 
         console.log('Image validated:', { width, height });
 
-        // Ensure processing overlay is visible (may already be shown by button handler)
-        console.log('Ensuring processing overlay is visible...');
-        const processingOverlay = document.getElementById('processing-overlay');
-        const resultsSection = document.getElementById('results-section');
-
-        if (!processingOverlay.classList.contains('active')) {
-            console.log('Processing overlay not yet active, showing it now...');
-            processingOverlay.classList.add('active');
-            document.body.classList.add('processing');  // Disable page interactions
-            // Force reflow
-            processingOverlay.offsetHeight;
-            // Wait for render
-            await new Promise(resolve => requestAnimationFrame(resolve));
-        }
-
-        resultsSection.classList.remove('active');
-
-        console.log('Processing overlay active:', processingOverlay.classList.contains('active'));
+        // Ensure processing overlay is visible
+        const processingOverlayEl = document.getElementById('processing-overlay');
+        processingOverlayEl.classList.add('active');
+        document.body.classList.add('processing');
 
         try {
-            // Wait a bit more to ensure loader is fully painted
-            await new Promise(resolve => setTimeout(resolve, 50));
+            // Wait a bit to ensure loader is painted
+            await new Promise(resolve => setTimeout(resolve, 100));
 
-            // Run inference with selected confidence threshold (always use SAHI mode)
-            console.log('Starting inference with SAHI mode...');
+            // Run inference
+            console.log('Starting inference...');
             const confidence = getConfidenceThreshold();
-            const useSAHI = true; // Always use SAHI mode for better detection
+            
+            // Auto-enable SAHI only for large images (e.g. > 1500px)
+            const useSAHI = (width > 1500 || height > 1500); 
+            console.log(`SAHI mode: ${useSAHI} (Image size: ${width}x${height})`);
 
             const startTime = performance.now();
             currentResult = await detector.infer(img, confidence, useSAHI);
             const endTime = performance.now();
 
             console.log(`Inference complete! Took ${((endTime - startTime) / 1000).toFixed(2)}s`);
-            console.log('Found birds:', currentResult.bird_count);
 
             // Hide processing, show results
-            console.log('Hiding processing overlay, showing results...');
             document.getElementById('processing-overlay').classList.remove('active');
-            document.body.classList.remove('processing');  // Re-enable page interactions
+            document.body.classList.remove('processing');
             displayResults(currentResult);
         } catch (error) {
             console.error('Processing error:', error);
-            console.log('Hiding processing overlay due to error...');
             document.getElementById('processing-overlay').classList.remove('active');
-            document.body.classList.remove('processing');  // Re-enable page interactions
-
-            // Show detailed error message
-            const errorMsg = error.message || 'Unknown error occurred';
-            showToast(`Detection failed: ${errorMsg}`, 'error');
-
-            // Show alert for critical errors
-            alert(`Detection Error\n\n${errorMsg}\n\nPlease try:\n1. Using a different image\n2. Reducing image size\n3. Selecting a different runtime in Advanced Settings`);
+            document.body.classList.remove('processing');
+            showToast(`Detection failed: ${error.message || 'Unknown error'}`, 'error');
         }
     }
 
@@ -1943,7 +1938,9 @@
         const resultImg = document.getElementById('result-image');
         const canvas = document.createElement('canvas'); // Temporary canvas for drawing boxes
         
-        if (result.annotated_image_base64 && result.annotated_image_base64 !== '...') {
+        if (result.annotated_url) {
+            resultImg.src = result.annotated_url;
+        } else if (result.annotated_image_base64 && result.annotated_image_base64 !== '...') {
             resultImg.src = 'data:image/jpeg;base64,' + result.annotated_image_base64;
         } else if (fallbackSrc) {
             // It's a pre-run or fallback, we need to draw boxes ourselves
@@ -2008,11 +2005,14 @@
         });
     });
 
-    // Download image
     document.getElementById('download-btn').addEventListener('click', () => {
         if (!currentResult) return;
         const link = document.createElement('a');
-        link.href = 'data:image/jpeg;base64,' + currentResult.annotated_image_base64;
+        if (currentResult.annotated_url) {
+            link.href = currentResult.annotated_url;
+        } else {
+            link.href = 'data:image/jpeg;base64,' + currentResult.annotated_image_base64;
+        }
         link.download = `nestvision_${Date.now()}.jpg`;
         link.click();
     });
@@ -2027,12 +2027,16 @@
     const fullscreenModal = document.getElementById('fullscreen-modal');
     const fullscreenImage = document.getElementById('fullscreen-image');
     const fullscreenClose = document.getElementById('fullscreen-close');
-    const resultImageContainer = document.querySelector('.result-image-container');
+    const resultImage = document.getElementById('result-image');
 
     // Open fullscreen when clicking the result image
-    resultImageContainer.addEventListener('click', () => {
+    resultImage.addEventListener('click', () => {
         if (!currentResult) return;
-        fullscreenImage.src = 'data:image/jpeg;base64,' + currentResult.annotated_image_base64;
+        if (currentResult.annotated_url) {
+            fullscreenImage.src = currentResult.annotated_url;
+        } else {
+            fullscreenImage.src = 'data:image/jpeg;base64,' + currentResult.annotated_image_base64;
+        }
         fullscreenModal.classList.add('active');
         document.body.style.overflow = 'hidden'; // Prevent scrolling
     });
