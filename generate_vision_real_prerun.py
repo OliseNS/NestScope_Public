@@ -1,3 +1,9 @@
+"""
+DEVELOPMENT SCRIPT - NOT USED IN PRODUCTION
+Requires: pip install -r requirements-dev.txt
+This script pre-generates inference results for examples.
+Production runtime uses client-side ONNX.js inference (no Python ML deps needed).
+"""
 import json
 import os
 import base64

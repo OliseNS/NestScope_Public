@@ -1,3 +1,6 @@
+# Production runtime dependencies only
+# ML dependencies moved to requirements-dev.txt (only needed for prerun generation)
+
 # FastAPI and server dependencies
 fastapi==0.109.0
 starlette==0.35.1
@@ -6,11 +9,10 @@ uvicorn[standard]==0.27.0
 python-multipart==0.0.6
 jinja2==3.1.2
 
-# AI/ML
+# AI/ML (OpenAI API client only - lightweight)
 openai==1.55.3
 
 # Configuration and utilities
 python-dotenv==1.0.0
 pydantic==2.5.3
 PyYAML==6.0.1
-sahi==0.11.36
