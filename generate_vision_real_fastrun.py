@@ -15,14 +15,14 @@ import numpy as np
 from sahi import AutoDetectionModel
 from sahi.predict import get_sliced_prediction
 
-def generate_vision_real_prerun():
-    """Run real inference on all example images and generate prerun data using SAHI."""
+def generate_vision_real_fastrun():
+    """Run real inference on all example images and generate fastrun data using SAHI."""
     print("🚀 Starting real NestVision inference for examples with SAHI...")
     
     # Path settings
     base_path = Path(__file__).parent
     examples_dir = base_path / "webapp" / "static" / "examples"
-    output_json = base_path / "webapp" / "static" / "data" / "prerun_vision.json"
+    output_json = base_path / "webapp" / "static" / "data" / "fastrun_vision.json"
     annotated_dir = examples_dir / "annotated"
     
     # Ensure directories exist
@@ -215,9 +215,9 @@ def generate_vision_real_prerun():
     with open(output_json, "w") as f:
         json.dump(results, f, indent=2)
     
-    print(f"\n✨ Successfully generated {len(results)} real SAHI pre-run results.")
+    print(f"\n✨ Successfully generated {len(results)} real SAHI fast-run results.")
     print(f"📁 JSON: {output_json}")
     print(f"📁 Annotated images: {annotated_dir}")
 
 if __name__ == "__main__":
-    generate_vision_real_prerun()
+    generate_vision_real_fastrun()
