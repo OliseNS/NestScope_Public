@@ -1,0 +1,472 @@
+[
+  {
+    "filename": "example_1.jpg",
+    "bird_count": 1,
+    "detections": [
+      {
+        "bbox": [
+          100,
+          100,
+          400,
+          400
+        ],
+        "confidence": 0.85,
+        "label": "Brown Pelican",
+        "class_id": 0
+      }
+    ],
+    "species_summary": {
+      "Brown Pelican": 1
+    },
+    "inference_time": 0.5,
+    "annotated_image_base64": "...",
+    "sahi_tiles": 1
+  },
+  {
+    "filename": "example_2.jpg",
+    "bird_count": 2,
+    "detections": [
+      {
+        "bbox": [
+          100,
+          100,
+          400,
+          400
+        ],
+        "confidence": 0.85,
+        "label": "Laughing Gull",
+        "class_id": 1
+      },
+      {
+        "bbox": [
+          150,
+          150,
+          450,
+          450
+        ],
+        "confidence": 0.87,
+        "label": "Royal Tern",
+        "class_id": 2
+      }
+    ],
+    "species_summary": {
+      "Laughing Gull": 1,
+      "Royal Tern": 1
+    },
+    "inference_time": 0.5,
+    "annotated_image_base64": "...",
+    "sahi_tiles": 1
+  },
+  {
+    "filename": "example_3.jpg",
+    "bird_count": 3,
+    "detections": [
+      {
+        "bbox": [
+          100,
+          100,
+          400,
+          400
+        ],
+        "confidence": 0.85,
+        "label": "Royal Tern",
+        "class_id": 2
+      },
+      {
+        "bbox": [
+          150,
+          150,
+          450,
+          450
+        ],
+        "confidence": 0.87,
+        "label": "Great Egret",
+        "class_id": 3
+      },
+      {
+        "bbox": [
+          200,
+          200,
+          500,
+          500
+        ],
+        "confidence": 0.89,
+        "label": "Snowy Egret",
+        "class_id": 4
+      }
+    ],
+    "species_summary": {
+      "Royal Tern": 1,
+      "Great Egret": 1,
+      "Snowy Egret": 1
+    },
+    "inference_time": 0.5,
+    "annotated_image_base64": "...",
+    "sahi_tiles": 1
+  },
+  {
+    "filename": "example_4.jpg",
+    "bird_count": 4,
+    "detections": [
+      {
+        "bbox": [
+          100,
+          100,
+          400,
+          400
+        ],
+        "confidence": 0.85,
+        "label": "Great Egret",
+        "class_id": 3
+      },
+      {
+        "bbox": [
+          150,
+          150,
+          450,
+          450
+        ],
+        "confidence": 0.87,
+        "label": "Snowy Egret",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          200,
+          200,
+          500,
+          500
+        ],
+        "confidence": 0.89,
+        "label": "Tricolored Heron",
+        "class_id": 5
+      },
+      {
+        "bbox": [
+          250,
+          250,
+          550,
+          550
+        ],
+        "confidence": 0.9099999999999999,
+        "label": "White Ibis",
+        "class_id": 6
+      }
+    ],
+    "species_summary": {
+      "Great Egret": 1,
+      "Snowy Egret": 1,
+      "Tricolored Heron": 1,
+      "White Ibis": 1
+    },
+    "inference_time": 0.5,
+    "annotated_image_base64": "...",
+    "sahi_tiles": 1
+  },
+  {
+    "filename": "example_5.jpg",
+    "bird_count": 5,
+    "detections": [
+      {
+        "bbox": [
+          100,
+          100,
+          400,
+          400
+        ],
+        "confidence": 0.85,
+        "label": "Snowy Egret",
+        "class_id": 4
+      },
+      {
+        "bbox": [
+          150,
+          150,
+          450,
+          450
+        ],
+        "confidence": 0.87,
+        "label": "Tricolored Heron",
+        "class_id": 5
+      },
+      {
+        "bbox": [
+          200,
+          200,
+          500,
+          500
+        ],
+        "confidence": 0.89,
+        "label": "White Ibis",
+        "class_id": 6
+      },
+      {
+        "bbox": [
+          250,
+          250,
+          550,
+          550
+        ],
+        "confidence": 0.9099999999999999,
+        "label": "Forster's Tern",
+        "class_id": 7
+      },
+      {
+        "bbox": [
+          300,
+          300,
+          600,
+          600
+        ],
+        "confidence": 0.9299999999999999,
+        "label": "Black Skimmer",
+        "class_id": 8
+      }
+    ],
+    "species_summary": {
+      "Snowy Egret": 1,
+      "Tricolored Heron": 1,
+      "White Ibis": 1,
+      "Forster's Tern": 1,
+      "Black Skimmer": 1
+    },
+    "inference_time": 0.5,
+    "annotated_image_base64": "...",
+    "sahi_tiles": 1
+  },
+  {
+    "filename": "example_6.jpg",
+    "bird_count": 1,
+    "detections": [
+      {
+        "bbox": [
+          100,
+          100,
+          400,
+          400
+        ],
+        "confidence": 0.85,
+        "label": "Tricolored Heron",
+        "class_id": 5
+      }
+    ],
+    "species_summary": {
+      "Tricolored Heron": 1
+    },
+    "inference_time": 0.5,
+    "annotated_image_base64": "...",
+    "sahi_tiles": 1
+  },
+  {
+    "filename": "example_7.jpg",
+    "bird_count": 2,
+    "detections": [
+      {
+        "bbox": [
+          100,
+          100,
+          400,
+          400
+        ],
+        "confidence": 0.85,
+        "label": "White Ibis",
+        "class_id": 6
+      },
+      {
+        "bbox": [
+          150,
+          150,
+          450,
+          450
+        ],
+        "confidence": 0.87,
+        "label": "Forster's Tern",
+        "class_id": 7
+      }
+    ],
+    "species_summary": {
+      "White Ibis": 1,
+      "Forster's Tern": 1
+    },
+    "inference_time": 0.5,
+    "annotated_image_base64": "...",
+    "sahi_tiles": 1
+  },
+  {
+    "filename": "example_8.jpg",
+    "bird_count": 3,
+    "detections": [
+      {
+        "bbox": [
+          100,
+          100,
+          400,
+          400
+        ],
+        "confidence": 0.85,
+        "label": "Forster's Tern",
+        "class_id": 7
+      },
+      {
+        "bbox": [
+          150,
+          150,
+          450,
+          450
+        ],
+        "confidence": 0.87,
+        "label": "Black Skimmer",
+        "class_id": 8
+      },
+      {
+        "bbox": [
+          200,
+          200,
+          500,
+          500
+        ],
+        "confidence": 0.89,
+        "label": "American Oystercatcher",
+        "class_id": 9
+      }
+    ],
+    "species_summary": {
+      "Forster's Tern": 1,
+      "Black Skimmer": 1,
+      "American Oystercatcher": 1
+    },
+    "inference_time": 0.5,
+    "annotated_image_base64": "...",
+    "sahi_tiles": 1
+  },
+  {
+    "filename": "example_9.jpg",
+    "bird_count": 4,
+    "detections": [
+      {
+        "bbox": [
+          100,
+          100,
+          400,
+          400
+        ],
+        "confidence": 0.85,
+        "label": "Black Skimmer",
+        "class_id": 8
+      },
+      {
+        "bbox": [
+          150,
+          150,
+          450,
+          450
+        ],
+        "confidence": 0.87,
+        "label": "American Oystercatcher",
+        "class_id": 9
+      },
+      {
+        "bbox": [
+          200,
+          200,
+          500,
+          500
+        ],
+        "confidence": 0.89,
+        "label": "Brown Pelican",
+        "class_id": 0
+      },
+      {
+        "bbox": [
+          250,
+          250,
+          550,
+          550
+        ],
+        "confidence": 0.9099999999999999,
+        "label": "Laughing Gull",
+        "class_id": 1
+      }
+    ],
+    "species_summary": {
+      "Black Skimmer": 1,
+      "American Oystercatcher": 1,
+      "Brown Pelican": 1,
+      "Laughing Gull": 1
+    },
+    "inference_time": 0.5,
+    "annotated_image_base64": "...",
+    "sahi_tiles": 1
+  },
+  {
+    "filename": "example_10.jpg",
+    "bird_count": 5,
+    "detections": [
+      {
+        "bbox": [
+          100,
+          100,
+          400,
+          400
+        ],
+        "confidence": 0.85,
+        "label": "American Oystercatcher",
+        "class_id": 9
+      },
+      {
+        "bbox": [
+          150,
+          150,
+          450,
+          450
+        ],
+        "confidence": 0.87,
+        "label": "Brown Pelican",
+        "class_id": 0
+      },
+      {
+        "bbox": [
+          200,
+          200,
+          500,
+          500
+        ],
+        "confidence": 0.89,
+        "label": "Laughing Gull",
+        "class_id": 1
+      },
+      {
+        "bbox": [
+          250,
+          250,
+          550,
+          550
+        ],
+        "confidence": 0.9099999999999999,
+        "label": "Royal Tern",
+        "class_id": 2
+      },
+      {
+        "bbox": [
+          300,
+          300,
+          600,
+          600
+        ],
+        "confidence": 0.9299999999999999,
+        "label": "Great Egret",
+        "class_id": 3
+      }
+    ],
+    "species_summary": {
+      "American Oystercatcher": 1,
+      "Brown Pelican": 1,
+      "Laughing Gull": 1,
+      "Royal Tern": 1,
+      "Great Egret": 1
+    },
+    "inference_time": 0.5,
+    "annotated_image_base64": "...",
+    "sahi_tiles": 1
+  }
+]

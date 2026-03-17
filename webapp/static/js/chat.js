@@ -76,6 +76,12 @@ class NestChat {
             return;
         }
 
+        // Check for pre-run results first
+        const isExample = await this.checkPrerun(question);
+        if (isExample) {
+            return;
+        }
+
         // Mark as streaming
         this.currentEventSource = true;
 
@@ -126,13 +132,86 @@ class NestChat {
         return messageDiv;
     }
 
-    addAssistantMessage() {
+    async checkPrerun(question) {
+        try {
+            const response = await fetch('/static/data/prerun_chat.json');
+            if (!response.ok) return false;
+
+            const prerunData = await response.json();
+            const normalizedQuestion = question.toLowerCase().trim();
+
+            const match = prerunData.find(p => p.question.toLowerCase().trim() === normalizedQuestion);
+
+            if (match) {
+                console.log('✓ Found pre-run result for:', question);
+
+                // Hide welcome if first message
+                const welcomeSection = document.querySelector('.welcome-section');
+                if (welcomeSection) {
+                    welcomeSection.remove();
+                }
+
+                this.addUserMessage(question);
+                this.chatInput.value = '';
+                this.autoResizeTextarea();
+
+                const messageDiv = this.addAssistantMessage(true);
+                const contentDiv = messageDiv.querySelector('.message-content');
+                const thinkingIndicator = messageDiv.querySelector('.thinking-indicator');
+
+                // Simulate thinking for a bit for realism (but very fast)
+                setTimeout(() => {
+                    thinkingIndicator.remove();
+                    contentDiv.style.display = 'block';
+
+                    const { cleanAnswer, artifacts } = this.parseArtifacts(match.answer);
+                    contentDiv.innerHTML = this.formatMarkdown(cleanAnswer);
+
+                    // Add reasoning
+                    if (match.thinkingSteps || match.sqlQuery) {
+                        this.addReasoningSection(messageDiv, match.thinkingSteps || [], match.sqlQuery);
+                    }
+
+                    // Render artifacts
+                    if (artifacts && artifacts.length > 0) {
+                        artifacts.forEach(artifact => {
+                            this.renderArtifact(messageDiv, artifact);
+                        });
+                    }
+
+                    // Render data table
+                    if (match.results && match.results.length > 0) {
+                        this.renderDataTable(messageDiv, match.results);
+                    }
+
+                    // Render map
+                    if (match.results && match.results.length > 0) {
+                        this.renderMap(messageDiv, match.results);
+                    }
+
+                    this.conversationHistory.push({
+                        role: 'assistant',
+                        content: cleanAnswer
+                    });
+
+                    this.scrollToBottom();
+                }, 500);
+
+                return true;
+            }
+        } catch (error) {
+            console.warn('Pre-run check failed:', error);
+        }
+        return false;
+    }
+
+    addAssistantMessage(isPrerun = false) {
         const messageDiv = document.createElement('div');
         messageDiv.className = 'message assistant';
         messageDiv.setAttribute('data-start-time', Date.now());
         messageDiv.innerHTML = `
             <div class="message-timer" style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.5rem; opacity: 0.7;">
-                <span class="timer-text">0s</span>
+                <span class="timer-text">${isPrerun ? '<span class="prerun-badge" style="background: rgba(123, 171, 174, 0.2); color: #7BABAE; padding: 2px 6px; border-radius: 4px; font-weight: 600; font-size: 0.65rem; text-transform: uppercase;">prerun</span>' : '0s'}</span>
             </div>
             <div class="thinking-indicator">
                 <span>Thinking</span>
@@ -147,8 +226,10 @@ class NestChat {
         this.chatMessages.appendChild(messageDiv);
         this.scrollToBottom();
 
-        // Start timer
-        this.startMessageTimer(messageDiv);
+        // Only start timer if NOT pre-run
+        if (!isPrerun) {
+            this.startMessageTimer(messageDiv);
+        }
 
         return messageDiv;
     }

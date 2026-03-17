@@ -1308,7 +1308,10 @@
                 <svg class="result-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
                 </svg>
-                <div class="result-value" id="inference-time">0.0s</div>
+                <div class="result-value" id="inference-time">
+                    <span id="inference-time-value">0.0s</span>
+                    <span id="prerun-badge" style="display: none; background: rgba(123, 171, 174, 0.2); color: #7BABAE; padding: 2px 8px; border-radius: 4px; font-weight: 600; font-size: 0.75rem; text-transform: uppercase; margin-left: 8px;">prerun</span>
+                </div>
                 <div class="result-label">Processing Time</div>
             </div>
         </div>
@@ -1571,6 +1574,24 @@
     // Select example image
     async function selectExample(filename) {
         console.log('Selecting example:', filename);
+
+        // Check for pre-run results first
+        try {
+            const response = await fetch('/static/data/prerun_vision.json');
+            if (response.ok) {
+                const prerunData = await response.json();
+                const match = prerunData.find(p => p.filename === filename);
+
+                if (match) {
+                    console.log('✓ Found pre-run result for:', filename);
+                    showPrerunConfirmation(filename, match);
+                    return;
+                }
+            }
+        } catch (error) {
+            console.warn('Pre-run check failed:', error);
+        }
+
         const img = new Image();
         img.crossOrigin = 'anonymous';
         img.onload = () => {
@@ -1584,6 +1605,21 @@
         const imagePath = `/static/examples/${filename}`;
         console.log('Loading example from:', imagePath);
         img.src = imagePath;
+    }
+
+    function showPrerunConfirmation(filename, prerunResult) {
+        pendingImage = { src: `/static/examples/${filename}`, filename: filename, prerun: prerunResult };
+
+        const previewImg = document.getElementById('preview-image');
+        previewImg.src = `/static/examples/${filename}`;
+
+        const confirmationText = document.querySelector('.confirmation-text');
+        confirmationText.innerHTML = 'This example is <strong>pre-run</strong> and will load instantly without using AI resources.';
+
+        const runBtn = document.getElementById('run-detection-btn');
+        runBtn.innerHTML = '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg> Load Pre-run Result';
+
+        document.getElementById('confirmation-modal').classList.add('active');
     }
 
     // File input handling
@@ -1692,6 +1728,20 @@
     async function processImage(img) {
         console.log('=== Starting processImage ===');
 
+        // Check for pre-run data on the pending image object
+        if (pendingImage && pendingImage.prerun) {
+            console.log('Processing as pre-run...');
+            const resultsSection = document.getElementById('results-section');
+            resultsSection.classList.remove('active');
+
+            setTimeout(() => {
+                document.getElementById('processing-overlay').classList.remove('active');
+                document.body.classList.remove('processing');
+                displayResults(pendingImage.prerun, true);
+            }, 500);
+            return;
+        }
+
         // Check if detector is ready
         if (!detector) {
             showToast('AI models not loaded. Please refresh the page.', 'error');
@@ -1776,7 +1826,7 @@
     }
 
     // Display results
-    function displayResults(result) {
+    function displayResults(result, isPrerun = false) {
         // Show results section
         document.getElementById('results-section').classList.add('active');
 
@@ -1794,18 +1844,34 @@
         }
 
         // Update subtitle
-        let subtitle = `Processing time: ${result.inference_time.toFixed(2)}s`;
+        const prerunHtml = '<span class="prerun-badge" style="background: rgba(123, 171, 174, 0.2); color: #7BABAE; padding: 2px 8px; border-radius: 4px; font-weight: 600; font-size: 0.75rem; text-transform: uppercase;">prerun</span>';
+        let subtitle = isPrerun ? prerunHtml : `Processing time: ${result.inference_time.toFixed(2)}s`;
         if (result.sahi_tiles) {
             subtitle += ` • SAHI mode (${result.sahi_tiles} tiles)`;
         }
-        document.getElementById('results-subtitle').textContent = subtitle;
+        document.getElementById('results-subtitle').innerHTML = subtitle;
 
         // Update stats
         document.getElementById('bird-count').textContent = result.bird_count;
-        document.getElementById('inference-time').textContent = result.inference_time.toFixed(1) + 's';
+        
+        const timeValue = document.getElementById('inference-time-value');
+        const timeBadge = document.getElementById('prerun-badge');
+        
+        if (isPrerun) {
+            timeValue.style.display = 'none';
+            timeBadge.style.display = 'inline-block';
+        } else {
+            timeValue.style.display = 'inline';
+            timeValue.textContent = result.inference_time.toFixed(1) + 's';
+            timeBadge.style.display = 'none';
+        }
 
         // Show annotated image
-        document.getElementById('result-image').src = 'data:image/jpeg;base64,' + result.annotated_image_base64;
+        if (result.annotated_image_base64 && result.annotated_image_base64 !== '...') {
+            document.getElementById('result-image').src = 'data:image/jpeg;base64,' + result.annotated_image_base64;
+        } else if (pendingImage && pendingImage.src) {
+            document.getElementById('result-image').src = pendingImage.src;
+        }
 
         // Show species breakdown
         const speciesBreakdown = document.getElementById('species-breakdown');
