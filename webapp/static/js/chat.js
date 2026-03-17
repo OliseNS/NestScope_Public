@@ -168,17 +168,22 @@ class NestChat {
 
                     // 2. Natural word-by-word streaming
                     let currentText = '';
-                    const words = cleanAnswer.split(' ');
+                    const words = cleanAnswer.split(/(\s+)/); // Preserve spaces
                     let wordIndex = 0;
 
                     const streamInterval = setInterval(() => {
                         if (wordIndex < words.length) {
-                            currentText += words[wordIndex] + ' ';
-                            contentDiv.innerHTML = this.formatMarkdown(currentText);
+                            currentText += words[wordIndex];
+                            
+                            // Only render if we just finished a word or tag
+                            if (words[wordIndex].trim().length > 0 || wordIndex === words.length - 1) {
+                                contentDiv.innerHTML = this.formatMarkdown(currentText);
+                            }
+                            
                             wordIndex++;
                             
-                            // 3. Scroll during streaming so user sees progress
-                            if (wordIndex % 3 === 0) { // Scroll every 3 words for smoothness
+                            // 3. Throttle scrolling for better performance
+                            if (wordIndex % 10 === 0) { 
                                 this.scrollToBottom();
                             }
                         } else {
@@ -440,11 +445,17 @@ class NestChat {
                 break;
 
             case 'answer_chunk':
-                // Update content as it streams, but hide artifact code blocks
-                const streamingText = state.fullAnswer + event.content;
-                const displayText = this.hideArtifactsDuringStreaming(streamingText);
-                contentDiv.innerHTML = this.formatMarkdown(displayText);
-                this.scrollToBottom();
+                // Update full answer reference
+                state.fullAnswer += event.content;
+                
+                // Throttle markdown rendering for performance
+                const now = Date.now();
+                if (!this.lastRenderTime || now - this.lastRenderTime > 150) {
+                    const displayText = this.hideArtifactsDuringStreaming(state.fullAnswer);
+                    contentDiv.innerHTML = this.formatMarkdown(displayText);
+                    this.lastRenderTime = now;
+                    this.scrollToBottom();
+                }
                 break;
 
             case 'answer_end':
@@ -531,8 +542,7 @@ class NestChat {
     hideArtifactsDuringStreaming(text) {
         /**
          * Replace artifact blocks with loading animations during streaming.
-         * Show code preview so users can see progress instead of black box.
-         * Supports both ```artifact and ```html blocks for better compatibility.
+         * Show a clean placeholder so users know something is being built.
          */
         // Match both ```artifact and ```html blocks
         const artifactRegex = /```(?:artifact|html)\n([\s\S]*?)(?:```|$)/gi;
@@ -540,16 +550,9 @@ class NestChat {
         let artifactCount = 0;
         const textWithPlaceholders = text.replace(artifactRegex, (match, code) => {
             artifactCount++;
-            // Show truncated code preview (first 500 chars)
-            const preview = this.escapeHtml(code.substring(0, 500));
-            const isTruncated = code.length > 500;
-
             return `\n\n<div class="artifact-loading" data-artifact-index="${artifactCount}">
                 <div class="artifact-loading-content"></div>
-                <div class="artifact-loading-text">Building visualization...</div>
-                <div class="artifact-code-preview">
-                    <pre style="margin: 0.5rem 0; padding: 0.75rem; background: rgba(0,0,0,0.03); border-radius: 6px; font-size: 0.75rem; line-height: 1.4; overflow-x: auto; max-height: 200px; overflow-y: auto; color: var(--text-secondary);">${preview}${isTruncated ? '\n...' : ''}</pre>
-                </div>
+                <div class="artifact-loading-text">Generating visualization...</div>
             </div>\n\n`;
         });
 
@@ -673,20 +676,6 @@ class NestChat {
 
         // Auto-adjust iframe height after load
         iframe.addEventListener('load', () => {
-            // 1. Automatic one-time reload for stability (ensures Chart.js/Canvas renders correctly)
-            if (!iframe.dataset.autoReloaded) {
-                setTimeout(() => {
-                    iframe.dataset.autoReloaded = "true";
-                    console.log("Auto-reloading artifact for stability...");
-                    if (iframe.src) {
-                        iframe.src = iframe.src; 
-                    } else if (iframe.srcdoc) {
-                        iframe.srcdoc = iframe.srcdoc;
-                    }
-                }, 100); // Very quick reload
-                return;
-            }
-
             // Wait for scripts (like Chart.js) to fully execute and render
             setTimeout(() => {
                 // Remove loading state

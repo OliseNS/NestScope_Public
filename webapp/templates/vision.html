@@ -1551,29 +1551,41 @@
     });
 
     // Load example images
-    function loadExamples() {
+    async function loadExamples() {
         const examplesGrid = document.getElementById('examples-grid');
-        const examples = [
-            'example_1.jpg',
-            'example_2.jpg',
-            'example_3.jpg',
-            'example_4.jpg',
-            'example_5.jpg',
-            'example_6.jpg',
-            'example_7.jpg',
-            'example_8.jpg',
-            'example_9.jpg',
-            'example_10.jpg'
+        const fallbackExamples = [
+            'example_1.jpg', 'example_2.jpg', 'example_3.jpg', 'example_4.jpg', 'example_5.jpg',
+            'example_6.jpg', 'example_7.jpg', 'example_8.jpg', 'example_9.jpg', 'example_10.jpg'
         ];
 
-        examplesGrid.innerHTML = examples.map(filename => `
-            <div class="example-card" onclick="selectExample('${filename}')">
-                <img src="/static/examples/${filename}" alt="Example bird image">
-                <div class="example-overlay">
-                    <div class="example-label">Click to Analyze</div>
+        try {
+            const response = await fetch('/cv/examples');
+            let examples = fallbackExamples;
+            
+            if (response.ok) {
+                const data = await response.json();
+                examples = data.examples || fallbackExamples;
+            }
+
+            examplesGrid.innerHTML = examples.map(filename => `
+                <div class="example-card" onclick="selectExample('${filename}')">
+                    <img src="/static/examples/${filename}" alt="Example bird image">
+                    <div class="example-overlay">
+                        <div class="example-label">Click to Analyze</div>
+                    </div>
                 </div>
-            </div>
-        `).join('');
+            `).join('');
+        } catch (error) {
+            console.warn('Error loading examples from API, using fallback:', error);
+            examplesGrid.innerHTML = fallbackExamples.map(filename => `
+                <div class="example-card" onclick="selectExample('${filename}')">
+                    <img src="/static/examples/${filename}" alt="Example bird image">
+                    <div class="example-overlay">
+                        <div class="example-label">Click to Analyze</div>
+                    </div>
+                </div>
+            `).join('');
+        }
     }
 
     // Select example image
@@ -1936,13 +1948,20 @@
         } else if (fallbackSrc) {
             // It's a pre-run or fallback, we need to draw boxes ourselves
             resultImg.src = fallbackSrc;
-            
-            // Draw boxes after image loads
-            resultImg.onload = () => {
+
+            // Draw boxes after image loads (with fallback for cached images)
+            const handleLoad = () => {
                 drawPrerunBoxes(resultImg, result.detections);
-                resultImg.onload = null; // Prevent loops
+                resultImg.onload = null;
             };
-        } else if (pendingImage && pendingImage.src) {
+
+            if (resultImg.complete) {
+                handleLoad();
+            } else {
+                resultImg.onload = handleLoad;
+            }
+        }
+ else if (pendingImage && pendingImage.src) {
             resultImg.src = pendingImage.src;
         }
 
@@ -2088,10 +2107,22 @@
     });
 
     // Initialize on page load
-    window.addEventListener('DOMContentLoaded', () => {
-        loadExamples();
-        // Show loading screen on initial load
-        initDetector(true);
+    window.addEventListener('DOMContentLoaded', async () => {
+        console.log('DOM Content Loaded - Initializing NestVision');
+        
+        // 1. Load examples (starts immediately)
+        const examplesPromise = loadExamples();
+        
+        // 2. Initialize detector
+        try {
+            await initDetector(true);
+        } catch (err) {
+            console.error('Initial detector load failed:', err);
+        }
+        
+        // Ensure examples are finished
+        await examplesPromise;
+        console.log('NestVision Initialization complete');
     });
 </script>
 {% endblock %}
