@@ -13,3 +13,4 @@ openai==1.55.3
 python-dotenv==1.0.0
 pydantic==2.5.3
 PyYAML==6.0.1
+sahi==0.11.36
