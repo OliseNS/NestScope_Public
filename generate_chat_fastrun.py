@@ -12,7 +12,7 @@ os.environ['PASSWORD'] = 'mock_password'
 
 from main import AgenticSQLChatbot, DB_PATH, MODEL_NAME
 
-async def generate_prerun_data():
+async def generate_fastrun_data():
     load_dotenv()
     
     # Use same params as main.py
@@ -66,10 +66,10 @@ async def generate_prerun_data():
             import traceback
             traceback.print_exc()
             
-    with open("webapp/static/data/prerun_chat.json", "w") as f:
+    with open("webapp/static/data/fastrun_chat.json", "w") as f:
         json.dump(results, f, indent=2)
-    
-    print(f"\nSaved {len(results)} results to webapp/static/data/prerun_chat.json")
+
+    print(f"\nSaved {len(results)} results to webapp/static/data/fastrun_chat.json")
 
 if __name__ == "__main__":
-    asyncio.run(generate_prerun_data())
+    asyncio.run(generate_fastrun_data())

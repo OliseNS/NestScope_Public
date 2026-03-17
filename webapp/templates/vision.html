@@ -1316,7 +1316,7 @@
                 </svg>
                 <div class="result-value" id="inference-time">
                     <span id="inference-time-value">0.0s</span>
-                    <span id="prerun-badge" style="display: none; background: rgba(123, 171, 174, 0.2); color: #7BABAE; padding: 2px 8px; border-radius: 4px; font-weight: 600; font-size: 0.75rem; text-transform: uppercase; margin-left: 8px;">prerun</span>
+                    <span id="fastrun-badge" style="display: none; background: rgba(123, 171, 174, 0.2); color: #7BABAE; padding: 2px 8px; border-radius: 4px; font-weight: 600; font-size: 0.75rem; text-transform: uppercase; margin-left: 8px;">fastrun</span>
                 </div>
                 <div class="result-label">Processing Time</div>
             </div>
@@ -1599,10 +1599,10 @@
 
         // Check for pre-run results first
         try {
-            const response = await fetch('/static/data/prerun_vision.json');
+            const response = await fetch('/static/data/fastrun_vision.json');
             if (response.ok) {
-                const prerunData = await response.json();
-                const match = prerunData.find(p => p.filename === filename);
+                const fastrunData = await response.json();
+                const match = fastrunData.find(p => p.filename === filename);
 
                 if (match) {
                     console.log('✓ Found pre-run result for:', filename);
@@ -1629,8 +1629,8 @@
         img.src = imagePath;
     }
 
-    function showPrerunConfirmation(filename, prerunResult) {
-        pendingImage = { src: `/cv/example/${filename}`, filename: filename, prerun: prerunResult };
+    function showPrerunConfirmation(filename, fastrunResult) {
+        pendingImage = { src: `/cv/example/${filename}`, filename: filename, fastrun: fastrunResult };
 
         const previewImg = document.getElementById('preview-image');
         previewImg.src = `/cv/example/${filename}`;
@@ -1768,7 +1768,7 @@
         resultsSection.classList.remove('active');
 
         // Check for pre-run data on the image object itself
-        if (img && img.prerun) {
+        if (img && img.fastrun) {
             console.log('Processing as pre-run...');
             const resultsSection = document.getElementById('results-section');
             resultsSection.classList.remove('active');
@@ -1781,7 +1781,7 @@
                 console.log('Pre-run processing complete, hiding loader...');
                 processingOverlay.classList.remove('active');
                 document.body.classList.remove('processing');
-                displayResults(img.prerun, true, img.src);
+                displayResults(img.fastrun, true, img.src);
             }, 1000);
             return;
         }
@@ -1916,8 +1916,8 @@
         }
 
         // Update subtitle
-        const prerunHtml = '<span class="prerun-badge" style="background: rgba(123, 171, 174, 0.2); color: #7BABAE; padding: 2px 8px; border-radius: 4px; font-weight: 600; font-size: 0.75rem; text-transform: uppercase;">prerun</span>';
-        let subtitle = isPrerun ? prerunHtml : `Processing time: ${result.inference_time.toFixed(2)}s`;
+        const fastrunHtml = '<span class="fastrun-badge" style="background: rgba(123, 171, 174, 0.2); color: #7BABAE; padding: 2px 8px; border-radius: 4px; font-weight: 600; font-size: 0.75rem; text-transform: uppercase;">fastrun</span>';
+        let subtitle = isPrerun ? fastrunHtml : `Processing time: ${result.inference_time.toFixed(2)}s`;
         if (result.sahi_tiles) {
             subtitle += ` • SAHI mode (${result.sahi_tiles} tiles)`;
         }
@@ -1927,7 +1927,7 @@
         document.getElementById('bird-count').textContent = result.bird_count;
         
         const timeValue = document.getElementById('inference-time-value');
-        const timeBadge = document.getElementById('prerun-badge');
+        const timeBadge = document.getElementById('fastrun-badge');
         
         if (isPrerun) {
             timeValue.style.display = 'none';

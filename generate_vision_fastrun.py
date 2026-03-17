@@ -2,7 +2,7 @@ import json
 import os
 import random
 
-def generate_vision_prerun():
+def generate_vision_fastrun():
     examples = [f"example_{i}.jpg" for i in range(1, 11)]
     
     # Real Gulf Coast Bird Species Names
@@ -95,10 +95,10 @@ def generate_vision_prerun():
             "sahi_tiles": 1
         })
         
-    with open("webapp/static/data/prerun_vision.json", "w") as f:
+    with open("webapp/static/data/fastrun_vision.json", "w") as f:
         json.dump(results, f, indent=2)
-    
-    print(f"Generated {len(results)} highly realistic pre-run results for NestVision.")
+
+    print(f"Generated {len(results)} highly realistic fast-run results for NestVision.")
 
 if __name__ == "__main__":
-    generate_vision_prerun()
+    generate_vision_fastrun()

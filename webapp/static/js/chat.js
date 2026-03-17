@@ -100,8 +100,8 @@ class NestChat {
             return;
         }
 
-        // Check for pre-run results first
-        const isExample = await this.checkPrerun(question);
+        // Check for fast-run results first
+        const isExample = await this.checkFastrun(question);
         if (isExample) {
             return;
         }
@@ -156,15 +156,15 @@ class NestChat {
         return messageDiv;
     }
 
-    async checkPrerun(question) {
+    async checkFastrun(question) {
         try {
-            const response = await fetch('/static/data/prerun_chat.json');
+            const response = await fetch('/static/data/fastrun_chat.json');
             if (!response.ok) return false;
 
-            const prerunData = await response.json();
+            const fastrunData = await response.json();
             const normalizedQuestion = question.toLowerCase().trim();
 
-            const match = prerunData.find(p => p.question.toLowerCase().trim() === normalizedQuestion);
+            const match = fastrunData.find(p => p.question.toLowerCase().trim() === normalizedQuestion);
 
             if (match) {
                 console.log('✓ Found pre-run result for:', question);
@@ -250,13 +250,13 @@ class NestChat {
         return false;
     }
 
-    addAssistantMessage(isPrerun = false) {
+    addAssistantMessage(isFastrun = false) {
         const messageDiv = document.createElement('div');
         messageDiv.className = 'message assistant';
         messageDiv.setAttribute('data-start-time', Date.now());
         messageDiv.innerHTML = `
             <div class="message-timer" style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.5rem; opacity: 0.7;">
-                <span class="timer-text">${isPrerun ? '<span class="prerun-badge" style="background: rgba(123, 171, 174, 0.2); color: #7BABAE; padding: 2px 6px; border-radius: 4px; font-weight: 600; font-size: 0.65rem; text-transform: uppercase;">prerun</span>' : '0s'}</span>
+                <span class="timer-text">${isFastrun ? '<span class="fastrun-badge" style="background: rgba(123, 171, 174, 0.2); color: #7BABAE; padding: 2px 6px; border-radius: 4px; font-weight: 600; font-size: 0.65rem; text-transform: uppercase;">fastrun</span>' : '0s'}</span>
             </div>
             <div class="thinking-indicator">
                 <span>Thinking</span>
@@ -272,7 +272,7 @@ class NestChat {
         this.scrollToBottom();
 
         // Only start timer if NOT pre-run
-        if (!isPrerun) {
+        if (!isFastrun) {
             this.startMessageTimer(messageDiv);
         }
 
