@@ -61,8 +61,28 @@
         }
 
         .navbar-brand-icon {
-            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
             line-height: 1;
+        }
+
+        .navbar-brand-icon img {
+            height: 32px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        /* Toggle logos based on theme */
+        .logo-dark {
+            display: none;
+        }
+
+        [data-theme="light"] .logo-light {
+            display: none;
+        }
+
+        [data-theme="light"] .logo-dark {
+            display: block;
         }
 
         .navbar-nav {
@@ -287,6 +307,10 @@
         }
 
         @media (max-width: 480px) {
+            .brand-text {
+                display: none;
+            }
+
             .navbar-content {
                 padding: 0 0.75rem;
                 position: relative;
@@ -389,7 +413,7 @@
                 padding: 0 0.5rem;
             }
 
-            .navbar-brand span {
+            .brand-text {
                 font-size: 0.875rem;
             }
 
@@ -423,9 +447,10 @@
             <!-- Brand -->
             <a href="/" class="navbar-brand">
                 <div class="navbar-brand-icon">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7c-1.5 0-3-1-4.5-1.5s-3-.5-4.5-.5c-1.5 0-3 1-4 2.5s-1 3.5.5 5 3.5 1.5 5 0 2-3 3.5-3.5 3 .5 4.5 1 3 1 4 0s1-2.5 0-4-2.5-1-4-1Z"/><path d="M8 13c-1 1-2 1.5-3 1.5s-2-.5-2.5-1.5.5-2.5 1.5-3"/><path d="M16 13c1 1 2 1.5 3 1.5s2-.5 2.5-1.5-.5-2.5-1.5-3"/><path d="M12 6v1"/></svg>
+                    <img src="{{ url_for('static', filename='images/logo_light.png') }}" alt="NestScope" class="logo-light">
+                    <img src="{{ url_for('static', filename='images/logo_dark.png') }}" alt="NestScope" class="logo-dark">
                 </div>
-                <span>NestScope</span>
+                <span class="brand-text">NestScope</span>
             </a>
 
             <!-- Main Navigation -->
