@@ -1012,6 +1012,21 @@ async def get_classifier_cls_swift_int8(request: Request):
         raise HTTPException(status_code=404, detail="cls_swift INT8 classifier model not found")
     return FileResponse(model_path, media_type="application/octet-stream")
 
+def find_image_path(filename: str):
+    """Find the path of an image file in any of the possible locations"""
+    possible_dirs = [
+        Path(__file__).parent / "webapp" / "static" / "examples",
+        Path(__file__).parent / "webapp" / "static" / "examples" / "annotated",
+        Path(__file__).parent / "cv_tools" / "images",
+        Path("/app/webapp/static/examples"),
+    ]
+    
+    for images_dir in possible_dirs:
+        image_path = images_dir / filename
+        if image_path.exists():
+            return image_path
+    return None
+
 @app.get("/cv/examples", response_model=ExampleImagesResponse)
 async def get_cv_examples(request: Request):
     """Get list of example images for computer vision"""
@@ -1026,16 +1041,14 @@ async def get_cv_examples(request: Request):
 
 @app.get("/cv/example/{filename}")
 async def get_example_image(filename: str, request: Request):
-    """Get an example image by filename"""
+    """Get an example image by filename from any location"""
     if not request.session.get('authenticated'):
         raise HTTPException(status_code=401, detail="Unauthorized")
 
     try:
-        images_dir = Path(__file__).parent / "cv_tools" / "images"
-        image_path = images_dir / filename
-
-        if not image_path.exists():
-            raise HTTPException(status_code=404, detail="Image not found")
+        image_path = find_image_path(filename)
+        if not image_path:
+            raise HTTPException(status_code=404, detail=f"Image {filename} not found")
 
         with open(image_path, "rb") as f:
             image_bytes = f.read()

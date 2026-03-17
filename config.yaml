@@ -29,7 +29,7 @@ cv:
   # Detection model (NestVision uses Swift)
   # swift_UQ_int8.onnx: INT8 quantized YOLO detection model (3MB - 70% smaller, 4x faster)
   model: models/swift_UQ_int8.onnx
-  default_confidence: 0.30
+  default_confidence: 0.25
   image_size: 1024
 
   # Species Classification

@@ -543,16 +543,30 @@ class NestChat {
         /**
          * Replace artifact blocks with loading animations during streaming.
          * Show a clean placeholder so users know something is being built.
+         * Also shows a preview of the code as it streams.
          */
-        // Match both ```artifact and ```html blocks
         const artifactRegex = /```(?:artifact|html)\n([\s\S]*?)(?:```|$)/gi;
 
         let artifactCount = 0;
         const textWithPlaceholders = text.replace(artifactRegex, (match, code) => {
             artifactCount++;
+            
+            // Show the LATEST part of the code as it streams (tail)
+            let codePreview = code.trim();
+            const maxLength = 800; // Increased to show more context
+            if (codePreview.length > maxLength) {
+                // Show the end of the code so it "scrolls" automatically
+                codePreview = '... ' + codePreview.substring(codePreview.length - maxLength);
+            }
+            
             return `\n\n<div class="artifact-loading" data-artifact-index="${artifactCount}">
-                <div class="artifact-loading-content"></div>
-                <div class="artifact-loading-text">Generating visualization...</div>
+                <div class="artifact-loading-content">
+                    <pre class="code-streaming-preview"><code>${this.escapeHtml(codePreview)}</code></pre>
+                </div>
+                <div class="artifact-loading-text">
+                    <span class="loading-spinner-small"></span>
+                    Generating visualization... This may take a few seconds.
+                </div>
             </div>\n\n`;
         });
 
