@@ -1722,6 +1722,103 @@ class NestChat {
             overflow: auto;
         }
 
+        /* Markdown table styling */
+        .message-content table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            font-size: 0.9rem;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .message-content table thead {
+            background: rgba(123, 171, 174, 0.15);
+        }
+
+        .message-content table th {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-primary);
+            border-bottom: 2px solid var(--surface-border);
+        }
+
+        .message-content table td {
+            padding: 0.75rem 1rem;
+            color: var(--text-secondary);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .message-content table tbody tr:hover {
+            background: rgba(123, 171, 174, 0.05);
+        }
+
+        .message-content table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Code block styling */
+        .message-content pre {
+            background: var(--bg-secondary);
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 1rem 0;
+        }
+
+        .message-content code {
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', 'Source Code Pro', Menlo, Consolas, 'Courier New', monospace;
+            font-size: 0.875rem;
+        }
+
+        .message-content p code {
+            background: var(--bg-secondary);
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+
+        /* List styling */
+        .message-content ul, .message-content ol {
+            margin: 1rem 0;
+            padding-left: 1.5rem;
+        }
+
+        .message-content li {
+            margin: 0.5rem 0;
+            color: var(--text-secondary);
+        }
+
+        /* Headers */
+        .message-content h1, .message-content h2, .message-content h3,
+        .message-content h4, .message-content h5, .message-content h6 {
+            margin: 1.5rem 0 1rem 0;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .message-content h1 { font-size: 1.5rem; }
+        .message-content h2 { font-size: 1.25rem; }
+        .message-content h3 { font-size: 1.1rem; }
+
+        /* Blockquotes */
+        .message-content blockquote {
+            border-left: 3px solid var(--brand-primary);
+            padding-left: 1rem;
+            margin: 1rem 0;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        /* Horizontal rules */
+        .message-content hr {
+            border: none;
+            border-top: 1px solid var(--surface-border);
+            margin: 2rem 0;
+        }
+
         .footer {
             text-align: center;
             padding: 3rem 2rem 2rem;
