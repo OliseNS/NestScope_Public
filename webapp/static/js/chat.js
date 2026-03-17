@@ -769,6 +769,7 @@ class NestChat {
                 iframe.style.display = 'block';
 
                 // Function to adjust height with improved retry logic
+                let lastHeight = 0;
                 const adjustHeight = (retryCount = 0) => {
                     try {
                         const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
@@ -779,6 +780,17 @@ class NestChat {
                         const hasSVG = iframeDoc.querySelector('svg');
                         const hasContent = height > 100 || hasCanvas || hasSVG;
 
+                        // Prevent runaway height growth - if height keeps increasing, stop retrying
+                        if (lastHeight > 0 && height > lastHeight * 1.5 && retryCount > 0) {
+                            console.warn('Chart height growing too fast, stopping adjustment at', lastHeight);
+                            iframe.style.height = Math.min(lastHeight, 600) + 'px';
+                            iframe.style.maxHeight = '600px';
+                            iframe.style.overflow = 'auto';
+                            return;
+                        }
+
+                        lastHeight = height;
+
                         // If content isn't ready and we haven't retried too many times, try again
                         if (!hasContent && retryCount < 5) {
                             setTimeout(() => adjustHeight(retryCount + 1), 300);
@@ -786,10 +798,16 @@ class NestChat {
                         }
 
                         // Set height with padding, capped at 600px
-                        iframe.style.height = Math.min(height + 20, 600) + 'px';
+                        const finalHeight = Math.min(height + 20, 600);
+                        iframe.style.height = finalHeight + 'px';
+                        iframe.style.maxHeight = '600px';
+                        iframe.style.overflow = 'auto';
+
+                        console.log(`Iframe height set to ${finalHeight}px (content: ${height}px)`);
                     } catch (e) {
                         // Cross-origin restrictions - use default height
                         iframe.style.height = '500px';
+                        iframe.style.maxHeight = '600px';
                     }
                 };
 
@@ -1062,10 +1080,19 @@ class NestChat {
 
         // Create a unique signature for this dataset to prevent duplicates
         const dataSignature = JSON.stringify(data.slice(0, 3).map(row => `${getLat(row)},${getLon(row)}`));
-        const existingMap = messageDiv.querySelector(`.map-container[data-signature="${dataSignature}"]`);
+
+        // Check for existing map that's fully initialized (has data-initialized attribute)
+        const existingMap = messageDiv.querySelector(`.map-container[data-signature="${dataSignature}"][data-initialized="true"]`);
 
         if (existingMap) {
-            console.log('⚠️ Map with this data already exists, skipping duplicate render');
+            console.log('⚠️ Map with this data already exists and is initialized, skipping duplicate render');
+            return;
+        }
+
+        // Check if map is currently being initialized
+        const pendingMap = messageDiv.querySelector(`.map-container[data-signature="${dataSignature}"][data-initializing="true"]`);
+        if (pendingMap) {
+            console.log('⚠️ Map is currently being initialized, skipping duplicate render');
             return;
         }
 
@@ -1077,6 +1104,7 @@ class NestChat {
         const mapId = 'map-' + Date.now();
         mapContainer.id = mapId;
         mapContainer.setAttribute('data-signature', dataSignature);
+        mapContainer.setAttribute('data-initializing', 'true');
 
         // Add fullscreen button
         const fullscreenBtn = document.createElement('button');
@@ -1243,6 +1271,11 @@ class NestChat {
                 // Invalidate map size to fix rendering issues
                 setTimeout(() => map.invalidateSize(), 100);
             });
+
+            // Mark map as fully initialized
+            mapContainer.setAttribute('data-initialized', 'true');
+            mapContainer.removeAttribute('data-initializing');
+            console.log('✅ Map fully initialized with', validCoords.length, 'markers');
         }, 100);
     }
 
