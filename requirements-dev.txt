@@ -1,0 +1,13 @@
+# Development dependencies for prerun generation scripts
+# Install with: pip install -r requirements-dev.txt
+# These are NOT needed for production runtime (client-side inference)
+
+# Production runtime dependencies
+-r requirements.txt
+
+# ML dependencies for prerun generation only
+ultralytics>=8.0.0
+sahi==0.11.36
+opencv-python>=4.8.0
+torch>=2.0.0
+torchvision>=0.15.0
