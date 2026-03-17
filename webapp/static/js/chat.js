@@ -29,6 +29,25 @@ class NestChat {
         window.addEventListener('themechange', () => {
             this.updateArtifactThemes();
         });
+
+        // ESC key to exit fullscreen (YouTube-style)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                // Exit any fullscreen maps
+                const fullscreenMap = document.querySelector('.map-container.fullscreen');
+                if (fullscreenMap) {
+                    const btn = fullscreenMap.querySelector('.map-fullscreen-btn');
+                    if (btn) btn.click();
+                }
+
+                // Exit any fullscreen artifacts
+                const fullscreenArtifact = document.querySelector('.artifact-container.fullscreen');
+                if (fullscreenArtifact) {
+                    const btn = fullscreenArtifact.querySelector('.artifact-fullscreen-btn');
+                    if (btn) btn.click();
+                }
+            }
+        });
     }
 
     setupEventListeners() {
@@ -815,9 +834,23 @@ class NestChat {
 
     toggleArtifactFullscreen(container, iframe) {
         if (container.classList.contains('fullscreen')) {
-            // Exit fullscreen
+            // Exit fullscreen - restore to original parent
             container.classList.remove('fullscreen');
             iframe.style.height = Math.min(iframe.contentDocument.body.scrollHeight + 20, 600) + 'px';
+
+            // Restore to original parent
+            if (container._originalParent) {
+                if (container._originalNextSibling) {
+                    container._originalParent.insertBefore(container, container._originalNextSibling);
+                } else {
+                    container._originalParent.appendChild(container);
+                }
+                delete container._originalParent;
+                delete container._originalNextSibling;
+            }
+
+            // Re-enable body scroll
+            document.body.style.overflow = '';
 
             // Update button icon
             const btn = container.querySelector('.artifact-fullscreen-btn');
@@ -827,9 +860,20 @@ class NestChat {
                 </svg>
             `;
         } else {
-            // Enter fullscreen
+            // Enter fullscreen - move to body (YouTube-style)
+            // Store original parent and position
+            container._originalParent = container.parentElement;
+            container._originalNextSibling = container.nextSibling;
+
+            // Move to body to escape container constraints
+            document.body.appendChild(container);
+
+            // Apply fullscreen class
             container.classList.add('fullscreen');
             iframe.style.height = '100vh';
+
+            // Disable body scroll
+            document.body.style.overflow = 'hidden';
 
             // Update button icon to close
             const btn = container.querySelector('.artifact-fullscreen-btn');
@@ -1117,14 +1161,27 @@ class NestChat {
                 }).addTo(map);
             });
 
-            // Fullscreen toggle
+            // Fullscreen toggle (YouTube-style)
             let isFullscreen = false;
             fullscreenBtn.addEventListener('click', () => {
                 isFullscreen = !isFullscreen;
-                mapContainer.classList.toggle('fullscreen');
 
-                // Update button icon
                 if (isFullscreen) {
+                    // Enter fullscreen - move to body to escape container constraints
+                    // Store original parent and position
+                    mapContainer._originalParent = mapContainer.parentElement;
+                    mapContainer._originalNextSibling = mapContainer.nextSibling;
+
+                    // Move to body
+                    document.body.appendChild(mapContainer);
+
+                    // Apply fullscreen class
+                    mapContainer.classList.add('fullscreen');
+
+                    // Disable body scroll
+                    document.body.style.overflow = 'hidden';
+
+                    // Update button icon
                     fullscreenBtn.innerHTML = `
                         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
@@ -1132,6 +1189,24 @@ class NestChat {
                     `;
                     fullscreenBtn.title = 'Exit fullscreen';
                 } else {
+                    // Exit fullscreen - restore to original parent
+                    mapContainer.classList.remove('fullscreen');
+
+                    // Restore to original parent
+                    if (mapContainer._originalParent) {
+                        if (mapContainer._originalNextSibling) {
+                            mapContainer._originalParent.insertBefore(mapContainer, mapContainer._originalNextSibling);
+                        } else {
+                            mapContainer._originalParent.appendChild(mapContainer);
+                        }
+                        delete mapContainer._originalParent;
+                        delete mapContainer._originalNextSibling;
+                    }
+
+                    // Re-enable body scroll
+                    document.body.style.overflow = '';
+
+                    // Update button icon
                     fullscreenBtn.innerHTML = `
                         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
