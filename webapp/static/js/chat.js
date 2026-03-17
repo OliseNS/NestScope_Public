@@ -16,6 +16,11 @@ class NestChat {
         this.clearBtn = document.getElementById('clear-chat-btn');
         this.downloadBtn = document.getElementById('download-chat-btn');
 
+        // Throttle control for smooth scrolling
+        this.lastScrollTime = 0;
+        this.scrollThrottle = 150; // ms between scroll calls
+        this.pendingScroll = false;
+
         this.setupEventListeners();
         this.autoResizeTextarea();
         this.setupScrollButton();
@@ -179,13 +184,11 @@ class NestChat {
                             if (words[wordIndex].trim().length > 0 || wordIndex === words.length - 1) {
                                 contentDiv.innerHTML = this.formatMarkdown(currentText);
                             }
-                            
+
                             wordIndex++;
-                            
-                            // 3. Throttle scrolling for better performance
-                            if (wordIndex % 10 === 0) { 
-                                this.scrollToBottom();
-                            }
+
+                            // 3. Smooth scrolling during stream (throttled automatically)
+                            this.scrollToBottom();
                         } else {
                             clearInterval(streamInterval);
                             
@@ -685,9 +688,6 @@ class NestChat {
         artifactContainer.appendChild(iframe);
         messageDiv.appendChild(artifactContainer);
 
-        // Scroll to show the loading artifact
-        this.scrollToBottom();
-
         // Auto-adjust iframe height after load
         iframe.addEventListener('load', () => {
             // Wait for scripts (like Chart.js) to fully execute and render
@@ -698,18 +698,24 @@ class NestChat {
                 header.style.display = 'flex';
                 iframe.style.display = 'block';
 
-                // Function to adjust height with retry
+                // Function to adjust height with improved retry logic
                 const adjustHeight = (retryCount = 0) => {
                     try {
                         const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
                         const height = iframeDoc.body.scrollHeight;
 
-                        // If height is too small and we haven't retried too many times, try again
-                        if (height < 100 && retryCount < 3) {
-                            setTimeout(() => adjustHeight(retryCount + 1), 200);
+                        // Check if content is actually rendered (not just loaded)
+                        const hasCanvas = iframeDoc.querySelector('canvas');
+                        const hasSVG = iframeDoc.querySelector('svg');
+                        const hasContent = height > 100 || hasCanvas || hasSVG;
+
+                        // If content isn't ready and we haven't retried too many times, try again
+                        if (!hasContent && retryCount < 5) {
+                            setTimeout(() => adjustHeight(retryCount + 1), 300);
                             return;
                         }
 
+                        // Set height with padding, capped at 600px
                         iframe.style.height = Math.min(height + 20, 600) + 'px';
                     } catch (e) {
                         // Cross-origin restrictions - use default height
@@ -719,9 +725,9 @@ class NestChat {
 
                 adjustHeight();
 
-                // Scroll to show the fully loaded artifact
-                this.scrollToBottom();
-            }, 300); // Wait 300ms for scripts to execute
+                // Scroll to show the fully loaded artifact (force to ensure it executes)
+                this.scrollToBottom(true);
+            }, 500); // Wait 500ms for scripts to execute
         });
 
         // Add error handler for iframe loading failures
@@ -1482,6 +1488,8 @@ class NestChat {
             overflow: hidden;
             background: var(--surface-base);
             box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            min-height: 300px;
+            will-change: height;
         }
 
         .map-container {
@@ -1746,12 +1754,29 @@ class NestChat {
         });
     }
 
-    scrollToBottom() {
+    scrollToBottom(force = false) {
         /**
-         * Smart scroll: only auto-scroll if user is already at or near the bottom.
-         * This allows users to scroll up and read previous messages while new content streams.
+         * Smart scroll with throttling: only auto-scroll if user is already at or near the bottom.
+         * Uses requestAnimationFrame for smooth scrolling and throttles calls to prevent jank.
          */
-        setTimeout(() => {
+        const now = Date.now();
+
+        // Throttle: skip if called too recently (unless forced)
+        if (!force && now - this.lastScrollTime < this.scrollThrottle) {
+            // Schedule a pending scroll to ensure we don't miss the final position
+            if (!this.pendingScroll) {
+                this.pendingScroll = true;
+                setTimeout(() => {
+                    this.pendingScroll = false;
+                    this.scrollToBottom(true);
+                }, this.scrollThrottle);
+            }
+            return;
+        }
+
+        this.lastScrollTime = now;
+
+        requestAnimationFrame(() => {
             const scrollContainer = this.chatMessages;
             const scrollTop = scrollContainer.scrollTop;
             const scrollHeight = scrollContainer.scrollHeight;
@@ -1765,7 +1790,7 @@ class NestChat {
                 scrollContainer.scrollTop = scrollHeight;
             }
             // Otherwise, user has scrolled up - don't interrupt them
-        }, 100);
+        });
     }
 
     getChartColor(index, alpha = 1) {
