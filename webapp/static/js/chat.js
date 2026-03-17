@@ -416,14 +416,18 @@ class NestChat {
                                             });
                                         }
 
-                                        // Render data table (always show raw data)
+                                        // Render data table and map ONLY if not already rendered
+                                        // (they may have been rendered when results event arrived)
                                         if (results && results.length > 0) {
-                                            this.renderDataTable(messageDiv, results);
-                                        }
+                                            const existingTable = messageDiv.querySelector('.data-table-container');
+                                            const existingMap = messageDiv.querySelector('.map-container');
 
-                                        // Render map using Leaflet (traditional method)
-                                        if (results && results.length > 0) {
-                                            this.renderMap(messageDiv, results);
+                                            if (!existingTable) {
+                                                this.renderDataTable(messageDiv, results);
+                                            }
+                                            if (!existingMap) {
+                                                this.renderMap(messageDiv, results);
+                                            }
                                         }
 
                                         this.scrollToBottom();
