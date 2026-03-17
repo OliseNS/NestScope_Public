@@ -780,6 +780,7 @@
         width: 100%;
         height: auto;
         display: block;
+        cursor: pointer;
     }
 
     .result-image-container::after {
@@ -1895,6 +1896,9 @@
 
     // Display results
     function displayResults(result, isPrerun = false, fallbackSrc = null) {
+        // Update currentResult so fullscreen works
+        currentResult = result;
+
         // Show results section
         document.getElementById('results-section').classList.add('active');
 
