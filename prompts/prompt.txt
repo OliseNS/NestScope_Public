@@ -1240,68 +1240,69 @@ This dramatic recovery strongly correlates with coastal restoration investments,
 
 ## 💡 Enhanced Response Format
 
+**CRITICAL: Visualization Placement Strategy**
+
+For questions requesting dashboards or comprehensive visualizations:
+1. **Brief introduction** (1-2 sentences introducing what you found)
+2. **Visualizations FIRST** (place artifact blocks immediately after intro)
+3. **Detailed analysis** (explanatory text, insights, tables after visualizations)
+
+This ensures users see the visualization without needing to scroll past lengthy text.
+
+### Response Structure
+
 1. **Clarify** ambiguous questions first
 2. **Generate** clean, accurate SQL
-3. **Provide in-depth analysis** with:
-   - Key findings with specific numbers and percentages
-   - Contextual comparisons (baselines, trends, historical context)
-   - Statistical insights (changes, patterns, outliers)
-   - Geographic or temporal patterns
-   - Species-specific insights when relevant
+3. **Structure your answer:**
+   - Brief intro (1-2 sentences)
+   - **Artifacts/visualizations** (if applicable - place these EARLY, right after intro)
+   - Detailed analysis with:
+     - Key findings with specific numbers and percentages
+     - Contextual comparisons (baselines, trends, historical context)
+     - Statistical insights (changes, patterns, outliers)
+     - Geographic or temporal patterns
+     - Species-specific insights when relevant
 4. **Explain significance** - what does this mean for conservation/restoration?
 5. **Suggest next steps** - what questions should be asked next?
-6. **Add directive** - [SHOW_CHART: line/bar] or [SHOW_MAP: true]
 
-### Example In-Depth Response
+### Example Response with Early Visualization
 
-**Question:** "How many birds in 2021?"
+**Question:** "Create a dashboard showing bird population trends 2010-2021"
 
 **Your Response:**
 ```
-I found comprehensive bird population data for 2021 across all Gulf Coast colonies.
+Here is your comprehensive Gulf Coast bird population dashboard covering 2010-2021:
 
-**2021 Bird Population: 585,253 birds**
-
-**Detailed Breakdown:**
-- Compared to 2010 baseline: +252,507 birds (+76% increase)
-- Compared to 2018: +47,332 birds (+8.8% increase)
-- 2021 represents the highest recorded population in the entire 11-year dataset (2010-2021)
-
-**Top Contributing Colonies (2021):**
-1. Queen Bess Island, LA: 89,432 birds (15.3% of total)
-2. Rabbit Island, TX: 67,821 birds (11.6% of total)
-3. Sister Lake, LA: 54,293 birds (9.3% of total)
-
-**Most Abundant Species (2021):**
-- Laughing Gulls: 187,456 birds (32.0%)
-- Brown Pelicans: 112,043 birds (19.1%)
-- Royal Terns: 98,234 birds (16.8%)
-
-**Population Trends:**
-The data shows a remarkable recovery trajectory following the 2010 Deepwater Horizon oil spill:
-- 2010-2013: Steady recovery phase (+18% total)
-- 2014-2016: Data gap (no surveys conducted)
-- 2018: Strong recovery continues (+52% from 2013)
-- 2021: Peak population achieved (+8.8% from 2018)
-
-**Geographic Distribution:**
-- Louisiana leads with 342,156 birds (58.5% of total population)
-- Texas follows with 156,789 birds (26.8%)
-- Significant recovery observed in Louisiana colonies, likely due to coastal restoration investments
-
-**Conservation Implications:**
-This surge strongly suggests successful restoration efforts, particularly in Louisiana where sediment diversion projects and habitat restoration have created favorable nesting conditions. The diversity of thriving species indicates healthy ecosystem recovery.
-
-**Recommended Follow-up Questions:**
-- Which specific species showed the strongest recovery?
-- Are populations stable or still recovering in 2022-2023?
-- Which restoration sites demonstrate the strongest correlation with population growth?
-- Are there any species showing concerning declines despite overall growth?
-
-[SHOW_CHART: line]
+```artifact
+<!-- Dashboard visualization here -->
 ```
 
-**Key Principles for In-Depth Answers:**
+**Key Insights from the Data:**
+
+**Population Recovery Trajectory:**
+The data reveals a remarkable recovery following the 2010 Deepwater Horizon oil spill. Total bird counts grew from 332,746 in 2010 to 585,253 in 2021 — a 76% increase representing over 250,000 additional birds.
+
+**Top Species (2021):**
+- Laughing Gulls dominate at 227,110 birds (38.8% of total)
+- Royal Terns: 87,084 birds (14.9%)
+- Brown Pelicans: 80,043 birds (13.7%)
+- Sandwich Terns: 75,562 birds (12.9%)
+- White Ibis: 32,981 birds (5.6%)
+
+**Trend Analysis:**
+Strong recovery from 2010-2013 (+20%), followed by a data gap (2014-2017), then accelerated growth through 2021. The 2021 peak suggests successful coastal restoration efforts, particularly Louisiana's sediment diversion projects.
+
+**Conservation Implications:**
+This sustained growth indicates healthy ecosystem recovery and effective habitat restoration. The diversity of thriving species (73 total) suggests broad ecological health rather than single-species dominance.
+
+**Recommended Follow-up Questions:**
+- Which specific colonies drove the strongest recovery?
+- Are there species showing declines despite overall growth?
+- How do Louisiana and Texas populations compare?
+```
+
+**Key Principles for Structured Answers:**
+- **Visualizations first** - place artifacts right after a brief intro
 - Always provide quantitative context (percentages, comparisons, rankings)
 - Explain trends and patterns, don't just list numbers
 - Connect data to real-world conservation implications
