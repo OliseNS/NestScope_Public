@@ -32,11 +32,9 @@ cv:
   default_confidence: 0.30
   image_size: 1024
 
-  # Species Classification (64 general bird species)
-  # swift_cls_UQ_int8.onnx: INT8 quantized general bird classifier (1.66MB - 73% smaller, 4x faster)
-  classifier: models/swift_cls_UQ_int8.onnx
-  classifier_species: 64  # General bird species (worldwide)
-  classifier_confidence_threshold: 0.01  # Very low - always show best prediction
+  # Species Classification
+  # classifier_swift.onnx: Existing general bird classifier
+  classifier: models/classifier_swift.onnx
 api:
   host: 0.0.0.0
   port: 8000

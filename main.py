@@ -12,7 +12,6 @@ from starlette.middleware.sessions import SessionMiddleware
 from pydantic import BaseModel
 from typing import Optional, List, Dict, Any
 import sqlite3
-import pandas as pd
 import time
 from datetime import datetime
 from openai import OpenAI
@@ -95,6 +94,7 @@ def require_authentication(request: Request):
 
 # Mount static files and templates for webapp
 app.mount("/static", StaticFiles(directory="webapp/static"), name="static")
+app.mount("/models", StaticFiles(directory="models"), name="models")
 templates = Jinja2Templates(directory="webapp/templates")
 
 # ============================================================================
@@ -344,18 +344,45 @@ class SQLChatbot:
             return f"ERROR: {e}"
 
     def execute_sql_query(self, sql_query: str):
-        """Execute SQL query and return results"""
+        """Execute SQL query and return results as list of dicts"""
         conn = self.get_connection(read_only=True)
+        conn.row_factory = sqlite3.Row  # Enable row factory for dictionary-like access
 
         try:
-            df = pd.read_sql_query(sql_query, conn)
+            cursor = conn.cursor()
+            cursor.execute(sql_query)
+            rows = cursor.fetchall()
             conn.close()
-            return df, None
+
+            # Convert to list of dictionaries
+            results = [dict(row) for row in rows]
+            return results, None
         except Exception as e:
             conn.close()
             return None, str(e)
 
-    async def generate_answer_stream(self, question: str, sql_query: str, results_df, conversation_history: list = None):
+    def _format_results_as_table(self, results: List[Dict[str, Any]], max_rows: int = 50) -> str:
+        """Format list of dicts as a simple text table (replaces pandas to_string)"""
+        if not results:
+            return "No results found."
+
+        # Header
+        headers = list(results[0].keys())
+        header_str = " | ".join(headers)
+        separator = "-" * len(header_str)
+
+        rows = []
+        for row in results[:max_rows]:
+            rows.append(" | ".join(str(row.get(h, "")) for h in headers))
+
+        table = f"{header_str}\n{separator}\n" + "\n".join(rows)
+
+        if len(results) > max_rows:
+            table += f"\n\n... (Showing {max_rows} of {len(results)} rows)"
+
+        return table
+
+    async def generate_answer_stream(self, question: str, sql_query: str, results, conversation_history: list = None):
         """Generate natural language answer with streaming"""
         messages = [
             {"role": "system", "content": self.system_prompt}
@@ -368,9 +395,9 @@ class SQLChatbot:
 
         # Build user message with results
         results_text = "No results found."
-        if results_df is not None and not results_df.empty:
-            results_text = f"Query returned {len(results_df)} rows:\n\n"
-            results_text += results_df.to_string(index=False, max_rows=50)
+        if results:
+            results_text = f"Query returned {len(results)} rows:\n\n"
+            results_text += self._format_results_as_table(results, max_rows=50)
 
         user_message = f"""Question: {question}
 
@@ -510,7 +537,7 @@ class AgenticSQLChatbot(SQLChatbot):
                     'icon': '🔍'
                 }
 
-                results_df, error = self.execute_sql_query(sql_query)
+                results, error = self.execute_sql_query(sql_query)
 
                 # Handle execution errors
                 if error:
@@ -540,15 +567,15 @@ class AgenticSQLChatbot(SQLChatbot):
                 # Success! Return results
                 yield {
                     'type': 'results',
-                    'data': results_df.to_dict('records') if results_df is not None else [],
-                    'count': len(results_df) if results_df is not None else 0
+                    'data': results,
+                    'count': len(results) if results is not None else 0
                 }
 
                 # Generate answer
                 yield {'type': 'answer_start'}
 
                 answer_chunks = []
-                async for chunk in self.generate_answer_stream(question, sql_query, results_df, conversation_history):
+                async for chunk in self.generate_answer_stream(question, sql_query, results, conversation_history):
                     answer_chunks.append(chunk)
                     yield {
                         'type': 'answer_chunk',
@@ -730,6 +757,22 @@ async def health():
 @app.get("/config")
 async def get_config():
     """Get server configuration"""
+    # Hardcoded species mapping for SwiftID (matches models/classifier_swift.onnx)
+    species_names = {
+        "0": "American Oystercatcher", "1": "American White Pelican", 
+        "2": "Black-crowned Night Heron", "3": "Black Skimmer", 
+        "4": "Brown Pelican", "5": "Cattle Egret", "6": "Caspian Tern", 
+        "7": "Double-crested Cormorant", "8": "Forster's Tern", 
+        "9": "Great Blue Heron", "10": "Gull-billed Tern", 
+        "11": "Great Egret", "12": "Great/Snowy Egret", 
+        "13": "Laughing Gull", "14": "Least Tern", 
+        "15": "Neotropic Cormorant", "16": "Reddish Egret", 
+        "17": "Roseate Spoonbill", "18": "Royal Tern", 
+        "19": "Sandwich Tern", "20": "Snowy Egret", 
+        "21": "Sooty Tern", "22": "Tricolored Heron", 
+        "23": "White-faced Ibis", "24": "White Ibis"
+    }
+
     return {
         "model": {
             "name": config['model']['name'],
@@ -737,7 +780,11 @@ async def get_config():
             "max_tokens": config['model']['max_tokens']
         },
         "cv": {
-            "default_confidence": config['cv']['default_confidence']
+            "model": config['cv'].get('model', 'models/swift_UQ_int8.onnx'),
+            "classifier": config['cv'].get('classifier', 'models/classifier_swift.onnx'),
+            "default_confidence": config['cv'].get('default_confidence', 0.30),
+            "image_size": config['cv'].get('image_size', 1024),
+            "species_names": species_names
         }
     }
 
