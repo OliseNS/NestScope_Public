@@ -307,10 +307,6 @@
         }
 
         @media (max-width: 480px) {
-            .brand-text {
-                display: none;
-            }
-
             .navbar-content {
                 padding: 0 0.75rem;
                 position: relative;
@@ -413,10 +409,6 @@
                 padding: 0 0.5rem;
             }
 
-            .brand-text {
-                font-size: 0.875rem;
-            }
-
             .theme-toggle {
                 width: 36px;
                 height: 24px;
@@ -447,10 +439,9 @@
             <!-- Brand -->
             <a href="/" class="navbar-brand">
                 <div class="navbar-brand-icon">
-                    <img src="{{ url_for('static', filename='images/logo_light.png') }}" alt="NestScope" class="logo-light">
-                    <img src="{{ url_for('static', filename='images/logo_dark.png') }}" alt="NestScope" class="logo-dark">
+                    <img src="/static/images/logo_dark.png" alt="NestScope" class="logo-light">
+                    <img src="/static/images/logo_light.png" alt="NestScope" class="logo-dark">
                 </div>
-                <span class="brand-text">NestScope</span>
             </a>
 
             <!-- Main Navigation -->
