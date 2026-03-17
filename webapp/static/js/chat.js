@@ -159,55 +159,58 @@ class NestChat {
                 const contentDiv = messageDiv.querySelector('.message-content');
                 const thinkingIndicator = messageDiv.querySelector('.thinking-indicator');
 
-                // Remove thinking and show content immediately
-                thinkingIndicator.remove();
-                contentDiv.style.display = 'block';
-
                 const { cleanAnswer, artifacts } = this.parseArtifacts(match.answer);
                 
-                // Simulate streaming for the text content
-                let currentText = '';
-                const words = cleanAnswer.split(' ');
-                let wordIndex = 0;
+                // Simulate thinking for a bit before starting the stream
+                setTimeout(() => {
+                    // Remove thinking and show content
+                    thinkingIndicator.remove();
+                    contentDiv.style.display = 'block';
 
-                const streamInterval = setInterval(() => {
-                    if (wordIndex < words.length) {
-                        currentText += words[wordIndex] + ' ';
-                        contentDiv.innerHTML = this.formatMarkdown(currentText);
-                        wordIndex++;
-                        this.scrollToBottom();
-                    } else {
-                        clearInterval(streamInterval);
-                        
-                        // Final render to ensure markdown is perfect
-                        contentDiv.innerHTML = this.formatMarkdown(cleanAnswer);
+                    // Simulate streaming for the text content
+                    let currentText = '';
+                    const words = cleanAnswer.split(' ');
+                    let wordIndex = 0;
 
-                        // Add reasoning (Hidden initially)
-                        if (match.thinkingSteps || match.sqlQuery) {
-                            this.addReasoningSection(messageDiv, match.thinkingSteps || [], match.sqlQuery);
-                        }
+                    const streamInterval = setInterval(() => {
+                        if (wordIndex < words.length) {
+                            currentText += words[wordIndex] + ' ';
+                            contentDiv.innerHTML = this.formatMarkdown(currentText);
+                            wordIndex++;
+                            this.scrollToBottom();
+                        } else {
+                            clearInterval(streamInterval);
+                            
+                            // Final render to ensure markdown is perfect
+                            contentDiv.innerHTML = this.formatMarkdown(cleanAnswer);
 
-                        // Render artifacts only after text stream finishes
-                        if (artifacts && artifacts.length > 0) {
-                            artifacts.forEach(artifact => {
-                                this.renderArtifact(messageDiv, artifact);
+                            // Add reasoning (Hidden initially)
+                            if (match.thinkingSteps || match.sqlQuery) {
+                                this.addReasoningSection(messageDiv, match.thinkingSteps || [], match.sqlQuery);
+                            }
+
+                            // Render artifacts only after text stream finishes
+                            if (artifacts && artifacts.length > 0) {
+                                artifacts.forEach(artifact => {
+                                    this.renderArtifact(messageDiv, artifact);
+                                });
+                            }
+
+                            // Render other components
+                            if (match.results && match.results.length > 0) {
+                                this.renderDataTable(messageDiv, match.results);
+                                this.renderMap(messageDiv, match.results);
+                            }
+
+                            this.conversationHistory.push({
+                                role: 'assistant',
+                                content: cleanAnswer
                             });
+
+                            this.scrollToBottom();
                         }
-
-                        // Render other components
-                        if (match.results && match.results.length > 0) {
-                            this.renderDataTable(messageDiv, match.results);
-                            this.renderMap(messageDiv, match.results);
-                        }
-
-                        this.conversationHistory.push({
-                            role: 'assistant',
-                            content: cleanAnswer
-                        });
-
-                        this.scrollToBottom();
-                    }
-                }, 30); // 30ms for more natural streaming
+                    }, 30); // 30ms for more natural streaming
+                }, 1500); // 1.5s initial "thinking" delay
 
                 return true;
             }
