@@ -743,6 +743,21 @@ class NestChat {
         artifactContainer.appendChild(iframe);
         messageDiv.appendChild(artifactContainer);
 
+        // Force iframe content to render by writing to document
+        // This ensures the content displays immediately
+        setTimeout(() => {
+            if (!iframe.src && iframe.srcdoc) {
+                try {
+                    const doc = iframe.contentDocument || iframe.contentWindow.document;
+                    doc.open();
+                    doc.write(iframe.srcdoc);
+                    doc.close();
+                } catch (e) {
+                    console.warn('Could not force iframe render:', e);
+                }
+            }
+        }, 50);
+
         // Auto-adjust iframe height after load
         iframe.addEventListener('load', () => {
             // Wait for scripts (like Chart.js) to fully execute and render
@@ -1045,13 +1060,23 @@ class NestChat {
             return;
         }
 
-        console.log('Rendering map with', data.length, 'data points');
+        // Create a unique signature for this dataset to prevent duplicates
+        const dataSignature = JSON.stringify(data.slice(0, 3).map(row => `${getLat(row)},${getLon(row)}`));
+        const existingMap = messageDiv.querySelector(`.map-container[data-signature="${dataSignature}"]`);
+
+        if (existingMap) {
+            console.log('⚠️ Map with this data already exists, skipping duplicate render');
+            return;
+        }
+
+        console.log('✅ Rendering map with', data.length, 'data points');
 
         // Create map container
         const mapContainer = document.createElement('div');
         mapContainer.className = 'map-container';
         const mapId = 'map-' + Date.now();
         mapContainer.id = mapId;
+        mapContainer.setAttribute('data-signature', dataSignature);
 
         // Add fullscreen button
         const fullscreenBtn = document.createElement('button');
@@ -1715,52 +1740,51 @@ class NestChat {
         </div>`;
 
                 // Get the next message (assistant response)
-                if (i + 1 < messages.length) {
-                    const nextIndex = i + 1;
-                    if (!selectedIndices || selectedIndices.includes(nextIndex)) {
-                        i++; // Move to assistant message
-                        const assistantMsg = messages[i];
-                        const answerDiv = assistantMsg.querySelector('.message-content');
-                        const answer = answerDiv ? answerDiv.innerHTML : '';
+                // ALWAYS include the assistant response if the user message is selected
+                if (i + 1 < messages.length && messages[i + 1].classList.contains('assistant')) {
+                    i++; // Move to assistant message
+                    const assistantMsg = messages[i];
+                    const answerDiv = assistantMsg.querySelector('.message-content');
+                    const answer = answerDiv ? answerDiv.innerHTML : '';
 
-                        html += `
+                    html += `
         <div class="message assistant">
             <div class="message-content">
                 ${answer}
             </div>`;
 
-                        // Include data tables
-                        const tableContainers = assistantMsg.querySelectorAll('.data-table-container');
-                        tableContainers.forEach((container) => {
-                            html += container.outerHTML;
-                        });
+                    // Include data tables
+                    const tableContainers = assistantMsg.querySelectorAll('.data-table-container');
+                    tableContainers.forEach((container) => {
+                        html += container.outerHTML;
+                    });
 
-                        // Include artifacts
-                        const artifacts = assistantMsg.querySelectorAll('.artifact-iframe');
-                        artifacts.forEach((iframe) => {
-                            // Get artifact HTML from srcdoc or src
-                            let artifactHTML = iframe.srcdoc;
-                            if (!artifactHTML && iframe.src && iframe.src.startsWith('blob:')) {
-                                // If using blob URL, try to get from content document
-                                try {
-                                    const doc = iframe.contentDocument || iframe.contentWindow.document;
-                                    artifactHTML = doc.documentElement.outerHTML;
-                                } catch (e) {
-                                    artifactHTML = '<p>Artifact could not be exported</p>';
-                                }
+                    // Include artifacts
+                    const artifacts = assistantMsg.querySelectorAll('.artifact-iframe');
+                    artifacts.forEach((iframe) => {
+                        // Get artifact HTML from srcdoc or src
+                        let artifactHTML = iframe.srcdoc;
+                        if (!artifactHTML && iframe.src && iframe.src.startsWith('blob:')) {
+                            // If using blob URL, try to get from content document
+                            try {
+                                const doc = iframe.contentDocument || iframe.contentWindow.document;
+                                artifactHTML = doc.documentElement.outerHTML;
+                            } catch (e) {
+                                artifactHTML = '<p>Artifact could not be exported</p>';
                             }
+                        }
 
-                            html += `
+                        html += `
             <div class="artifact-container">
                 ${artifactHTML}
             </div>`;
-                        });
+                    });
 
-                        // Include maps
-                        const maps = assistantMsg.querySelectorAll('.map-container');
-                        maps.forEach((mapContainer) => {
-                            const mapId = mapContainer.id;
-                            html += `
+                    // Include maps
+                    const maps = assistantMsg.querySelectorAll('.map-container');
+                    maps.forEach((mapContainer) => {
+                        const mapId = mapContainer.id;
+                        html += `
             <div class="map-container" id="${mapId}-export">
                 <div style="padding: 2rem; text-align: center; color: var(--text-secondary);">
                     <svg width="48" height="48" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="opacity: 0.5; margin: 0 auto 1rem;">
@@ -1771,13 +1795,12 @@ class NestChat {
                     <div style="font-size: 0.85rem; margin-top: 0.5rem; opacity: 0.7;">Maps cannot be fully exported to static HTML</div>
                 </div>
             </div>`;
-                        });
+                    });
 
-                        html += `
+                    html += `
         </div>`;
 
-                        messageCount++;
-                    }
+                    messageCount++;
                 }
             }
         }
