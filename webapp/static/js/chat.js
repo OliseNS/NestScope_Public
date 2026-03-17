@@ -159,43 +159,59 @@ class NestChat {
                 const contentDiv = messageDiv.querySelector('.message-content');
                 const thinkingIndicator = messageDiv.querySelector('.thinking-indicator');
 
-                // Simulate thinking for a bit for realism (but very fast)
-                setTimeout(() => {
-                    thinkingIndicator.remove();
-                    contentDiv.style.display = 'block';
+                // Remove thinking and show content immediately
+                thinkingIndicator.remove();
+                contentDiv.style.display = 'block';
 
-                    const { cleanAnswer, artifacts } = this.parseArtifacts(match.answer);
-                    contentDiv.innerHTML = this.formatMarkdown(cleanAnswer);
+                const { cleanAnswer, artifacts } = this.parseArtifacts(match.answer);
+                
+                // Simulate streaming for the text content
+                let currentText = '';
+                const words = cleanAnswer.split(' ');
+                let wordIndex = 0;
 
-                    // Add reasoning
-                    if (match.thinkingSteps || match.sqlQuery) {
-                        this.addReasoningSection(messageDiv, match.thinkingSteps || [], match.sqlQuery);
-                    }
+                const streamInterval = setInterval(() => {
+                    if (wordIndex < words.length) {
+                        currentText += words[wordIndex] + ' ';
+                        contentDiv.innerHTML = this.formatMarkdown(currentText);
+                        wordIndex++;
+                        this.scrollToBottom();
+                    } else {
+                        clearInterval(streamInterval);
+                        
+                        // Final render to ensure markdown is perfect
+                        contentDiv.innerHTML = this.formatMarkdown(cleanAnswer);
 
-                    // Render artifacts
-                    if (artifacts && artifacts.length > 0) {
-                        artifacts.forEach(artifact => {
-                            this.renderArtifact(messageDiv, artifact);
+                        // Add reasoning
+                        if (match.thinkingSteps || match.sqlQuery) {
+                            this.addReasoningSection(messageDiv, match.thinkingSteps || [], match.sqlQuery);
+                        }
+
+                        // Render artifacts
+                        if (artifacts && artifacts.length > 0) {
+                            artifacts.forEach(artifact => {
+                                this.renderArtifact(messageDiv, artifact);
+                            });
+                        }
+
+                        // Render data table
+                        if (match.results && match.results.length > 0) {
+                            this.renderDataTable(messageDiv, match.results);
+                        }
+
+                        // Render map
+                        if (match.results && match.results.length > 0) {
+                            this.renderMap(messageDiv, match.results);
+                        }
+
+                        this.conversationHistory.push({
+                            role: 'assistant',
+                            content: cleanAnswer
                         });
+
+                        this.scrollToBottom();
                     }
-
-                    // Render data table
-                    if (match.results && match.results.length > 0) {
-                        this.renderDataTable(messageDiv, match.results);
-                    }
-
-                    // Render map
-                    if (match.results && match.results.length > 0) {
-                        this.renderMap(messageDiv, match.results);
-                    }
-
-                    this.conversationHistory.push({
-                        role: 'assistant',
-                        content: cleanAnswer
-                    });
-
-                    this.scrollToBottom();
-                }, 500);
+                }, 10); // Very fast "stream"
 
                 return true;
             }
