@@ -9,22 +9,34 @@ class BirdDetector {
         this.detectionSession = null;
         this.detectionInputName = null;
         this.detectionOutputName = null;
+        this.classificationSession = null;
+        this.classificationInputName = null;
+        this.classificationOutputName = null;
         this.isLoading = false;
         this.isReady = false;
+
+        // Species names from SwiftID (classifier_swift.onnx)
+        this.speciesNames = {
+            0: 'AMOY', 1: 'AWPE', 2: 'BCNH', 3: 'BLSK', 4: 'BRPE',
+            5: 'CAEG', 6: 'CATE', 7: 'DCCO', 8: 'FOTE', 9: 'GBHE',
+            10: 'GBTE', 11: 'GREG', 12: 'GRFL', 13: 'LAGU', 14: 'LETE',
+            15: 'NECO', 16: 'REEG', 17: 'ROSP', 18: 'ROYT', 19: 'SATE',
+            20: 'SNEG', 21: 'SOTE', 22: 'TRHE', 23: 'WFIB', 24: 'WHIB'
+        };
 
         // Bright colors for bounding boxes (highly visible)
         this.boxColor = [0, 255, 0];  // Bright green
     }
 
     /**
-     * Load ONNX models from server
+     * Load Swift and SwiftID models from server
      * @param {string} executionProvider - 'webgl' or 'wasm'
      */
     async loadModels(executionProvider = 'webgl') {
         if (this.isLoading || this.isReady) return;
 
         this.isLoading = true;
-        console.log(`Loading ONNX models with ${executionProvider.toUpperCase()} backend...`);
+        console.log(`Loading Swift and SwiftID models with ${executionProvider.toUpperCase()} backend...`);
 
         try {
             // Load ONNX Runtime Web
@@ -39,19 +51,25 @@ class BirdDetector {
 
             console.log('Session options:', sessionOptions);
 
-            // Load detection model (INT8 quantized for ~4x faster inference)
+            // Load Swift detection model (INT8 quantized for ~4x faster inference)
             const detectionModelPath = '/models/swift_UQ_int8.onnx';
-            console.log(`Loading detection model (INT8 quantized) from: ${detectionModelPath}`);
-            console.log('Session options:', sessionOptions);
-
+            console.log(`Loading Swift detection model (INT8 quantized) from: ${detectionModelPath}`);
             this.detectionSession = await ort.InferenceSession.create(detectionModelPath, sessionOptions);
             this.detectionInputName = this.detectionSession.inputNames[0];
             this.detectionOutputName = this.detectionSession.outputNames[0];
-            console.log(`✓ Detection model loaded (input: ${this.detectionInputName}, output: ${this.detectionOutputName})`);
+            console.log(`✓ Swift detection model loaded (input: ${this.detectionInputName}, output: ${this.detectionOutputName})`);
+
+            // Load SwiftID classification model
+            const classificationModelPath = '/models/classifier_swift.onnx';
+            console.log(`Loading SwiftID classification model from: ${classificationModelPath}`);
+            this.classificationSession = await ort.InferenceSession.create(classificationModelPath, sessionOptions);
+            this.classificationInputName = this.classificationSession.inputNames[0];
+            this.classificationOutputName = this.classificationSession.outputNames[0];
+            console.log(`✓ SwiftID classification model loaded (input: ${this.classificationInputName}, output: ${this.classificationOutputName})`);
 
             this.isReady = true;
             this.isLoading = false;
-            console.log(`✓ All models ready with ${executionProvider.toUpperCase()}`);
+            console.log(`✓ Swift and SwiftID models ready with ${executionProvider.toUpperCase()}`);
 
             return true;
         } catch (error) {
@@ -65,7 +83,7 @@ class BirdDetector {
      * Preprocess image for detection (1024x1024)
      */
     preprocessDetection(imageData, targetSize = 1024) {
-        const { width, height, data } = imageData;
+        const { width, height } = imageData;
 
         // Calculate scaling
         const scale = Math.min(targetSize / width, targetSize / height);
@@ -111,6 +129,82 @@ class BirdDetector {
             scale: scale,
             offsetX: offsetX,
             offsetY: offsetY
+        };
+    }
+
+    /**
+     * Preprocess detection crop for classification (224x224)
+     */
+    preprocessClassification(imageData, bbox, targetSize = 224) {
+        let [x1, y1, x2, y2] = bbox;
+        const width = x2 - x1;
+        const height = y2 - y1;
+
+        // Create canvas for cropping and resizing
+        const canvas = document.createElement('canvas');
+        canvas.width = targetSize;
+        canvas.height = targetSize;
+        const ctx = canvas.getContext('2d');
+
+        // Fill with gray background
+        ctx.fillStyle = 'rgb(114, 114, 114)';
+        ctx.fillRect(0, 0, targetSize, targetSize);
+
+        // Extract crop from original image data
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = imageData.width;
+        tempCanvas.height = imageData.height;
+        const tempCtx = tempCanvas.getContext('2d');
+        tempCtx.putImageData(imageData, 0, 0);
+
+        // Draw crop centered in 224x224 box
+        const scale = Math.min(targetSize / width, targetSize / height);
+        const newWidth = width * scale;
+        const newHeight = height * scale;
+        const offsetX = (targetSize - newWidth) / 2;
+        const offsetY = (targetSize - newHeight) / 2;
+
+        ctx.drawImage(tempCanvas, x1, y1, width, height, offsetX, offsetY, newWidth, newHeight);
+
+        // Get processed image data
+        const processedData = ctx.getImageData(0, 0, targetSize, targetSize);
+
+        // Convert to CHW format and normalize to [0, 1]
+        const float32Data = new Float32Array(3 * targetSize * targetSize);
+        for (let i = 0; i < targetSize * targetSize; i++) {
+            float32Data[i] = processedData.data[i * 4] / 255.0;
+            float32Data[targetSize * targetSize + i] = processedData.data[i * 4 + 1] / 255.0;
+            float32Data[2 * targetSize * targetSize + i] = processedData.data[i * 4 + 2] / 255.0;
+        }
+
+        return new ort.Tensor('float32', float32Data, [1, 3, targetSize, targetSize]);
+    }
+
+    /**
+     * Run classification inference (SwiftID) on a detection crop
+     */
+    async classify(imageData, bbox) {
+        if (!this.classificationSession) return { label: 'Bird', confidence: 1.0 };
+
+        console.log('Running SwiftID identification...');
+        const tensor = this.preprocessClassification(imageData, bbox);
+        const results = await this.classificationSession.run({ [this.classificationInputName]: tensor });
+        const output = results[this.classificationOutputName].data;
+
+        // Apply softmax or just find max index
+        let maxIdx = 0;
+        let maxVal = -Infinity;
+        for (let i = 0; i < output.length; i++) {
+            if (output[i] > maxVal) {
+                maxVal = output[i];
+                maxIdx = i;
+            }
+        }
+
+        return {
+            label: this.speciesNames[maxIdx] || 'Bird',
+            confidence: maxVal, // Raw output from YOLO classifier is usually logits or probs
+            class_id: maxIdx
         };
     }
 
@@ -162,14 +256,14 @@ class BirdDetector {
     }
 
     /**
-     * Run detection inference
+     * Run detection inference (Swift)
      */
     async detect(imageData, confThreshold = 0.25) {
         if (!this.isReady) {
             await this.loadModels();
         }
 
-        console.log('Running detection inference...');
+        console.log('Running Swift detection...');
         const startTime = performance.now();
 
         // Preprocess
@@ -269,7 +363,7 @@ class BirdDetector {
 
         for (const detection of detections) {
             const [x1, y1, x2, y2] = detection.bbox;
-            const label = 'Bird';
+            const label = detection.label || 'Bird';
 
             // Draw white outline for visibility
             ctx.lineWidth = 6;
@@ -400,17 +494,22 @@ class BirdDetector {
         const scores = allDetections.map(d => d.confidence);
         const keepIndices = this.nms(boxes, scores, 0.45);
 
-        const detections = keepIndices.map(idx => allDetections[idx]);
+        let detections = keepIndices.map(idx => allDetections[idx]);
         console.log(`Detections after global NMS: ${detections.length}`);
+
+        // Run classification on each detection
+        const speciesSummary = {};
+        for (const detection of detections) {
+            const { label } = await this.classify(imageData, detection.bbox);
+            detection.label = label;
+            speciesSummary[label] = (speciesSummary[label] || 0) + 1;
+        }
 
         // Draw results
         this.drawDetections(canvas, detections);
 
         // Get annotated image
         const annotatedImage = canvas.toDataURL('image/jpeg', 0.95);
-
-        // Species summary (classification disabled - beta feature)
-        const speciesSummary = { 'Bird': detections.length };
 
         const totalTime = performance.now() - totalStart;
 
@@ -449,14 +548,19 @@ class BirdDetector {
         // Run detection
         const { detections, inferenceTime: detectTime } = await this.detect(imageData, confThreshold);
 
+        // Run classification on each detection
+        const speciesSummary = {};
+        for (const detection of detections) {
+            const { label } = await this.classify(imageData, detection.bbox);
+            detection.label = label;
+            speciesSummary[label] = (speciesSummary[label] || 0) + 1;
+        }
+
         // Draw results
         this.drawDetections(canvas, detections);
 
         // Get annotated image
         const annotatedImage = canvas.toDataURL('image/jpeg', 0.95);
-
-        // Species summary (classification disabled - beta feature)
-        const speciesSummary = { 'Bird': detections.length };
 
         const totalTime = performance.now() - totalStart;
 
