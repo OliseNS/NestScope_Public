@@ -613,13 +613,13 @@
         left: 0;
         right: 0;
         bottom: 0;
-        background: rgba(0, 0, 0, 0.85);
-        backdrop-filter: blur(8px);
-        z-index: 10001;  /* Higher than confirmation modal (10000) */
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(4px);
+        z-index: 20000;  /* Very high to cover everything */
         align-items: center;
         justify-content: center;
-        animation: fadeIn 0.3s ease-out;
-        pointer-events: all;  /* Overlay captures all clicks */
+        animation: fadeIn 0.2s ease-out;
+        pointer-events: all;
     }
 
     .processing-overlay.active {
@@ -675,6 +675,8 @@
     /* ============ RESULTS ============ */
     .results-section {
         display: none;
+        position: relative;
+        z-index: 1;
     }
 
     .results-section.active {
@@ -1728,14 +1730,21 @@
     async function processImage(img) {
         console.log('=== Starting processImage ===');
 
+        const processingOverlay = document.getElementById('processing-overlay');
+
         // Check for pre-run data on the image object itself
         if (img && img.prerun) {
             console.log('Processing as pre-run...');
             const resultsSection = document.getElementById('results-section');
             resultsSection.classList.remove('active');
 
+            // Force overlay visible
+            processingOverlay.classList.add('active');
+            document.body.classList.add('processing');
+
             setTimeout(() => {
-                document.getElementById('processing-overlay').classList.remove('active');
+                console.log('Pre-run processing complete, hiding loader...');
+                processingOverlay.classList.remove('active');
                 document.body.classList.remove('processing');
                 displayResults(img.prerun, true, img.src);
             }, 2000);
@@ -1825,6 +1834,51 @@
         }
     }
 
+    function drawPrerunBoxes(img, detections) {
+        if (!detections || detections.length === 0) return;
+
+        console.log('Drawing boxes for pre-run results:', detections.length);
+        
+        // Create a canvas to draw the annotated image
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Set canvas dimensions to match image natural size
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        
+        // Draw original image
+        ctx.drawImage(img, 0, 0);
+        
+        // Draw boxes
+        detections.forEach(det => {
+            const [x1, y1, x2, y2] = det.bbox;
+            const width = x2 - x1;
+            const height = y2 - y1;
+            
+            // Draw box
+            ctx.strokeStyle = '#7BABAE';
+            ctx.lineWidth = Math.max(canvas.width / 400, 2);
+            ctx.strokeRect(x1, y1, width, height);
+            
+            // Draw background for label
+            ctx.fillStyle = 'rgba(123, 171, 174, 0.85)';
+            const fontSize = Math.max(canvas.width / 60, 14);
+            ctx.font = `600 ${fontSize}px sans-serif`;
+            const labelText = `${det.label} ${Math.round(det.confidence * 100)}%`;
+            const textWidth = ctx.measureText(labelText).width;
+            
+            ctx.fillRect(x1, y1 - fontSize - 4, textWidth + 10, fontSize + 4);
+            
+            // Draw label text
+            ctx.fillStyle = 'white';
+            ctx.fillText(labelText, x1 + 5, y1 - 5);
+        });
+        
+        // Replace image src with canvas data URL
+        img.src = canvas.toDataURL('image/jpeg', 0.9);
+    }
+
     // Display results
     function displayResults(result, isPrerun = false, fallbackSrc = null) {
         // Show results section
@@ -1867,12 +1921,22 @@
         }
 
         // Show annotated image
+        const resultImg = document.getElementById('result-image');
+        const canvas = document.createElement('canvas'); // Temporary canvas for drawing boxes
+        
         if (result.annotated_image_base64 && result.annotated_image_base64 !== '...') {
-            document.getElementById('result-image').src = 'data:image/jpeg;base64,' + result.annotated_image_base64;
+            resultImg.src = 'data:image/jpeg;base64,' + result.annotated_image_base64;
         } else if (fallbackSrc) {
-            document.getElementById('result-image').src = fallbackSrc;
+            // It's a pre-run or fallback, we need to draw boxes ourselves
+            resultImg.src = fallbackSrc;
+            
+            // Draw boxes after image loads
+            resultImg.onload = () => {
+                drawPrerunBoxes(resultImg, result.detections);
+                resultImg.onload = null; // Prevent loops
+            };
         } else if (pendingImage && pendingImage.src) {
-            document.getElementById('result-image').src = pendingImage.src;
+            resultImg.src = pendingImage.src;
         }
 
         // Show species breakdown

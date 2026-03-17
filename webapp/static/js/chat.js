@@ -161,13 +161,12 @@ class NestChat {
 
                 const { cleanAnswer, artifacts } = this.parseArtifacts(match.answer);
                 
-                // Simulate thinking for a bit before starting the stream
+                // 1. Simulate thinking for 1.5s before starting the stream
                 setTimeout(() => {
-                    // Remove thinking and show content
                     thinkingIndicator.remove();
                     contentDiv.style.display = 'block';
 
-                    // Simulate streaming for the text content
+                    // 2. Natural word-by-word streaming
                     let currentText = '';
                     const words = cleanAnswer.split(' ');
                     let wordIndex = 0;
@@ -177,7 +176,11 @@ class NestChat {
                             currentText += words[wordIndex] + ' ';
                             contentDiv.innerHTML = this.formatMarkdown(currentText);
                             wordIndex++;
-                            this.scrollToBottom();
+                            
+                            // 3. Scroll during streaming so user sees progress
+                            if (wordIndex % 3 === 0) { // Scroll every 3 words for smoothness
+                                this.scrollToBottom();
+                            }
                         } else {
                             clearInterval(streamInterval);
                             
@@ -189,7 +192,7 @@ class NestChat {
                                 this.addReasoningSection(messageDiv, match.thinkingSteps || [], match.sqlQuery);
                             }
 
-                            // Render artifacts only after text stream finishes
+                            // 4. Render artifacts only AFTER text stream finishes for stability
                             if (artifacts && artifacts.length > 0) {
                                 artifacts.forEach(artifact => {
                                     this.renderArtifact(messageDiv, artifact);
@@ -209,7 +212,7 @@ class NestChat {
 
                             this.scrollToBottom();
                         }
-                    }, 30); // 30ms for more natural streaming
+                    }, 40); // 40ms for steady, readable streaming
                 }, 1500); // 1.5s initial "thinking" delay
 
                 return true;
@@ -638,17 +641,22 @@ class NestChat {
 
         // Use Blob URL for large artifacts to avoid srcdoc size limits (typically ~2MB)
         // This prevents truncation issues with complex visualizations
-        if (themedHTML.length > 100000) { // 100KB threshold
-            const blob = new Blob([themedHTML], { type: 'text/html' });
-            const blobURL = URL.createObjectURL(blob);
-            iframe.src = blobURL;
+        if (themedHTML.length > 50000) { // Lowered threshold to 50KB for safety
+            try {
+                const blob = new Blob([themedHTML], { type: 'text/html' });
+                const blobURL = URL.createObjectURL(blob);
+                iframe.src = blobURL;
 
-            // Clean up blob URL after iframe is fully rendered (delayed to ensure content loads)
-            iframe.addEventListener('load', () => {
-                setTimeout(() => {
-                    URL.revokeObjectURL(blobURL);
-                }, 1000); // Wait 1 second before cleanup
-            }, { once: true });
+                // Clean up blob URL after iframe is fully rendered (increased delay for stability)
+                iframe.addEventListener('load', () => {
+                    setTimeout(() => {
+                        URL.revokeObjectURL(blobURL);
+                    }, 10000); // Wait 10 seconds to ensure scripts/resources are done
+                }, { once: true });
+            } catch (e) {
+                console.warn('Blob URL creation failed, falling back to srcdoc:', e);
+                iframe.srcdoc = themedHTML;
+            }
         } else {
             iframe.srcdoc = themedHTML;
         }
