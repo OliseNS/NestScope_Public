@@ -182,25 +182,21 @@ class NestChat {
                         // Final render to ensure markdown is perfect
                         contentDiv.innerHTML = this.formatMarkdown(cleanAnswer);
 
-                        // Add reasoning
+                        // Add reasoning (Hidden initially)
                         if (match.thinkingSteps || match.sqlQuery) {
                             this.addReasoningSection(messageDiv, match.thinkingSteps || [], match.sqlQuery);
                         }
 
-                        // Render artifacts
+                        // Render artifacts only after text stream finishes
                         if (artifacts && artifacts.length > 0) {
                             artifacts.forEach(artifact => {
                                 this.renderArtifact(messageDiv, artifact);
                             });
                         }
 
-                        // Render data table
+                        // Render other components
                         if (match.results && match.results.length > 0) {
                             this.renderDataTable(messageDiv, match.results);
-                        }
-
-                        // Render map
-                        if (match.results && match.results.length > 0) {
                             this.renderMap(messageDiv, match.results);
                         }
 
@@ -211,7 +207,7 @@ class NestChat {
 
                         this.scrollToBottom();
                     }
-                }, 10); // Very fast "stream"
+                }, 30); // 30ms for more natural streaming
 
                 return true;
             }
