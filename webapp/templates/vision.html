@@ -1728,8 +1728,8 @@
     async function processImage(img) {
         console.log('=== Starting processImage ===');
 
-        // Check for pre-run data on the pending image object
-        if (pendingImage && pendingImage.prerun) {
+        // Check for pre-run data on the image object itself
+        if (img && img.prerun) {
             console.log('Processing as pre-run...');
             const resultsSection = document.getElementById('results-section');
             resultsSection.classList.remove('active');
@@ -1737,7 +1737,7 @@
             setTimeout(() => {
                 document.getElementById('processing-overlay').classList.remove('active');
                 document.body.classList.remove('processing');
-                displayResults(pendingImage.prerun, true);
+                displayResults(img.prerun, true, img.src);
             }, 2000);
             return;
         }
@@ -1826,7 +1826,7 @@
     }
 
     // Display results
-    function displayResults(result, isPrerun = false) {
+    function displayResults(result, isPrerun = false, fallbackSrc = null) {
         // Show results section
         document.getElementById('results-section').classList.add('active');
 
@@ -1869,6 +1869,8 @@
         // Show annotated image
         if (result.annotated_image_base64 && result.annotated_image_base64 !== '...') {
             document.getElementById('result-image').src = 'data:image/jpeg;base64,' + result.annotated_image_base64;
+        } else if (fallbackSrc) {
+            document.getElementById('result-image').src = fallbackSrc;
         } else if (pendingImage && pendingImage.src) {
             document.getElementById('result-image').src = pendingImage.src;
         }
