@@ -617,17 +617,26 @@ except Exception as e:
 logger.info("✓ CV models will run client-side (ONNX.js)")
 
 def get_example_images():
-    """Get list of example images from cv_tools/images directory"""
-    images_dir = Path(__file__).parent / "cv_tools" / "images"
-    if not images_dir.exists():
-        return []
+    """Get list of example images from various possible locations"""
+    # Try both possible locations
+    possible_dirs = [
+        Path(__file__).parent / "webapp" / "static" / "examples",
+        Path(__file__).parent / "cv_tools" / "images",
+        Path("/app/webapp/static/examples"), # Railway/Production
+    ]
+    
+    for images_dir in possible_dirs:
+        if images_dir.exists():
+            image_files = []
+            for ext in ['*.jpg', '*.jpeg', '*.png', '*.webp']:
+                image_files.extend([f.name for f in images_dir.glob(ext)])
+            
+            if image_files:
+                logger.info(f"✅ Found {len(image_files)} examples in {images_dir}")
+                return sorted(list(set(image_files))) # Unique filenames
 
-    # Get all image files
-    image_files = []
-    for ext in ['*.jpg', '*.jpeg', '*.png', '*.webp']:
-        image_files.extend([f.name for f in images_dir.glob(ext)])
-
-    return sorted(image_files)
+    logger.warning("⚠️ No examples directory found in any known location")
+    return []
 
 # ============================================================================
 # API ENDPOINTS
