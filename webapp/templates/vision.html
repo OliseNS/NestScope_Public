@@ -12,6 +12,18 @@
         to { transform: rotate(360deg); }
     }
 
+    @keyframes bounce-down {
+        0%, 20%, 50%, 80%, 100% {
+            transform: translateY(0);
+        }
+        40% {
+            transform: translateY(10px);
+        }
+        60% {
+            transform: translateY(5px);
+        }
+    }
+
     * {
         font-family: 'Source Sans 3', sans-serif;
     }
@@ -527,6 +539,29 @@
         min-width: 50px;
         text-align: right;
         font-size: 0.9375rem;
+    }
+
+    /* ============ SCROLL PROMPT ============ */
+    .scroll-prompt {
+        text-align: center;
+        padding: 2.5rem 1rem;
+        margin: 2rem 0;
+        opacity: 0.9;
+    }
+
+    .scroll-prompt-text {
+        font-size: 1rem;
+        color: var(--text-secondary);
+        margin-bottom: 1rem;
+        font-weight: 500;
+    }
+
+    .scroll-arrow {
+        width: 40px;
+        height: 40px;
+        color: #7BABAE;
+        animation: bounce-down 2s infinite;
+        margin: 0 auto;
     }
 
     /* ============ EXAMPLES SECTION ============ */
@@ -1265,6 +1300,14 @@
 
             </div>
         </div>
+    </div>
+
+    <!-- Scroll Prompt -->
+    <div class="scroll-prompt">
+        <p class="scroll-prompt-text">Scroll down to try example images</p>
+        <svg class="scroll-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+        </svg>
     </div>
 
     <!-- Examples Section -->
