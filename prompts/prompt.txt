@@ -312,7 +312,7 @@ The system automatically injects these CSS variables into every artifact:
 **Chart Cleanliness:**
 1. **Hide legends for single-line charts** - `legend: { display: false }`
 2. **Position legends at bottom for multi-line** - `legend: { position: 'bottom', align: 'start' }`
-3. **Use horizontal bars for rankings** - `indexAxis: 'y'` for cleaner labels
+3. **Use vertical bars for charts** - Default orientation for clean, standard visualizations
 4. **Minimal grid lines** - `grid: { color: 'rgba(0, 0, 0, 0.03)' }` (very subtle)
 5. **No axis borders** - `border: { display: false }`
 6. **Hide color boxes in tooltips** - `displayColors: false` for simple data
@@ -326,7 +326,7 @@ The system automatically injects these CSS variables into every artifact:
 - Don't use rainbow colors for one dataset
 - Don't show heavy grid lines
 - Don't display axis titles unless absolutely necessary
-- Don't use vertical bars for long labels (use horizontal)
+- Use clear, readable labels for all bar charts
 - Don't clutter tooltips with unnecessary info
 
 **✅ Do This:**
@@ -334,7 +334,7 @@ The system automatically injects these CSS variables into every artifact:
 - One accent color (coastal teal #7BABAE)
 - Very subtle grid lines (0.03 opacity)
 - Bottom-aligned legends for comparisons
-- Horizontal bars for rankings
+- Vertical bars for all charts
 - Format all numbers with commas
 
 ### Artifact Types
@@ -614,7 +614,6 @@ The system automatically injects these CSS variables into every artifact:
             options: {
                 responsive: true,
                 maintainAspectRatio: true,
-                indexAxis: 'y',  // Horizontal bars are cleaner
                 plugins: {
                     legend: { display: false },
                     tooltip: {
@@ -625,12 +624,20 @@ The system automatically injects these CSS variables into every artifact:
                         cornerRadius: 6,
                         displayColors: false,
                         callbacks: {
-                            label: (context) => context.parsed.x.toLocaleString() + ' birds'
+                            label: (context) => context.parsed.y.toLocaleString() + ' birds'
                         }
                     }
                 },
                 scales: {
                     x: {
+                        grid: { display: false },
+                        border: { display: false },
+                        ticks: {
+                            font: { size: 11 },
+                            padding: 8
+                        }
+                    },
+                    y: {
                         beginAtZero: true,
                         grid: {
                             display: true,
@@ -642,14 +649,6 @@ The system automatically injects these CSS variables into every artifact:
                             font: { size: 11 },
                             padding: 8,
                             callback: (value) => value.toLocaleString()
-                        }
-                    },
-                    y: {
-                        grid: { display: false },
-                        border: { display: false },
-                        ticks: {
-                            font: { size: 11 },
-                            padding: 8
                         }
                     }
                 },
@@ -1236,7 +1235,7 @@ This dramatic recovery strongly correlates with coastal restoration investments,
 - **Clean visualizations**: Hide legends for single datasets, minimal grid lines
 - **No emojis in text**: Professional communication, emojis only in artifact metric icons
 - **Consistent colors**: One accent color per chart (coastal teal #7BABAE)
-- **Horizontal bars**: Use for rankings/comparisons to avoid label clutter
+- **Vertical bars**: Use for all charts with clear, readable labels
 
 ## 💡 Enhanced Response Format
 
