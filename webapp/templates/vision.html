@@ -1195,6 +1195,12 @@
                 </svg>
                 JSON Export
             </span>
+            <span class="badge" id="model-status-badge" style="display: none;">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span id="model-status-text">Models Loading...</span>
+            </span>
         </div>
     </div>
 
@@ -1230,7 +1236,7 @@
         </div>
     </div>
 
-    <!-- Loading Overlay (for initialization) -->
+    <!-- Loading Overlay (for image processing only - NOT for initialization) -->
     <div class="loading-overlay" id="loading-overlay">
         <div class="loading-card">
             <div class="loading-spinner"></div>
@@ -1556,6 +1562,15 @@
 
         isInitializing = true;
 
+        // Show status badge
+        const statusBadge = document.getElementById('model-status-badge');
+        const statusText = document.getElementById('model-status-text');
+        if (statusBadge) {
+            statusBadge.style.display = 'inline-flex';
+            statusText.textContent = 'Models Loading...';
+            statusBadge.style.opacity = '0.7';
+        }
+
         try {
             const runtime = getSelectedRuntime();
 
@@ -1568,6 +1583,16 @@
 
             console.log('Detector initialized with', runtime);
 
+            // Update status badge to show ready
+            if (statusBadge) {
+                statusText.textContent = 'Models Ready';
+                statusBadge.style.opacity = '1';
+                // Hide badge after 3 seconds
+                setTimeout(() => {
+                    statusBadge.style.display = 'none';
+                }, 3000);
+            }
+
             if (showLoadingScreen) {
                 hideLoading();
                 showToast('AI models loaded successfully!', 'success');
@@ -1575,6 +1600,14 @@
         } catch (error) {
             console.error('Failed to initialize detector:', error);
             hideLoading();
+
+            // Update status badge to show error
+            if (statusBadge) {
+                statusText.textContent = 'Model Load Failed';
+                statusBadge.style.backgroundColor = 'rgba(240, 68, 56, 0.1)';
+                statusBadge.style.borderColor = '#F04438';
+                statusBadge.style.color = '#F04438';
+            }
 
             // Show detailed error
             const errorMsg = error.message || 'Unknown error occurred';
@@ -2160,20 +2193,17 @@
     // Initialize on page load
     window.addEventListener('DOMContentLoaded', async () => {
         console.log('DOM Content Loaded - Initializing NestVision');
-        
-        // 1. Load examples (starts immediately)
-        const examplesPromise = loadExamples();
-        
-        // 2. Initialize detector
-        try {
-            await initDetector(true);
-        } catch (err) {
-            console.error('Initial detector load failed:', err);
-        }
-        
-        // Ensure examples are finished
-        await examplesPromise;
-        console.log('NestVision Initialization complete');
+
+        // 1. Load examples first (users can explore immediately)
+        await loadExamples();
+
+        // 2. Initialize detector in background (non-blocking)
+        // Users can click examples and explore while models load
+        initDetector(false).catch(err => {
+            console.error('Background detector load failed:', err);
+        });
+
+        console.log('NestVision ready - examples loaded, models loading in background');
     });
 </script>
 {% endblock %}
