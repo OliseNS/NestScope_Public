@@ -173,13 +173,13 @@ def generate_vision_real_fastrun():
             label = det["label"]
             conf = det["confidence"]
             
-            # Draw box (bright green)
-            cv2.rectangle(annotated_img, (x1, y1), (x2, y2), (0, 255, 0), 3)
+            # Draw box (team color #4F9FA3)
+            cv2.rectangle(annotated_img, (x1, y1), (x2, y2), (163, 159, 79), 3)
             
             # Draw label
             label_text = f"{label} {conf:.2f}"
             (tw, th), _ = cv2.getTextSize(label_text, cv2.FONT_HERSHEY_SIMPLEX, 0.6, 2)
-            cv2.rectangle(annotated_img, (x1, y1-th-10), (x1+tw+10, y1), (0, 255, 0), -1)
+            cv2.rectangle(annotated_img, (x1, y1-th-10), (x1+tw+10, y1), (163, 159, 79), -1)
             cv2.putText(annotated_img, label_text, (x1+5, y1-7), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
 
         # Save annotated image as file

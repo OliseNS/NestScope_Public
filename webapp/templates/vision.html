@@ -1457,7 +1457,7 @@
     <!-- Footer -->
     <div class="vision-footer">
         <p class="footer-text">
-            Built by <a href="https://github.com/The-Water-Institute/BirdDetection" target="_blank" class="footer-link">Team SONA</a> for conservation
+            Made by <a href="https://github.com/The-Water-Institute/BirdDetection" target="_blank" class="footer-link">Team NestScope</a> for conversation
         </p>
     </div>
 </div>
@@ -1948,12 +1948,12 @@
             const height = y2 - y1;
             
             // Draw box
-            ctx.strokeStyle = '#7BABAE';
+            ctx.strokeStyle = '#4F9FA3';
             ctx.lineWidth = Math.max(canvas.width / 400, 2);
             ctx.strokeRect(x1, y1, width, height);
-            
+
             // Draw background for label
-            ctx.fillStyle = 'rgba(123, 171, 174, 0.85)';
+            ctx.fillStyle = 'rgba(79, 159, 163, 0.85)';
             const fontSize = Math.max(canvas.width / 60, 14);
             ctx.font = `600 ${fontSize}px sans-serif`;
             const labelText = `${det.label} ${Math.round(det.confidence * 100)}%`;
