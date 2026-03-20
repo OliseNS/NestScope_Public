@@ -1161,7 +1161,27 @@ class NestChat {
                 const latLonFields = ['Latitude', 'latitude', 'Lat', 'lat', 'LAT',
                                       'Longitude', 'longitude', 'Lon', 'lon', 'LON',
                                       'Lng', 'lng', 'LNG'];
-                const columns = Object.keys(row).filter(col => !latLonFields.includes(col));
+
+                // Filter out statistical/trend columns that don't describe the location
+                const excludedFields = [
+                    ...latLonFields,
+                    'first_count', 'last_count', 'first_year', 'last_year',
+                    'net_change', 'pct_change', 'total_birds', 'total_nests',
+                    'species_count', 'avg_birds', 'max_birds', 'min_birds',
+                    'query_type', 'label', 'growth_rate', 'count'
+                ];
+
+                // Only include descriptive columns (name, state, species)
+                const descriptiveColumns = Object.keys(row).filter(col => {
+                    const colLower = col.toLowerCase();
+                    return !excludedFields.includes(col) &&
+                           (colLower.includes('name') || colLower.includes('state') ||
+                            colLower.includes('species') || colLower.includes('region') ||
+                            colLower.includes('habitat') || colLower.includes('type'));
+                });
+
+                const columns = descriptiveColumns.length > 0 ? descriptiveColumns :
+                               Object.keys(row).filter(col => !latLonFields.includes(col)).slice(0, 3);
 
                 // Add each field to popup
                 columns.forEach(col => {
