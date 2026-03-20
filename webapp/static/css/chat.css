@@ -197,7 +197,7 @@
 }
 
 .message-content ul li::marker {
-    color: #7BABAE;
+    color: lab(66.48% -14.92 -7.21);
 }
 
 .message-content ol li::marker {
