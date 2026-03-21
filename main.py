@@ -8,7 +8,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse, Response, HTMLResponse, FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from starlette.middleware.sessions import SessionMiddleware
 from pydantic import BaseModel
 from typing import Optional, List, Dict, Any
 import sqlite3
@@ -65,17 +64,6 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# Password protection - MUST be set in environment
-SITE_PASSWORD = os.getenv('PASSWORD')
-if not SITE_PASSWORD or SITE_PASSWORD.strip() == '':
-    raise ValueError("PASSWORD environment variable must be set for security")
-
-# Secret key for sessions
-SECRET_KEY = os.getenv('SECRET_KEY', os.urandom(24).hex())
-
-# Add session middleware (must be added BEFORE CORS)
-app.add_middleware(SessionMiddleware, secret_key=SECRET_KEY)
-
 # Add CORS middleware
 app.add_middleware(
     CORSMiddleware,
@@ -84,13 +72,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-# Authentication dependency
-def require_authentication(request: Request):
-    """Dependency to require password authentication for protected routes"""
-    if not request.session.get('authenticated'):
-        return None
-    return True
 
 # Mount static files and templates for webapp
 app.mount("/static", StaticFiles(directory="webapp/static"), name="static")
@@ -642,38 +623,9 @@ def get_example_images():
 # API ENDPOINTS
 # ============================================================================
 
-# Authentication endpoints
-@app.post("/api/auth")
-async def authenticate(request: Request):
-    """Verify password and set session"""
-    try:
-        data = await request.json()
-        password = data.get('password', '')
-
-        if password == SITE_PASSWORD:
-            request.session['authenticated'] = True
-            return JSONResponse({"success": True})
-        else:
-            return JSONResponse({"success": False, "error": "Incorrect password"}, status_code=401)
-    except Exception as e:
-        logger.error(f"Auth error: {e}")
-        return JSONResponse({"success": False, "error": str(e)}, status_code=500)
-
-
-@app.post("/api/logout")
-async def logout(request: Request):
-    """Clear authentication session"""
-    request.session.pop('authenticated', None)
-    return JSONResponse({"success": True})
-
-
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request):
     """Landing page with stats"""
-    # Check authentication
-    if not request.session.get('authenticated'):
-        return templates.TemplateResponse("password.html", {"request": request}, status_code=401)
-
     try:
         conn = chatbot.get_connection()
         cursor = conn.cursor()
@@ -719,10 +671,6 @@ async def index(request: Request):
 @app.get("/chat", response_class=HTMLResponse)
 async def chat_page(request: Request):
     """NestChat interface"""
-    # Check authentication
-    if not request.session.get('authenticated'):
-        return templates.TemplateResponse("password.html", {"request": request}, status_code=401)
-
     return templates.TemplateResponse("chat.html", {
         "request": request,
         "model_name": config['model']['name']
@@ -731,10 +679,6 @@ async def chat_page(request: Request):
 @app.get("/vision", response_class=HTMLResponse)
 async def vision_page(request: Request):
     """NestVision interface"""
-    # Check authentication
-    if not request.session.get('authenticated'):
-        return templates.TemplateResponse("password.html", {"request": request}, status_code=401)
-
     return templates.TemplateResponse("vision.html", {
         "request": request
     })
@@ -873,10 +817,6 @@ async def ask_question_agentic_stream(question_request: QuestionRequest, request
     Ask a question with agentic self-correction and streaming.
     Returns Server-Sent Events (SSE) with real-time progress.
     """
-    # Check authentication
-    if not request.session.get('authenticated'):
-        raise HTTPException(status_code=401, detail="Unauthorized")
-
     async def event_generator():
         try:
             if question_request.model:
@@ -905,9 +845,6 @@ async def ask_question_agentic_stream(question_request: QuestionRequest, request
 @app.get("/models/swift.onnx")
 async def get_detection_model(request: Request):
     """Serve detection model for client-side inference"""
-    if not request.session.get('authenticated'):
-        raise HTTPException(status_code=401, detail="Unauthorized")
-
     model_path = Path(__file__).parent / "models" / "swift.onnx"
     if not model_path.exists():
         raise HTTPException(status_code=404, detail="Detection model not found")
@@ -916,9 +853,6 @@ async def get_detection_model(request: Request):
 @app.get("/models/swift_UQ.onnx")
 async def get_detection_model_uq(request: Request):
     """Serve alternative detection model (converted from swift_UQ.pt - experimental)"""
-    if not request.session.get('authenticated'):
-        raise HTTPException(status_code=401, detail="Unauthorized")
-
     model_path = Path(__file__).parent / "models" / "swift_UQ.onnx"
     if not model_path.exists():
         raise HTTPException(status_code=404, detail="Alternative detection model not found")
@@ -927,9 +861,6 @@ async def get_detection_model_uq(request: Request):
 @app.get("/models/swift_UQ_fp16.onnx")
 async def get_detection_model_uq_fp16(request: Request):
     """Serve FP16 detection model for faster inference (~2x speedup)"""
-    if not request.session.get('authenticated'):
-        raise HTTPException(status_code=401, detail="Unauthorized")
-
     model_path = Path(__file__).parent / "models" / "swift_UQ_fp16.onnx"
     if not model_path.exists():
         raise HTTPException(status_code=404, detail="FP16 detection model not found")
@@ -938,9 +869,6 @@ async def get_detection_model_uq_fp16(request: Request):
 @app.get("/models/classifier_swift.onnx")
 async def get_classifier_model(request: Request):
     """Serve classifier model for client-side inference"""
-    if not request.session.get('authenticated'):
-        raise HTTPException(status_code=401, detail="Unauthorized")
-
     model_path = Path(__file__).parent / "models" / "classifier_swift.onnx"
     if not model_path.exists():
         raise HTTPException(status_code=404, detail="Classifier model not found")
@@ -949,9 +877,6 @@ async def get_classifier_model(request: Request):
 @app.get("/models/classifier_swift_int8.onnx")
 async def get_classifier_model_int8(request: Request):
     """Serve INT8 quantized classifier model for client-side inference (experimental)"""
-    if not request.session.get('authenticated'):
-        raise HTTPException(status_code=401, detail="Unauthorized")
-
     model_path = Path(__file__).parent / "models" / "classifier_swift_int8.onnx"
     if not model_path.exists():
         raise HTTPException(status_code=404, detail="INT8 classifier model not found")
@@ -960,9 +885,6 @@ async def get_classifier_model_int8(request: Request):
 @app.get("/models/swift_cls_UQ.onnx")
 async def get_classifier_model_uq(request: Request):
     """Serve UQ classifier model (64 species) for client-side inference"""
-    if not request.session.get('authenticated'):
-        raise HTTPException(status_code=401, detail="Unauthorized")
-
     model_path = Path(__file__).parent / "models" / "swift_cls_UQ.onnx"
     if not model_path.exists():
         raise HTTPException(status_code=404, detail="UQ classifier model not found")
@@ -971,9 +893,6 @@ async def get_classifier_model_uq(request: Request):
 @app.get("/models/swift_cls_UQ_fp16.onnx")
 async def get_classifier_model_uq_fp16(request: Request):
     """Serve FP16 classifier model for faster inference (~2x speedup)"""
-    if not request.session.get('authenticated'):
-        raise HTTPException(status_code=401, detail="Unauthorized")
-
     model_path = Path(__file__).parent / "models" / "swift_cls_UQ_fp16.onnx"
     if not model_path.exists():
         raise HTTPException(status_code=404, detail="FP16 classifier model not found")
@@ -982,9 +901,6 @@ async def get_classifier_model_uq_fp16(request: Request):
 @app.get("/models/swift_UQ_int8.onnx")
 async def get_detection_model_uq_int8(request: Request):
     """Serve INT8 quantized detection model for faster inference (~4x speedup, 70% smaller)"""
-    if not request.session.get('authenticated'):
-        raise HTTPException(status_code=401, detail="Unauthorized")
-
     model_path = Path(__file__).parent / "models" / "swift_UQ_int8.onnx"
     if not model_path.exists():
         raise HTTPException(status_code=404, detail="INT8 detection model not found")
@@ -993,9 +909,6 @@ async def get_detection_model_uq_int8(request: Request):
 @app.get("/models/swift_cls_UQ_int8.onnx")
 async def get_classifier_model_uq_int8(request: Request):
     """Serve INT8 quantized classifier model for faster inference (~4x speedup, 70% smaller)"""
-    if not request.session.get('authenticated'):
-        raise HTTPException(status_code=401, detail="Unauthorized")
-
     model_path = Path(__file__).parent / "models" / "swift_cls_UQ_int8.onnx"
     if not model_path.exists():
         raise HTTPException(status_code=404, detail="INT8 classifier model not found")
@@ -1004,9 +917,6 @@ async def get_classifier_model_uq_int8(request: Request):
 @app.get("/models/cls_swift_int8.onnx")
 async def get_classifier_cls_swift_int8(request: Request):
     """Serve cls_swift INT8 classifier model (25 Gulf Coast species, 1.6MB, 4x faster)"""
-    if not request.session.get('authenticated'):
-        raise HTTPException(status_code=401, detail="Unauthorized")
-
     model_path = Path(__file__).parent / "models" / "cls_swift_int8.onnx"
     if not model_path.exists():
         raise HTTPException(status_code=404, detail="cls_swift INT8 classifier model not found")
@@ -1030,9 +940,6 @@ def find_image_path(filename: str):
 @app.get("/cv/examples", response_model=ExampleImagesResponse)
 async def get_cv_examples(request: Request):
     """Get list of example images for computer vision"""
-    if not request.session.get('authenticated'):
-        raise HTTPException(status_code=401, detail="Unauthorized")
-
     try:
         examples = get_example_images()
         return {"examples": examples}
@@ -1042,9 +949,6 @@ async def get_cv_examples(request: Request):
 @app.get("/cv/example/{filename}")
 async def get_example_image(filename: str, request: Request):
     """Get an example image by filename from any location"""
-    if not request.session.get('authenticated'):
-        raise HTTPException(status_code=401, detail="Unauthorized")
-
     try:
         image_path = find_image_path(filename)
         if not image_path:
