@@ -7,9 +7,6 @@ import sys
 # Add current directory to path so we can import NestChat components
 sys.path.append(os.getcwd())
 
-# Mock required env vars before importing main
-os.environ['PASSWORD'] = 'mock_password'
-
 from main import AgenticSQLChatbot, DB_PATH, MODEL_NAME
 
 async def generate_fastrun_data():
