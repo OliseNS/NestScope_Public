@@ -3,7 +3,7 @@ NestScope Public API - FastAPI Server
 Provides NestChat (Text-to-SQL) and NestVision (Bird Detection) endpoints
 """
 
-from fastapi import FastAPI, HTTPException, UploadFile, File, Request, Depends
+from fastapi import FastAPI, HTTPException, UploadFile, File, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse, Response, HTMLResponse, FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
